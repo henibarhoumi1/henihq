@@ -144,10 +144,6 @@ export function BrainPage() {
           </span>
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <Link to="/journal" className="btn">
-            <Icon name="journal" size={16} />
-            Journal
-          </Link>
           <button type="button" className="btn dark" onClick={() => setEdit("new")}>
             <Icon name="plus" size={16} />
             Capture

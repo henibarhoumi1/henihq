@@ -84,9 +84,6 @@ export function NutritionPage() {
           <h1 className="big">Nutrition</h1>
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <Link to="/nutrition/recipes" className="btn">
-            Recipes
-          </Link>
           <button type="button" className="btn" onClick={() => setFoods(true)}>
             My foods
           </button>

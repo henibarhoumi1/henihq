@@ -16,6 +16,8 @@ export interface Settings {
   habits: { key: string; name: string; unit: string; sealed?: boolean }[];
   tax_pct: number;
   emergency_months: number;
+  /** Look and menu choices: which optional sections show, quiet hours for notifications. */
+  ui: { work?: boolean };
 }
 export interface Goal {
   id: string;
@@ -95,6 +97,7 @@ export const useSettings = () =>
         safe_buffer: Number(s.safe_buffer),
         tax_pct: Number(s.tax_pct ?? 20),
         emergency_months: Number(s.emergency_months ?? 6),
+        ui: s.ui ?? {},
       };
     },
   });

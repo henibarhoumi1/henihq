@@ -139,9 +139,6 @@ export function JournalPage() {
           <h1 className="big">Journal</h1>
         </div>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-          <Link to="/brain" className="btn">
-            Brain
-          </Link>
           <button type="button" className="btn" onClick={() => setHabitsOpen(true)}>
             Habits
           </button>

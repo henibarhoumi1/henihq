@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
 import { useAccounts, useCategories, useEntries, useRecurring, useSettings } from "@/lib/api";
 import { fmt, fmtExact, HATS, iso, lastMonths, monthlySeries, toTnd, type Entry } from "@/lib/money";
 import { EntrySheet } from "./EntrySheet";
@@ -90,9 +89,7 @@ export function StatsPage() {
     <>
       <div className="head">
         <div className="t">
-          <Link to="/money" className="label">
-            ‹ Money
-          </Link>
+          <div className="label">Money</div>
           <h1 className="big">Statistics</h1>
         </div>
         <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>

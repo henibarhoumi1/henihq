@@ -45,15 +45,6 @@ export function MoneyPage() {
           <h1 className="big">Money</h1>
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <Link to="/money/plan" className="btn">
-            Plan & forecast
-          </Link>
-          <Link to="/money/stats" className="btn">
-            Statistics
-          </Link>
-          <Link to="/invoices" className="btn">
-            Invoices
-          </Link>
           <button type="button" className="btn" onClick={() => setSettings(true)}>
             Settings
           </button>

@@ -1,6 +1,6 @@
 import { lazy, StrictMode, Suspense, type ComponentType } from "react";
 import { createRoot } from "react-dom/client";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import "./styles/office.css";
 import { AuthGate } from "./auth/AuthGate";
@@ -11,6 +11,7 @@ import { clearCache, persist, restore } from "./lib/persist";
 import { supabase } from "./lib/supabase";
 import { registerWorker } from "./lib/push";
 import { flush } from "./lib/queue";
+import { report, watchProblems } from "./lib/report";
 
 // Each section loads when you first open it, so HQ starts fast; the menu preloads them in the background.
 const page = <T,>(load: () => Promise<T>, name: keyof T) =>
@@ -114,7 +115,11 @@ if (!saveData)
     phone ? 4000 : 2500,
   );
 
+watchProblems();
 const qc = new QueryClient({
+  // Every failed load or save is kept in Settings → Problems.
+  queryCache: new QueryCache({ onError: (e, q) => report(`Loading ${String(q.queryKey[0])}`, e) }),
+  mutationCache: new MutationCache({ onError: (e) => report("Saving", e) }),
   defaultOptions: {
     queries: {
       staleTime: 60_000,

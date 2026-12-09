@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
-import { TodayTasks } from "@/todo/TodoPage";
+import { useLocation } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { Confirm, Field, Sheet } from "@/components/Sheet";
 import { Icon } from "@/components/Icon";
@@ -49,31 +48,9 @@ export function ToolsPage() {
       <div className="head">
         <div className="t">
           <div className="label">Every day</div>
-          <h1 className="big">To-do & tools</h1>
-        </div>
-        <div style={{ display: "flex", gap: 8 }}>
-          <Link to="/todo" className="btn">
-            <Icon name="today" size={16} />
-            Calendar
-          </Link>
-          <button type="button" className="btn" onClick={() => window.dispatchEvent(new Event("hq:all"))}>
-            <Icon name="grid" size={16} />
-            Everything
-          </button>
+          <h1 className="big">Tools</h1>
         </div>
       </div>
-      <section className="panel" id="todo">
-        <div className="pill-head">
-          <h2 style={{ display: "flex", gap: 10, alignItems: "center" }}>
-            <Icon name="check" size={19} />
-            To-do
-          </h2>
-          <Link to="/todo" className="small" style={{ fontWeight: 650 }}>
-            Week & month ›
-          </Link>
-        </div>
-        <TodayTasks limit={10} />
-      </section>
       <div className="tools-top">
         <Clocks />
         <div className="desk-only">

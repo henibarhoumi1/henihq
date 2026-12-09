@@ -6,6 +6,7 @@ import { toast } from "@/components/Toast";
 import { PinInput, DEFAULT_QUESTION } from "@/auth/AuthGate";
 import { deviceLabel, must, setDeviceToken, supabase } from "@/lib/supabase";
 import { clearCache } from "@/lib/persist";
+import { SectionsPanel, ProblemsPanel, UsagePanel } from "./SettingsExtras";
 import { disablePush, enablePush, pushState, testPush, type PushState } from "@/lib/push";
 
 interface Device {
@@ -143,6 +144,11 @@ export function SettingsPage() {
         </form>
       </div>
       <Notifications />
+      <div className="m-pair">
+        <SectionsPanel />
+        <UsagePanel />
+      </div>
+      <ProblemsPanel />
       <div className="m-pair">
         <section className="panel">
           <div className="pill-head">

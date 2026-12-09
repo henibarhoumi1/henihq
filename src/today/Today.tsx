@@ -130,7 +130,7 @@ export function Today() {
             ["/training", "training", "Gym", ""],
             ["/todo", "check", "To-do", ""],
             ["/brain?capture=1", "bulb", "Thought", ""],
-            ["/tools#focus", "timer", "Focus", ""],
+            ["/tools#focus", "timer", "Focus", "desk-only"],
             ["/tools#calc", "calc", "Calculator", ""],
             ["/money?add=out", "arrowUp", "Expense", "desk-only"],
             ["/money?add=in", "arrowDown", "Income", "desk-only"],
@@ -142,6 +142,10 @@ export function Today() {
             <span>{name}</span>
           </Link>
         ))}
+        <button type="button" className="quick phone-only" onClick={() => window.dispatchEvent(new Event("hq:all"))}>
+          <Icon name="grid" size={20} />
+          <span>Everything</span>
+        </button>
       </div>
       <div className="desk-only">
         <LinksStrip />
