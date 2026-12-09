@@ -9,7 +9,9 @@
     "preview": "vite preview",
     "typecheck": "tsc -b --noEmit",
     "test": "vitest run",
-    "test:db": "sh supabase/tests/run.sh"
+    "test:db": "sh supabase/tests/run.sh",
+    "prebuild": "node scripts/ocr-assets.mjs",
+    "predev": "node scripts/ocr-assets.mjs"
   },
   "engines": {
     "node": ">=22"
@@ -18,12 +20,17 @@
     "@excalidraw/excalidraw": "^0.18.1",
     "@supabase/supabase-js": "^2.120.0",
     "@tanstack/react-query": "^5.108.7",
+    "@zxing/browser": "^0.2.1",
+    "@zxing/library": "^0.23.0",
     "d3-force": "^3.0.1",
     "exifr": "^7.1.3",
     "hash-wasm": "^4.13.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-router-dom": "^7.18.7"
+    "react-router-dom": "^7.18.7",
+    "tesseract.js": "^7.0.0",
+    "@tesseract.js-data/eng": "^1.0.0",
+    "@tesseract.js-data/fra": "^1.0.0"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261207.1",

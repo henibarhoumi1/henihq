@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { CaptureUpdateAction, Excalidraw, getSceneVersion, reconcileElements } from "@excalidraw/excalidraw";
+import { CaptureUpdateAction, convertToExcalidrawElements, Excalidraw, getSceneVersion, reconcileElements } from "@excalidraw/excalidraw";
+import type { ExcalidrawElementSkeleton } from "@excalidraw/excalidraw/data/transform";
+import { BoardTools } from "./BoardTools";
 import "@excalidraw/excalidraw/index.css";
 import type { AppState, BinaryFileData, BinaryFiles, ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types";
 import type { OrderedExcalidrawElement } from "@excalidraw/excalidraw/element/types";
@@ -22,6 +24,7 @@ const SAVE_AFTER = 900, POLL = 3000;
  * the link drew too, and merges element by element, so nobody's strokes are lost.
  */
 export default function BoardCanvas({ source, onStatus }: { source: BoardSource; onStatus?: (s: string) => void }) {
+  const grid = useRef<HTMLDivElement>(null);
   const [api, setApi] = useState<ExcalidrawImperativeAPI | null>(null);
   const [initial, setInitial] = useState<BoardData | null>(null);
   const [err, setErr] = useState("");
@@ -90,21 +93,39 @@ export default function BoardCanvas({ source, onStatus }: { source: BoardSource;
 
   if (err) return <p className="err">{err}</p>;
   if (!initial) return <p className="label" style={{ padding: 20 }}>Opening the board…</p>;
+  // The dotted canvas moves and scales with the board, like paper under the drawing.
+  const onScroll = (x: number, y: number, zoom: { value: number }) => {
+    const g = grid.current; if (!g) return;
+    const step = 24 * zoom.value;
+    g.style.backgroundSize = `${step}px ${step}px`;
+    g.style.backgroundPosition = `${x * zoom.value}px ${y * zoom.value}px`;
+    g.style.opacity = zoom.value < 0.35 ? "0" : "1";
+  };
+  const insert = (sk: ExcalidrawElementSkeleton[], select = true) => {
+    if (!api) return;
+    const els = convertToExcalidrawElements(sk, { regenerateIds: true });
+    api.updateScene({ elements: [...api.getSceneElementsIncludingDeleted(), ...els], captureUpdate: CaptureUpdateAction.IMMEDIATELY });
+    if (select) api.updateScene({ appState: { selectedElementIds: Object.fromEntries(els.filter((e) => !("containerId" in e && e.containerId)).map((e) => [e.id, true])) } as never });
+    return els;
+  };
   return (
-    <div style={{ position: "absolute", inset: 0 }}>
+    <div className="board" style={{ position: "absolute", inset: 0 }}>
+      <div ref={grid} className="board-grid" />
       <Excalidraw
-        theme="dark"
+        theme="light"
         excalidrawAPI={setApi}
         viewModeEnabled={source.readOnly}
         initialData={{
           elements: initial.elements as OrderedExcalidrawElement[],
           files: initial.files,
-          appState: { viewBackgroundColor: "#ffffff", currentItemRoughness: 0, currentItemFontFamily: 2, currentItemStrokeColor: "#0a0a0a", currentItemStrokeWidth: 1 },
+          appState: { viewBackgroundColor: "transparent", currentItemRoughness: 0, currentItemFontFamily: 6, currentItemStrokeColor: "#1a1a1a", currentItemStrokeWidth: 2, currentItemRoundness: "round", currentItemFontSize: 20, exportBackground: true },
           scrollToContent: true,
         }}
         onChange={onChange}
-        UIOptions={{ canvasActions: { changeViewBackgroundColor: false, toggleTheme: false, loadScene: false, saveToActiveFile: false, clearCanvas: false, export: false, saveAsImage: true } }}
+        onScrollChange={onScroll}
+        UIOptions={{ canvasActions: { changeViewBackgroundColor: false, toggleTheme: false, loadScene: false, saveToActiveFile: false, clearCanvas: false, export: false, saveAsImage: true }, tools: { image: true } }}
       />
+      {api && !source.readOnly && <BoardTools api={api} insert={insert} />}
     </div>
   );
 }

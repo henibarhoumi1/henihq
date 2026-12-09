@@ -1,8 +1,12 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Confirm, Field, Seg, Sheet } from "@/components/Sheet";
 import { useBodyActions, useFoods, useMeals, useRecentFoods, type Food, type LogRow, type Meal } from "./api";
 import { amountLabel, defaultGrams, forAmount, total } from "./foods";
 import { FoodSheet } from "./FoodSheet";
+import { Icon } from "@/components/Icon";
+import { origin, parseLabel, validBarcode } from "./label";
+import { readText } from "./ocr";
+import { LiveScanner, scanPhoto } from "./Scanner";
 
 type MealId = LogRow["meal"];
 export const MEALS: { id: MealId; name: string }[] = [{ id: "breakfast", name: "Breakfast" }, { id: "lunch", name: "Lunch" }, { id: "dinner", name: "Dinner" }, { id: "snack", name: "Snacks" }];
@@ -15,7 +19,7 @@ const keyOf = () => Math.random().toString(36).slice(2);
  * Add to a meal: pick from recent, favourites, saved meals or your whole library; each tap puts a food in
  * the meal with its usual portion; change amounts, see the totals, add them all at once.
  */
-export function AddFood({ day, meal: startMeal, onClose }: { day: string; meal?: MealId; onClose: () => void }) {
+export function AddFood({ day, meal: startMeal, onClose, scan = false }: { day: string; meal?: MealId; onClose: () => void; scan?: boolean }) {
   const foods = useFoods().data ?? [];
   const meals = useMeals().data ?? [];
   const recent = useRecentFoods().data ?? [];
@@ -25,7 +29,7 @@ export function AddFood({ day, meal: startMeal, onClose }: { day: string; meal?:
   const [q, setQ] = useState("");
   const [items, setItems] = useState<Item[]>([]);
   const [newFood, setNewFood] = useState<Partial<Food> | null>(null);
-  const [online, setOnline] = useState(false);
+  const [online, setOnline] = useState(scan);
   const [saving, setSaving] = useState(false);
   const [mealName, setMealName] = useState("");
   const [err, setErr] = useState("");
@@ -67,7 +71,7 @@ export function AddFood({ day, meal: startMeal, onClose }: { day: string; meal?:
   }
 
   if (newFood) return <FoodSheet food={newFood} onClose={() => setNewFood(null)} onSaved={(f) => { setNewFood(null); add(f); }} />;
-  if (online) return <FindOnline onClose={() => setOnline(false)} onFound={(f) => { setOnline(false); add(f); }} />;
+  if (online) return <FindOnline onClose={() => (scan ? onClose() : setOnline(false))} onFound={(f) => { setOnline(false); add(f); }} />;
 
   return (
     <Sheet title={`Add to ${MEALS.find((m) => m.id === meal)!.name.toLowerCase()}`} onClose={onClose}
@@ -126,7 +130,7 @@ export function AddFood({ day, meal: startMeal, onClose }: { day: string; meal?:
       </div>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         <button type="button" className="btn small" onClick={() => setNewFood({ name: q, kcal: 0, protein: 0, carbs: 0, fat: 0, unit: "g", servings: [] })}>+ New food{q ? ` "${q}"` : ""}</button>
-        <button type="button" className="btn small" onClick={() => setOnline(true)}>Scan a barcode or search online</button>
+        <button type="button" className="btn small" onClick={() => setOnline(true)}>Scan a barcode or read a label</button>
       </div>
 
       {items.length > 0 && (
@@ -175,72 +179,124 @@ export function Amount({ item, n, onGrams, onRemove }: { item: { food: Food; gra
   );
 }
 
-interface OffProduct { code: string; product_name?: string; brands?: string; serving_quantity?: number; nutriments?: Record<string, number> }
-function fromOff(p: OffProduct): Partial<Food> | null {
-  const k = p.nutriments?.["energy-kcal_100g"] ?? (p.nutriments?.["energy_100g"] ? p.nutriments["energy_100g"] / 4.184 : undefined);
-  if (k == null || !p.product_name) return null;
-  return { name: [p.product_name, p.brands?.split(",")[0]].filter(Boolean).join(" · ").slice(0, 160), kcal: Math.round(k * 10) / 10,
-    protein: p.nutriments?.proteins_100g ?? 0, carbs: p.nutriments?.carbohydrates_100g ?? 0, fat: p.nutriments?.fat_100g ?? 0, unit: "g",
-    servings: p.serving_quantity && Number(p.serving_quantity) > 0 ? [{ name: "1 serving", g: Number(p.serving_quantity) }] : [],
-    barcode: /^[0-9]{6,14}$/.test(p.code) ? p.code : null, source: "openfoodfacts" };
+interface OffProduct { code: string; product_name?: string; product_name_fr?: string; generic_name_fr?: string; brands?: string; serving_quantity?: number | string; quantity?: string; nutriments?: Record<string, number>; image_front_small_url?: string; countries_tags?: string[] }
+function fromOff(p: OffProduct): Partial<Food> & { complete: boolean } {
+  const n = p.nutriments ?? {};
+  const k = n["energy-kcal_100g"] ?? (n["energy_100g"] ? n["energy_100g"] / 4.184 : n["energy-kj_100g"] ? n["energy-kj_100g"] / 4.184 : undefined);
+  const name = [p.product_name_fr || p.product_name || p.generic_name_fr, p.brands?.split(",")[0]].filter(Boolean).join(" · ").slice(0, 160);
+  const per = (key: string) => (n[key + "_100g"] != null ? Math.round(Number(n[key + "_100g"]) * 10) / 10 : 0);
+  const sq = Number(p.serving_quantity);
+  return { name, kcal: k != null ? Math.round(k * 10) / 10 : 0, protein: per("proteins"), carbs: per("carbohydrates"), fat: per("fat"), unit: /ml|cl|\bl\b/i.test(p.quantity ?? "") ? "ml" : "g",
+    servings: sq > 0 ? [{ name: "1 serving", g: sq }] : [], barcode: /^[0-9]{6,14}$/.test(p.code) ? p.code : null, source: "openfoodfacts", complete: k != null && n.proteins_100g != null };
 }
 
-/** Packaged things: read the barcode or search Open Food Facts; the food is saved to your library. */
+type Step = { kind: "menu" } | { kind: "scan" } | { kind: "busy"; text: string } | { kind: "label"; barcode: string | null; name: string };
+
+/** Packaged food: scan the barcode live, or read the nutrition label from a photo. Checked before it's saved. */
 function FindOnline({ onClose, onFound }: { onClose: () => void; onFound: (f: Food) => void }) {
   const foods = useFoods().data ?? [];
+  const [step, setStep] = useState<Step>({ kind: "menu" });
   const [q, setQ] = useState("");
+  const [tn, setTn] = useState(true);
   const [code, setCode] = useState("");
-  const [list, setList] = useState<Partial<Food>[]>([]);
-  const [busy, setBusy] = useState("");
+  const [list, setList] = useState<(Partial<Food> & { complete: boolean })[]>([]);
+  const [msg, setMsg] = useState("");
   const [edit, setEdit] = useState<Partial<Food> | null>(null);
-  async function search() {
-    setBusy("Searching…");
-    try {
-      const j = await (await fetch(`https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&json=1&page_size=20&fields=code,product_name,brands,nutriments,serving_quantity`)).json();
-      setList((j.products as OffProduct[]).map(fromOff).filter(Boolean) as Partial<Food>[]); setBusy("");
-    } catch { setBusy("Open Food Facts didn't answer. Create the food yourself from the label."); }
-  }
-  async function lookup(c: string) {
-    const clean = c.replace(/\D/g, ""); if (!clean) return;
-    const mine = foods.find((f) => f.barcode === clean);
+  const photo = useRef<HTMLInputElement>(null);
+  const labelPic = useRef<HTMLInputElement>(null);
+
+  async function lookup(raw: string) {
+    const c = raw.replace(/\D/g, ""); if (!c) return;
+    if (!validBarcode(c)) { setMsg(`${c} doesn't look like a complete barcode. Check the numbers under the bars.`); setStep({ kind: "menu" }); return; }
+    const mine = foods.find((f) => f.barcode === c);
     if (mine) return onFound(mine);
-    setBusy("Looking it up…");
+    setStep({ kind: "busy", text: `Looking up ${c}${origin(c) ? ` (${origin(c)})` : ""}…` });
     try {
-      const j = await (await fetch(`https://world.openfoodfacts.org/api/v2/product/${clean}.json?fields=code,product_name,brands,nutriments,serving_quantity`)).json();
-      const f = j.product ? fromOff({ ...j.product, code: clean }) : null;
-      if (f) { setBusy(""); setEdit(f); } else setBusy("Not in the database. Create it yourself with the numbers on the label.");
-    } catch { setBusy("Couldn't look it up. Try again, or create it yourself."); }
+      const r = await fetch(`https://world.openfoodfacts.org/api/v2/product/${c}.json?fields=code,product_name,product_name_fr,generic_name_fr,brands,nutriments,serving_quantity,quantity,image_front_small_url`);
+      const j = await r.json();
+      if (j.status === 1 && j.product) {
+        const f = fromOff({ ...j.product, code: c });
+        if (f.complete) { setStep({ kind: "menu" }); setEdit(f); return; }
+        setMsg(`Found "${f.name || c}", but without its nutrition values. Take a photo of the label and HQ reads them.`);
+        setStep({ kind: "label", barcode: c, name: f.name ?? "" }); return;
+      }
+      setMsg(`${c} isn't in Open Food Facts yet${origin(c) === "Tunisia" ? " (many Tunisian products aren't)" : ""}. Take a photo of the nutrition label and HQ reads it.`);
+      setStep({ kind: "label", barcode: c, name: "" });
+    } catch { setMsg("Couldn't reach Open Food Facts. Read the label instead, or try again."); setStep({ kind: "label", barcode: c, name: "" }); }
   }
-  async function scan(file: File | undefined) {
-    if (!file) return;
-    const D = (window as unknown as { BarcodeDetector?: new (o: { formats: string[] }) => { detect: (b: ImageBitmap) => Promise<{ rawValue: string }[]> } }).BarcodeDetector;
-    if (!D) return setBusy("This browser can't read barcodes from photos. Type the numbers under the bars.");
+  async function fromPhoto(f?: File) {
+    if (!f) return;
+    setStep({ kind: "busy", text: "Reading the barcode…" });
+    const c = await scanPhoto(f);
+    if (c) void lookup(c); else { setMsg("No barcode found in that photo. Get closer with good light, or type the numbers."); setStep({ kind: "menu" }); }
+  }
+  async function readLabel(f: File | undefined, barcode: string | null, name: string) {
+    if (!f) return;
+    setStep({ kind: "busy", text: "Reading the label… the first time takes a few seconds" });
     try {
-      const found = await new D({ formats: ["ean_13", "ean_8", "upc_a", "upc_e"] }).detect(await createImageBitmap(file));
-      if (found[0]) { setCode(found[0].rawValue); void lookup(found[0].rawValue); } else setBusy("No barcode found in that photo. Get closer, or type the numbers.");
-    } catch { setBusy("Couldn't read it. Type the numbers instead."); }
+      const text = await readText(f, (p, what) => setStep({ kind: "busy", text: what.includes("recogniz") ? `Reading the label… ${Math.round(p * 100)}%` : "Getting the label reader ready…" }));
+      const v = parseLabel(text);
+      const got = [v.kcal, v.protein, v.carbs, v.fat].filter((x) => x != null).length;
+      setMsg(got === 0 ? "Couldn't find nutrition values in that photo. Fill the label flat in the frame, in good light, and try again." : v.check === "off" ? "Read it, but the numbers don't add up: check them against the label before saving." : got < 4 ? "Read some of it: fill in what's missing from the label." : "");
+      if (got === 0) { setStep({ kind: "label", barcode, name }); return; }
+      setStep({ kind: "menu" });
+      setEdit({ name, kcal: v.kcal ?? 0, protein: v.protein ?? 0, carbs: v.carbs ?? 0, fat: v.fat ?? 0, unit: v.per, servings: v.serving ? [{ name: "1 serving", g: v.serving }] : [], barcode, source: "mine", estimate: v.check !== "ok", note: "Read from the label photo." });
+    } catch (e) { setMsg("The label reader couldn't start: " + (e as Error).message); setStep({ kind: "label", barcode, name }); }
   }
+  async function search() {
+    setStep({ kind: "busy", text: "Searching…" });
+    try {
+      const country = tn ? "&tagtype_0=countries&tag_contains_0=contains&tag_0=tunisia" : "";
+      const j = await (await fetch(`https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=24${country}&fields=code,product_name,product_name_fr,brands,nutriments,serving_quantity,quantity`)).json();
+      const r = (j.products as OffProduct[]).map(fromOff).filter((f) => f.name);
+      setList(r); setMsg(r.length ? "" : tn ? "Nothing found in Tunisian products. Try without the filter, or scan it." : "Nothing found."); setStep({ kind: "menu" });
+    } catch { setMsg("Open Food Facts didn't answer. Scan the label instead."); setStep({ kind: "menu" }); }
+  }
+
   if (edit) return <FoodSheet food={edit} onClose={() => setEdit(null)} onSaved={onFound} />;
+  if (step.kind === "scan") return <LiveScanner onClose={() => setStep({ kind: "menu" })} onCode={(c) => { setCode(c); void lookup(c); }} />;
   return (
-    <Sheet title="Scan or search online" onClose={onClose}>
-      <label className="btn dark" style={{ cursor: "pointer" }}>Photo of the barcode<input type="file" accept="image/*" capture="environment" hidden onChange={(e) => scan(e.target.files?.[0])} /></label>
-      <form onSubmit={(e) => { e.preventDefault(); void lookup(code); }} style={{ display: "flex", gap: 8 }}>
-        <input className="input num" inputMode="numeric" placeholder="Or type the barcode numbers" value={code} onChange={(e) => setCode(e.target.value)} aria-label="Barcode" />
-        <button className="btn" disabled={!code}>Look up</button>
-      </form>
-      <Field label="Search Open Food Facts">
-        <form onSubmit={(e) => { e.preventDefault(); void search(); }} style={{ display: "flex", gap: 8 }}>
-          <input className="input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Brand and product" aria-label="Search online" />
-          <button className="btn" disabled={!q.trim()}>Search</button>
-        </form>
-      </Field>
-      {busy && <p className="small" role="status">{busy}</p>}
-      {list.map((f, i) => (
-        <button key={i} type="button" className="row click" onClick={() => setEdit(f)}>
-          <div className="r-main"><div className="r-title" style={{ fontSize: 14 }}>{f.name}</div><div className="r-sub">{f.kcal} kcal · {Math.round((f.protein ?? 0) * 10) / 10} g protein per 100 g</div></div>
-        </button>
-      ))}
-      <p className="small">You check the numbers before it's saved to your library.</p>
+    <Sheet title="Scan food" onClose={onClose}>
+      {step.kind === "busy" ? (
+        <div className="panel" style={{ alignItems: "center", textAlign: "center", padding: 32 }}><span className="mark big" aria-hidden="true">HB</span><p role="status" style={{ margin: 0 }}>{step.text}</p></div>
+      ) : step.kind === "label" ? (
+        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+          {msg && <p style={{ margin: 0 }}>{msg}</p>}
+          <Field label="Name"><input className="input" value={step.name} onChange={(e) => setStep({ ...step, name: e.target.value })} placeholder="Délice yaourt fraise" /></Field>
+          <button type="button" className="btn dark" onClick={() => labelPic.current?.click()}><Icon name="camera" size={18} />Photo of the nutrition label</button>
+          <input ref={labelPic} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { void readLabel(e.target.files?.[0], step.barcode, step.name); e.target.value = ""; }} />
+          <p className="small" style={{ margin: 0 }}>Fill the frame with the table, flat, in good light. HQ reads the per 100 g column; you check the numbers before saving.</p>
+          <button type="button" className="btn" onClick={() => setEdit({ name: step.name, kcal: 0, protein: 0, carbs: 0, fat: 0, unit: "g", servings: [], barcode: step.barcode, source: "mine" })}>Type the numbers myself</button>
+          <button type="button" className="btn small" style={{ alignSelf: "flex-start" }} onClick={() => { setStep({ kind: "menu" }); setMsg(""); }}>Back</button>
+        </div>
+      ) : (
+        <>
+          <div className="scan-choices">
+            <button type="button" className="scan-choice" onClick={() => { setMsg(""); setStep({ kind: "scan" }); }}><Icon name="camera" size={26} /><b>Scan the barcode</b><span className="small">Live camera</span></button>
+            <button type="button" className="scan-choice" onClick={() => { setMsg(""); setStep({ kind: "label", barcode: null, name: "" }); }}><Icon name="list" size={26} /><b>Read the label</b><span className="small">Photo of the nutrition table</span></button>
+          </div>
+          {msg && <p className="small" role="status" style={{ margin: 0 }}>{msg}</p>}
+          <form onSubmit={(e) => { e.preventDefault(); void lookup(code); }} style={{ display: "flex", gap: 8 }}>
+            <input className="input num" inputMode="numeric" placeholder="Or type the barcode numbers" value={code} onChange={(e) => setCode(e.target.value)} aria-label="Barcode" />
+            <button className="btn" disabled={!code}>Look up</button>
+          </form>
+          <button type="button" className="btn small" style={{ alignSelf: "flex-start" }} onClick={() => photo.current?.click()}><Icon name="upload" size={14} />Barcode from a photo</button>
+          <input ref={photo} type="file" accept="image/*" hidden onChange={(e) => { void fromPhoto(e.target.files?.[0]); e.target.value = ""; }} />
+          <Field label="Search Open Food Facts">
+            <form onSubmit={(e) => { e.preventDefault(); void search(); }} style={{ display: "flex", gap: 8 }}>
+              <input className="input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Brand and product: Délice, Vitalait, Saïda…" aria-label="Search online" />
+              <button className="btn" disabled={!q.trim()}>Search</button>
+            </form>
+          </Field>
+          <label className="check"><input type="checkbox" checked={tn} onChange={(e) => setTn(e.target.checked)} /> Only products sold in Tunisia</label>
+          {list.map((f, i) => (
+            <button key={i} type="button" className="row click" onClick={() => (f.complete ? setEdit(f) : setStep({ kind: "label", barcode: f.barcode ?? null, name: f.name ?? "" }))}>
+              <div className="r-main"><div className="r-title" style={{ fontSize: 14 }}>{f.name}</div><div className="r-sub">{f.complete ? `${f.kcal} kcal · ${f.protein} g protein per 100 ${f.unit}` : "No nutrition values yet: read the label"}</div></div>
+            </button>
+          ))}
+          <p className="small">Everything is checked by you before it's saved to your foods. Once saved, scanning the same barcode finds it instantly.</p>
+        </>
+      )}
     </Sheet>
   );
 }

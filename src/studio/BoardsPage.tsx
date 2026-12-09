@@ -65,23 +65,25 @@ export function BoardScreen() {
   const [sharing, setSharing] = useState(false);
   const [title, setTitle] = useState<string | null>(null);
   const source = useMemo(() => ownerSource(id!), [id]);
+  // The board takes the whole window: a bright sheet with the name and sharing floating on top.
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 14, margin: "-24px 0 -60px" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 14, minWidth: 0, flex: 1 }}>
-          <Link to="/whiteboards" className="label">← Boards</Link>
+    <div className="board-screen">
+      <div className="board-top">
+        <div>
+          <Link to="/whiteboards" aria-label="Back to boards" style={{ display: "grid", placeItems: "center", width: 30, height: 30, borderRadius: 8 }}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M15 6l-6 6 6 6" /></svg>
+          </Link>
           <input value={title ?? board?.title ?? ""} onChange={(e) => setTitle(e.target.value)} aria-label="Board name"
-            onBlur={async () => { if (title?.trim()) { must(await supabase.from("whiteboards").update({ title: title.trim() }).eq("id", id!)); qc.invalidateQueries({ queryKey: ["boards"] }); } }}
-            style={{ border: 0, outline: "none", fontSize: 22, fontWeight: 700, letterSpacing: "-0.02em", minWidth: 0, flex: 1, background: "none" }} />
+            onBlur={async () => { if (title?.trim()) { must(await supabase.from("whiteboards").update({ title: title.trim() }).eq("id", id!)); qc.invalidateQueries({ queryKey: ["boards"] }); } }} />
         </div>
-        <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-          <span className="small" role="status" style={{ color: "var(--label)" }}>{status}</span>
-          <button type="button" className="btn small line" onClick={() => setSharing(true)}>{board?.share_mode && board.share_mode !== "off" ? "Shared" : "Share"}</button>
-          <Confirm className="btn small" onConfirm={async () => { must(await supabase.from("whiteboards").delete().eq("id", id!)); qc.invalidateQueries({ queryKey: ["boards"] }); nav("/whiteboards"); }} />
+        <div>
+          <span className="bstat" role="status">{status}</span>
+          <Confirm className="bbtn ghost" ask="Tap again to delete" onConfirm={async () => { must(await supabase.from("whiteboards").delete().eq("id", id!)); qc.invalidateQueries({ queryKey: ["boards"] }); nav("/whiteboards"); }}>Delete</Confirm>
+          <button type="button" className="bbtn" onClick={() => setSharing(true)}>{board?.share_mode && board.share_mode !== "off" ? "Shared" : "Share"}</button>
         </div>
       </div>
-      <div style={{ position: "relative", height: "calc(100vh - 150px)", minHeight: 480, border: "1px solid var(--hair)", borderRadius: 12, overflow: "hidden" }}>
-        <Suspense fallback={<p className="label" style={{ padding: 20 }}>Opening the board…</p>}>
+      <div style={{ position: "relative", flex: 1 }}>
+        <Suspense fallback={<p style={{ padding: 80, color: "#555" }}>Opening the board…</p>}>
           <BoardCanvas source={source} onStatus={setStatus} />
         </Suspense>
       </div>
@@ -103,10 +105,10 @@ export function SharedBoard() {
   if (q.isLoading) return <div className="auth"><p className="label">Opening…</p></div>;
   if (!q.data || !source) return <div className="auth"><div className="box"><h1>Not available</h1><p>This link is off or wrong.</p></div></div>;
   return (
-    <div style={{ height: "100vh", display: "flex", flexDirection: "column" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "12px 18px", borderBottom: "1px solid var(--hair)" }}>
-        <div><span className="label">Heni Barhoumi</span> <b style={{ marginLeft: 10 }}>{q.data.title}</b></div>
-        <span className="small" style={{ color: "var(--label)" }}>{source.readOnly ? "View only" : status || "You can draw here"}</span>
+    <div className="board-screen">
+      <div className="board-top">
+        <div><b style={{ padding: "4px 6px" }}>{q.data.title}</b><span className="bstat">by Heni Barhoumi</span></div>
+        <div><span className="bstat">{source.readOnly ? "View only" : status || "You can draw here"}</span></div>
       </div>
       <div style={{ position: "relative", flex: 1 }}>
         <Suspense fallback={<p className="label" style={{ padding: 20 }}>Opening the board…</p>}><BoardCanvas source={source} onStatus={setStatus} /></Suspense>

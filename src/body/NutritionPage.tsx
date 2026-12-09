@@ -8,6 +8,7 @@ import { minutesBetween } from "@/training/model";
 import { AddFood, Amount, MEALS } from "./AddFood";
 import { useBodyActions, useCardio, useDayBody, useFoodLog, useFoods, useProfile, useWeights, type Food, type LogRow } from "./api";
 import { FoodSheet } from "./FoodSheet";
+import { Icon } from "@/components/Icon";
 import { amountLabel } from "./foods";
 import { cardioName } from "./CardioSheet";
 import { ACTIVITY, forGrams, liftingKcal, sumLog, targets, type Profile } from "./model";
@@ -51,6 +52,7 @@ export function NutritionPage() {
   useEffect(() => { if (params.get("add")) { setAdding("any"); setParams({}, { replace: true }); } }, [params, setParams]);
   const [editing, setEditing] = useState<LogRow | null>(null);
   const [calc, setCalc] = useState(false);
+  const [scan, setScan] = useState(false);
   const [foods, setFoods] = useState(false);
   const left = t ? t.target - eaten.kcal : 0;
   const dayName = day === today ? "Today" : day === shift(today, -1) ? "Yesterday" : new Date(day + "T00:00").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short" });
@@ -64,6 +66,7 @@ export function NutritionPage() {
           <button type="button" className="btn" onClick={() => setFoods(true)}>My foods</button>
           <button type="button" className="btn" onClick={() => setCalc(true)}>Calorie calculator</button>
           <button type="button" className="btn dark" onClick={() => setAdding("any")}>Add food</button>
+          <button type="button" className="btn" onClick={() => setScan(true)}><Icon name="camera" size={16} />Scan</button>
         </div>
       </div>
 
@@ -110,6 +113,7 @@ export function NutritionPage() {
       <Weight />
 
       {adding && <AddFood day={day} meal={adding === "any" ? undefined : adding} onClose={() => setAdding(null)} />}
+      {scan && <AddFood day={day} scan onClose={() => setScan(false)} />}
       {editing && <EditLog row={editing} onClose={() => setEditing(null)} />}
       {calc && profile && <Calculator profile={profile} onClose={() => setCalc(false)} />}
       {foods && <MyFoods onClose={() => setFoods(false)} />}

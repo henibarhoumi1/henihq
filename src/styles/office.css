@@ -460,3 +460,63 @@ a.libcard:hover, .libcard:hover { background: rgba(255, 255, 255, 0.06); color: 
 .side.rail nav a.active::before { left: -10px; }
 .rail-sep { width: 24px; height: 1px; background: var(--hair); margin: 8px auto; }
 .side.rail .side-foot { justify-content: center; width: 100%; }
+
+/* ── Food scanner ────────────────────────────────────────────────────────────────────────────── */
+.scanner { position: fixed; inset: 0; z-index: 90; background: #000; display: flex; flex-direction: column; }
+.scanner video { flex: 1; width: 100%; height: 100%; object-fit: cover; }
+.scan-frame { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+.scan-frame span { width: min(78vw, 420px); height: min(42vw, 220px); border-radius: 22px; box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.5); border: 2px solid rgba(255, 255, 255, 0.9); position: relative; overflow: hidden; }
+.scan-frame span::after { content: ""; position: absolute; left: 8%; right: 8%; height: 2px; background: var(--lilac); box-shadow: 0 0 12px var(--lilac); animation: sweep 1.6s ease-in-out infinite alternate; }
+@keyframes sweep { from { top: 15%; } to { top: 85%; } }
+.scan-bar { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 18px calc(18px + env(safe-area-inset-bottom)); display: flex; justify-content: space-between; align-items: center; gap: 12px; background: linear-gradient(transparent, rgba(0, 0, 0, 0.85)); font-weight: 600; }
+.scan-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.scan-choice { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 18px; border-radius: 20px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); text-align: left; }
+.scan-choice:hover { background: var(--surface-3); }
+.scan-choice svg { color: var(--lilac); }
+
+/* ── Whiteboard: a bright, endless sheet with a dotted grid ──────────────────────────────────── */
+.board { background: #f7f7f8; color: #1a1a1a; --ink: #1a1a1a; }
+.board-grid { position: absolute; inset: 0; pointer-events: none; background-image: radial-gradient(circle, #c9c9d1 1.1px, transparent 1.3px); background-size: 24px 24px; transition: opacity 0.2s; }
+.board .excalidraw { --color-primary: #7c63e6; --color-primary-darker: #6a51d8; --color-primary-darkest: #5a42c4; --color-primary-light: #e7e1fd; --ui-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; }
+.board .excalidraw .layer-ui__wrapper { color: #1a1a1a; }
+@media (min-width: 761px) {
+  .board .excalidraw .App-toolbar-container, .board .excalidraw .shapes-section { display: none !important; }
+  .board .excalidraw .welcome-screen-decor-hint--toolbar { display: none; }
+}
+.board .excalidraw .default-sidebar-trigger, .board .excalidraw .help-icon { display: none; }
+.board-tools { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); z-index: 4; display: flex; flex-direction: column; gap: 2px; padding: 6px; border-radius: 14px; background: #fff; box-shadow: 0 2px 6px rgba(20, 20, 40, 0.08), 0 10px 32px rgba(20, 20, 40, 0.12); }
+.bt { position: relative; width: 40px; height: 40px; border-radius: 10px; border: 0; background: none; color: #2b2b33; display: grid; place-items: center; }
+.bt:hover { background: #f1f0f6; }
+.bt.on { background: #ece8ff; color: #5a42c4; }
+.bt-dot { position: absolute; right: 7px; bottom: 7px; width: 9px; height: 9px; border-radius: 3px; border: 1px solid rgba(0, 0, 0, 0.15); }
+.bt-sep { height: 1px; background: #ececf1; margin: 4px 6px; }
+.bt-sep.v { width: 1px; height: 22px; margin: 0 2px; }
+.board-pop { position: absolute; left: 68px; z-index: 5; width: 228px; padding: 12px; border-radius: 14px; background: #fff; color: #1a1a1a; box-shadow: 0 2px 6px rgba(20, 20, 40, 0.08), 0 14px 40px rgba(20, 20, 40, 0.16); display: flex; flex-direction: column; gap: 8px; animation: rise 0.15s ease-out; }
+.board-pop.wide { width: 300px; }
+.bp-title { font-size: 12px; font-weight: 700; color: #6b6b7b; text-transform: uppercase; letter-spacing: 0.04em; }
+.sticky-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.sw { aspect-ratio: 1; border-radius: 6px; border: 1px solid rgba(0, 0, 0, 0.08); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12); }
+.sw.on { outline: 2px solid #7c63e6; outline-offset: 2px; }
+.bp-row { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; border: 0; background: none; color: #1a1a1a; text-align: left; padding: 8px 10px; border-radius: 10px; font-size: 14px; }
+.bp-row:hover { background: #f1f0f6; }
+.bp-row span { font-size: 12.5px; color: #555566; }
+.board-zoom { position: absolute; right: 14px; bottom: 14px; z-index: 4; display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: 12px; background: #fff; box-shadow: 0 2px 6px rgba(20, 20, 40, 0.08), 0 8px 24px rgba(20, 20, 40, 0.12); }
+.board-zoom button { border: 0; background: none; color: #2b2b33; min-width: 34px; height: 34px; border-radius: 8px; display: grid; place-items: center; font-size: 13px; font-weight: 650; }
+.board-zoom button:hover { background: #f1f0f6; }
+.board-zoom .zv { min-width: 54px; font-variant-numeric: tabular-nums; }
+.board-hint { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); z-index: 5; padding: 9px 16px; border-radius: 999px; background: #1a1a1a; color: #fff; font-size: 13px; font-weight: 600; pointer-events: none; animation: rise 0.18s ease-out; }
+@media (max-width: 760px) { .board-tools, .board-pop, .board-zoom { display: none; } }
+.board-screen { position: fixed; inset: 0; z-index: 35; display: flex; flex-direction: column; background: #f7f7f8; }
+.board-top { position: absolute; top: 12px; left: 14px; right: 14px; z-index: 6; display: flex; justify-content: space-between; gap: 10px; pointer-events: none; }
+.board-top > * { pointer-events: auto; display: flex; align-items: center; gap: 10px; padding: 6px 8px 6px 12px; border-radius: 12px; background: #fff; color: #1a1a1a; box-shadow: 0 2px 6px rgba(20, 20, 40, 0.08), 0 8px 24px rgba(20, 20, 40, 0.12); }
+.board-top a, .board-top button { color: #1a1a1a; }
+.board-top input { border: 0; outline: none; background: none; font-size: 15px; font-weight: 700; color: #1a1a1a; min-width: 80px; width: clamp(120px, 28vw, 360px); }
+.board-top .bbtn { border: 0; background: #7c63e6; color: #fff; padding: 8px 14px; border-radius: 9px; font-weight: 650; font-size: 13.5px; }
+.board-top .bbtn.ghost { background: #f1f0f6; color: #1a1a1a; }
+.board-top .bstat { font-size: 12.5px; color: #555566; white-space: nowrap; }
+.board .excalidraw .App-menu_top { padding-top: 56px; }
+@media (min-width: 761px) { .board .excalidraw .layer-ui__wrapper__top-right { display: none; } }
+@media (min-width: 761px) {
+  .board .excalidraw .App-menu_top { padding-left: 64px; }
+  .board .excalidraw .zoom-actions { display: none; }
+}
