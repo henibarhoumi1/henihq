@@ -22,17 +22,19 @@ export function Toasts() {
   const [slow, setSlow] = useState(false);
   useEffect(() => { if (!waiting) { setSlow(false); return; } const t = setTimeout(() => setSlow(true), 3000); return () => clearTimeout(t); }, [waiting]);
   useEffect(() => {
-    const add = (t: T) => { setList((l) => [...l.slice(-2), t]); setTimeout(() => setList((l) => l.filter((x) => x.id !== t.id)), t.undo ? 6000 : t.kind === "err" ? 5000 : 2200); };
+    const add = (t: T) => { setList((l) => [...l.slice(-2), t]); setTimeout(() => setList((l) => l.filter((x) => x.id !== t.id)), t.undo ? 6000 : t.text.startsWith("Offline") ? 3500 : t.kind === "err" ? 5000 : 2200); };
     subs.add(add);
     const rej = (e: PromiseRejectionEvent) => { const m = (e.reason as Error)?.message ?? String(e.reason ?? ""); if (m) toast(friendly(m), "err"); };
-    const on = () => setOnline(true), off = () => setOnline(false);
+    // Going offline gets one short, calm note, not a banner that stays.
+    const note = () => toast("Offline. What you add is kept on the phone and sent when you're back.");
+    const on = () => setOnline(true), off = () => { setOnline(false); note(); };
+    if (!navigator.onLine) setTimeout(note, 600);
     window.addEventListener("unhandledrejection", rej);
     window.addEventListener("online", on); window.addEventListener("offline", off);
     return () => { subs.delete(add); window.removeEventListener("unhandledrejection", rej); window.removeEventListener("online", on); window.removeEventListener("offline", off); };
   }, []);
   return (
     <div className="toasts" role="status" aria-live="polite">
-      {!online && <div className="toast err">Offline. Food, water, gym sets and to-dos are kept on the phone{waiting ? ` (${waiting} waiting)` : ""} and sent when you're back.</div>}
       {online && slow && waiting > 0 && <div className="toast">Sending {waiting} change{waiting === 1 ? "" : "s"}…</div>}
       {list.map((t) => (
         <div key={t.id} className={"toast " + t.kind}>
