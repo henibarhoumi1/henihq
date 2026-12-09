@@ -134,6 +134,7 @@ const qc = new QueryClient({
   },
 });
 restore(qc);
+window.addEventListener("hq:synced", () => void qc.invalidateQueries());
 persist(qc);
 registerWorker();
 void flush(); // send anything typed while offline last time

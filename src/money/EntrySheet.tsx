@@ -1,3 +1,5 @@
+import { toast } from "@/components/Toast";
+import { enqueue } from "@/lib/queue";
 import { useState } from "react";
 import { Confirm, Field, Seg, Sheet } from "@/components/Sheet";
 import { useAccounts, useCategories, useContacts, useRemove, useSave, useSettings } from "@/lib/api";
@@ -93,6 +95,13 @@ export function EntrySheet({
       done_on: e.status === "done" ? e.done_on || iso(new Date()) : null,
       due_on: e.status === "planned" ? e.due_on || iso(new Date()) : (e.due_on ?? null),
     };
+    // No signal: a new expense or income is kept on the phone and sent when you're back. Edits wait for a connection.
+    if (!navigator.onLine && !entry?.id && e.kind !== "transfer" && files.length === 0) {
+      enqueue({ table: "entries", mode: "upsert", row: { ...row, id: crypto.randomUUID() } });
+      toast("Saved on the phone. It goes to Money when you're back online.");
+      onClose();
+      return;
+    }
     if (!row.id) delete row.id;
     try {
       await save.mutateAsync(row);

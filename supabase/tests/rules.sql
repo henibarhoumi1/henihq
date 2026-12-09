@@ -309,3 +309,42 @@ do $$ begin
   if (select count(*) from public.tasks) <> 0 or (select count(*) from public.push_subscriptions) <> 0 then raise exception 'stranger sees tasks'; end if;
 end $$;
 reset role;
+
+-- 16. HQ 10: problems and section use are the owner's only; alerts and link counters are server-only;
+-- shared links expire; quiet hours hold reminders back; wrong codes raise an alert.
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a', 'aal1');
+do $$ begin
+  perform set_config('request.headers', json_build_object('x-hq-device', (select t from tok))::text, false);
+  insert into public.problems (place, message) values ('Saving', 'boom');
+  perform public.note_use('money'); perform public.note_use('money');
+  if (select opens from public.section_use where section = 'money') <> 2 then raise exception 'use not counted'; end if;
+  begin perform 1 from public.alerts; raise exception 'owner reads alerts table directly';
+  exception when insufficient_privilege then null; end;
+  insert into public.whiteboards (title) values ('Shared board');
+  perform public.share_link('board', (select id from public.whiteboards where title = 'Shared board'), 'view', 30);
+  if (select share_until from public.whiteboards where title = 'Shared board') is null then raise exception 'no expiry set'; end if;
+end $$;
+reset role;
+do $$ declare tok text; n int; begin
+  select share_token into tok from public.whiteboards where title = 'Shared board';
+  if public.get_shared_board(tok) is null then raise exception 'fresh link does not open'; end if;
+  update public.whiteboards set share_until = now() - interval '1 minute' where title = 'Shared board';
+  if public.get_shared_board(tok) is not null then raise exception 'expired link still opens'; end if;
+  select count(*) into n from public.alerts where title = 'HQ locked itself';
+  if n < 1 then raise exception 'lockout raised no alert'; end if;
+  select count(*) into n from public.take_alerts();
+  if n < 1 then raise exception 'alerts not taken'; end if;
+  select count(*) into n from public.take_alerts();
+  if n <> 0 then raise exception 'alert sent twice'; end if;
+  -- Quiet all day: nothing goes out.
+  update public.settings set notify = notify || '{"quiet": {"from": 0, "to": 23}}' where id;
+  update public.tasks set at = ((now() at time zone 'Africa/Tunis') + interval '2 minutes')::time, notified_at = null where title = 'Call Sami';
+  select count(*) into n from public.take_due_reminders();
+  if extract(hour from now() at time zone 'Africa/Tunis') < 23 and n <> 0 then raise exception 'quiet hours ignored'; end if;
+  update public.settings set notify = notify - 'quiet' where id;
+end $$;
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000b', 'aal1');
+do $$ begin
+  if (select count(*) from public.problems) <> 0 or (select count(*) from public.section_use) <> 0 then raise exception 'stranger sees problems'; end if;
+end $$;
+reset role;

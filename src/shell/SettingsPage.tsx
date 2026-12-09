@@ -6,6 +6,7 @@ import { toast } from "@/components/Toast";
 import { PinInput, DEFAULT_QUESTION } from "@/auth/AuthGate";
 import { deviceLabel, must, setDeviceToken, supabase } from "@/lib/supabase";
 import { clearCache } from "@/lib/persist";
+import { useTasks, type Task } from "@/todo/api";
 import { SectionsPanel, ProblemsPanel, UsagePanel } from "./SettingsExtras";
 import { disablePush, enablePush, pushState, testPush, type PushState } from "@/lib/push";
 
@@ -197,6 +198,19 @@ export function SettingsPage() {
   );
 }
 
+/** When the next to-do reminder will ring (the server sends it; this only shows it). */
+function nextReminder(tasks: Task[]) {
+  const now = Date.now();
+  let best: { title: string; at: Date } | null = null;
+  for (const t of tasks) {
+    if (t.done || t.remind == null || !t.day) continue;
+    const at = new Date(`${t.day}T${(t.at ?? "09:00").slice(0, 5)}:00`);
+    at.setMinutes(at.getMinutes() - t.remind);
+    if (at.getTime() > now && (!best || at < best.at)) best = { title: t.title, at };
+  }
+  return best;
+}
+
 /** Reminders from the to-do list, and a morning money note, as phone notifications with sound. */
 function Notifications() {
   const qc = useQueryClient();
@@ -207,14 +221,15 @@ function Notifications() {
     queryFn: async () =>
       (
         must(await supabase.from("settings").select("notify").single()) as {
-          notify: { tasks?: boolean; money?: boolean; hour?: number };
+          notify: { tasks?: boolean; money?: boolean; hour?: number; quiet?: { from: number; to: number } | null };
         }
       ).notify ?? {},
   });
   useEffect(() => {
     void pushState().then(setState);
   }, []);
-  const prefs = { tasks: true, money: true, hour: 9, ...(settings.data ?? {}) };
+  const prefs = { tasks: true, money: true, hour: 9, quiet: null as { from: number; to: number } | null, ...(settings.data ?? {}) };
+  const next = nextReminder(useTasks().data ?? []);
   async function setPref(p: Partial<typeof prefs>) {
     must(
       await supabase
@@ -325,6 +340,29 @@ function Notifications() {
           ))}
         </select>
       </label>
+      <label className="field" style={{ maxWidth: 360 }}>
+        <span>Quiet hours: reminders wait until they end</span>
+        <select
+          className="input"
+          value={prefs.quiet ? `${prefs.quiet.from}-${prefs.quiet.to}` : ""}
+          onChange={(e) => {
+            const [f, t] = e.target.value.split("-").map(Number);
+            void setPref({ quiet: e.target.value ? { from: f, to: t } : null });
+          }}
+        >
+          <option value="">None</option>
+          <option value="22-7">22:00 to 7:00</option>
+          <option value="23-7">23:00 to 7:00</option>
+          <option value="23-8">23:00 to 8:00</option>
+          <option value="0-8">Midnight to 8:00</option>
+        </select>
+      </label>
+      {next && (
+        <p style={{ margin: 0 }}>
+          Next reminder: <b>{next.title}</b>,{" "}
+          {next.at.toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
+        </p>
+      )}
       <p className="small" style={{ margin: 0 }}>
         They play your phone's notification sound (iPhone doesn't let web apps pick their own), and respect silent mode
         and Focus.

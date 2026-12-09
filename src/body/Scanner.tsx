@@ -117,6 +117,7 @@ export async function scanPhoto(file: File): Promise<string | null> {
 }
 
 export function LiveScanner({ onCode, onClose }: { onCode: (code: string) => void; onClose: () => void }) {
+  const [typed, setTyped] = useState("");
   const video = useRef<HTMLVideoElement>(null);
   const [msg, setMsg] = useState("Starting the camera…");
   const [torch, setTorch] = useState<null | boolean>(null);
@@ -212,7 +213,28 @@ export function LiveScanner({ onCode, onClose }: { onCode: (code: string) => voi
         <span />
       </div>
       <div className="scan-bar">
-        <span>{msg}</span>
+        <span className="scan-msg">{msg}</span>
+        {/* The camera can't read it? The numbers under the bars work just as well. */}
+        <form
+          className="scan-type"
+          onSubmit={(ev) => {
+            ev.preventDefault();
+            const c = typed.replace(/\D/g, "");
+            if (c.length >= 8) onCode(c);
+          }}
+        >
+          <input
+            className="input"
+            inputMode="numeric"
+            placeholder="Or type the numbers"
+            aria-label="Barcode numbers"
+            value={typed}
+            onChange={(ev) => setTyped(ev.target.value)}
+          />
+          <button className="btn dark" disabled={typed.replace(/\D/g, "").length < 8}>
+            Look up
+          </button>
+        </form>
         <span style={{ display: "flex", gap: 8 }}>
           {torch != null && (
             <button type="button" className="icon-btn" onClick={toggleTorch} aria-label="Torch" aria-pressed={torch}>

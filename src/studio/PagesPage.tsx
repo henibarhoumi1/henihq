@@ -232,9 +232,10 @@ export function ShareSheet({
   onChange: (mode: string, token: string | null) => void;
 }) {
   const [msg, setMsg] = useState("");
+  const [days, setDays] = useState(30);
   const link = token && mode !== "off" ? `${location.origin}${path}${token}` : "";
-  async function set(m: string) {
-    const t = must(await supabase.rpc("share_link", { p_kind: kind, p_id: id, p_mode: m })) as string | null;
+  async function set(m: string, d = days) {
+    const t = must(await supabase.rpc("share_link", { p_kind: kind, p_id: id, p_mode: m, p_days: d })) as string | null;
     onChange(m, t);
     if (m !== "off" && t) {
       try {
@@ -248,7 +249,7 @@ export function ShareSheet({
   const names: Record<string, string> = {
     off: "Private",
     view: "Anyone with the link can view",
-    edit: "Anyone with the link can edit",
+    edit: "Anyone with the link can view and draw",
   };
   return (
     <Sheet title="Share" onClose={onClose}>
@@ -262,6 +263,25 @@ export function ShareSheet({
           </button>
         ))}
       </div>
+      {mode !== "off" && (
+        <label className="field">
+          <span>The link works for</span>
+          <select
+            className="input"
+            value={days}
+            onChange={(e) => {
+              const d = Number(e.target.value);
+              setDays(d);
+              void set(mode, d);
+            }}
+          >
+            <option value={7}>7 days</option>
+            <option value={30}>30 days</option>
+            <option value={90}>90 days</option>
+            <option value={0}>Until I turn it off</option>
+          </select>
+        </label>
+      )}
       {link && (
         <div style={{ display: "flex", gap: 8 }}>
           <input className="input" readOnly value={link} aria-label="Link" onFocus={(e) => e.target.select()} />
@@ -281,6 +301,7 @@ export function ShareSheet({
       )}
       <p className="small">
         The link is long and random. Only people you send it to can open it, without signing in, and only this {kind}.
+        It stops working after the time you chose, or as soon as you set it back to Private.
       </p>
     </Sheet>
   );

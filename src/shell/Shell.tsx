@@ -1,5 +1,5 @@
-import { Fragment, useEffect, useMemo, useState } from "react";
-import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { Link, NavLink, Outlet, useLocation, useNavigate, useNavigationType } from "react-router-dom";
 import { supabase } from "@/lib/supabase";
 import { Icon } from "@/components/Icon";
 import { Confirm } from "@/components/Sheet";
@@ -30,7 +30,10 @@ export function useSectionPrefs() {
   return { work: !!s?.ui?.work };
 }
 
+const scrollMemory = new Map<string, number>();
+
 export function Shell() {
+  const backToTab = useRef(false);
   const [palette, setPalette] = useState(false);
   const [more, setMore] = useState(false);
   const loc = useLocation();
@@ -70,11 +73,25 @@ export function Shell() {
       if (error) report("Counting a section open", error.message);
     });
   }, [sectionKey]);
-  // A new page starts at the top, and the phone menu closes.
+  // A new page starts at the top; going back, or back to a tab, returns to where you were.
+  const navType = useNavigationType();
   useEffect(() => {
-    window.scrollTo(0, 0);
+    const saved = navType === "POP" || backToTab.current ? scrollMemory.get(loc.pathname) : undefined;
+    backToTab.current = false;
+    window.scrollTo(0, saved ?? 0);
     setMore(false);
+    const remember = () => scrollMemory.set(loc.pathname, window.scrollY);
+    window.addEventListener("scroll", remember, { passive: true });
+    return () => window.removeEventListener("scroll", remember);
   }, [loc.pathname]);
+  // The keyboard is up when the visible area shrinks a lot: the tab bar steps aside.
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const f = () => document.documentElement.classList.toggle("kb-open", window.innerHeight - vv.height > 150);
+    vv.addEventListener("resize", f);
+    return () => vv.removeEventListener("resize", f);
+  }, []);
 
   return (
     <div className="shell">
@@ -162,11 +179,11 @@ export function Shell() {
             to={t.to}
             className={() => (here?.section.key === t.key ? "active" : "")}
             onClick={(e) => {
-              // Tapping the tab you're on goes back to its top.
+              // Tapping the tab you're on goes back to its top; another tab opens where you left it.
               if (here?.section.key === t.key && loc.pathname === t.to) {
                 e.preventDefault();
                 window.scrollTo({ top: 0 });
-              }
+              } else backToTab.current = true;
             }}
           >
             <Icon name={t.icon} size={21} />

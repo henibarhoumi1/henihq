@@ -246,7 +246,7 @@ button {
   display: flex;
   align-items: center;
   gap: 10px;
-  transition: background 0.12s;
+  transition: background var(--ease);
 }
 .side nav a svg {
   opacity: 0.85; /* not text */
@@ -324,7 +324,7 @@ button {
     border: 0;
     background: none;
     color: var(--ink);
-    transition: background 0.15s;
+    transition: background var(--ease);
   }
   .tabbar a.active,
   .tabbar button.active {
@@ -406,8 +406,8 @@ h2.sec {
   font-size: var(--t-2);
   font-weight: 600;
   transition:
-    background 0.15s,
-    transform 0.1s;
+    background var(--ease),
+    transform var(--ease);
 }
 .btn:hover {
   background: var(--surface-3);
@@ -1086,7 +1086,7 @@ textarea.input {
   flex-direction: column;
   gap: 4px;
   box-shadow: 0 -6px 18px rgba(0, 0, 0, 0.25);
-  transition: transform 0.2s;
+  transition: transform var(--ease);
 }
 .wcard + .wcard {
   margin-top: -14px;
@@ -1343,7 +1343,7 @@ textarea.input {
   display: grid;
   place-items: center;
   font-size: var(--t-5);
-  transition: border-color 0.15s;
+  transition: border-color var(--ease);
 }
 .pin-box.full {
   border-color: var(--line);
@@ -1735,7 +1735,7 @@ a.libcard:hover,
 }
 .links-strip a {
   flex-shrink: 0;
-  transition: transform 0.12s;
+  transition: transform var(--ease);
 }
 .links-strip a:hover {
   transform: translateY(-2px);
@@ -1784,7 +1784,7 @@ a.libcard:hover,
   font-size: var(--t-1);
   font-weight: 600;
   text-align: center;
-  transition: background 0.12s;
+  transition: background var(--ease);
 }
 .linktile:hover {
   background: var(--surface-2);
@@ -1819,8 +1819,8 @@ a.libcard:hover,
   font-weight: 600;
   color: var(--ink);
   transition:
-    background 0.1s,
-    transform 0.08s;
+    background var(--ease),
+    transform var(--ease);
 }
 .ck:hover {
   background: var(--surface-3);
@@ -1849,7 +1849,7 @@ a.libcard:hover,
   color: var(--ink);
   display: flex;
   flex-direction: column;
-  transition: transform 0.15s;
+  transition: transform var(--ease);
 }
 .recipe-card:hover {
   transform: translateY(-2px);
@@ -1993,7 +1993,7 @@ a.libcard:hover,
   flex-direction: column;
   gap: 2px;
   min-width: 140px;
-  transition: opacity 0.12s;
+  transition: opacity var(--ease);
   white-space: nowrap;
 }
 .balance-on {
@@ -2508,11 +2508,25 @@ a.libcard:hover,
   bottom: 0;
   padding: 18px 18px calc(18px + env(safe-area-inset-bottom));
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  background: linear-gradient(transparent, rgba(0, 0, 0, 0.85));
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.9) 30%);
   font-weight: 600;
+}
+.scan-msg {
+  flex: 1 1 100%;
+}
+.scan-type {
+  display: flex;
+  gap: var(--s2);
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.scan-type .input {
+  flex: 1;
+  min-width: 0;
 }
 .scan-choices {
   display: grid;
@@ -2550,7 +2564,7 @@ a.libcard:hover,
   pointer-events: none;
   background-image: radial-gradient(circle, var(--paper-dot) 1.1px, transparent 1.3px);
   background-size: 24px 24px;
-  transition: opacity 0.2s;
+  transition: opacity var(--ease);
 }
 .board .excalidraw {
   --color-primary: var(--accent-on-light);
@@ -2879,8 +2893,8 @@ a.libcard:hover,
   font-weight: 600;
   text-align: center;
   transition:
-    background 0.12s,
-    transform 0.12s;
+    background var(--ease),
+    transform var(--ease);
 }
 .dock a:hover {
   background: var(--surface-2);
@@ -3543,4 +3557,56 @@ details.todo-group > summary {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: var(--s3);
+}
+
+/* ── Phone v2: steady layout, 44 px targets, the keyboard never fights the tab bar ─────────────────── */
+@media (max-width: 760px) {
+  /* Title on its own line; actions or view switches underneath, never squeezed beside it. */
+  .head > .t {
+    flex: 1 1 100%;
+  }
+  .head > .seg {
+    align-self: stretch;
+    display: flex;
+  }
+  .head > .seg button {
+    flex: 1;
+  }
+  /* Three money buttons in one even row. */
+  .hero .acts {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s2);
+  }
+  .hero .acts .btn {
+    padding: 0 var(--s2);
+    white-space: nowrap;
+  }
+  /* Everything you tap is at least 44 px tall. */
+  .btn,
+  .btn.small,
+  .chip,
+  .seg button,
+  .section-tabs a,
+  .icon-btn {
+    min-height: 44px;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+  }
+  .icon-btn {
+    min-width: 44px;
+  }
+  /* The tab bar steps aside while the keyboard is up. */
+  html.kb-open .tabbar {
+    display: none;
+  }
+  html.kb-open .main {
+    padding-bottom: var(--s5);
+  }
+  .section-tabs {
+    margin: 0 -16px calc(-1 * var(--s2));
+    padding: 0 var(--s5) 0 16px;
+  }
 }

@@ -72,6 +72,7 @@ export function flush(): Promise<void> {
   flushing ??= (async () => {
     try {
       let ops = read();
+      let sent = 0;
       while (ops.length) {
         const op = ops[0];
         const q = supabase.from(op.table);
@@ -91,7 +92,10 @@ export function flush(): Promise<void> {
         ops = read().slice(1);
         write(ops);
         tell();
+        sent++;
       }
+      // Screens showing old numbers refresh once the phone's changes are in.
+      if (sent && typeof window !== "undefined") window.dispatchEvent(new Event("hq:synced"));
     } catch {
       // offline: the changes stay on the phone and go next time
     } finally {

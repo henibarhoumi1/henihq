@@ -63,9 +63,13 @@ Deno.serve(async (req) => {
   if (!k.cron_key || req.headers.get("x-cron-key") !== k.cron_key) return new Response("no", { status: 401, headers: cors });
   const { data: subs } = await admin.from("push_subscriptions").select("id, endpoint, p256dh, auth");
   if (!subs?.length) return Response.json({ subs: 0 });
+  // Security alerts first, whatever the settings: a new device, or HQ locking itself.
+  let sent = 0;
+  const { data: alerts } = await admin.rpc("take_alerts");
+  for (const a of (alerts ?? []) as { title: string; body: string }[])
+    sent += await send(subs as Sub[], { title: a.title, body: a.body, url: "/settings", tag: "alert-" + a.title });
   const { data: settings } = await admin.from("settings").select("notify").limit(1).maybeSingle();
   const prefs = (settings?.notify ?? {}) as { tasks?: boolean; money?: boolean };
-  let sent = 0;
 
   if (prefs.tasks !== false) {
     const { data: due } = await admin.rpc("take_due_reminders");
