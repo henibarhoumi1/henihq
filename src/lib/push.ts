@@ -2,7 +2,11 @@
 // allow them with a tap. The phone plays its usual notification sound.
 import { deviceLabel, must, supabase } from "./supabase";
 
-const PUBLIC_KEY = "BErVAkfMTtiXGBIG5E0A1FmnhcudpenCKLdl6lt1Yq9aGyM-RudjnXj6d831mU95iZ603zlLI4RvHAzC0FvkoZc";
+async function publicKey(): Promise<string> {
+  const { data, error } = await supabase.functions.invoke("notify", { body: { key: true } });
+  if (error || !data?.key) throw new Error("Couldn't reach the notification service. Try again online.");
+  return data.key as string;
+}
 
 export function registerWorker() {
   if (!("serviceWorker" in navigator) || import.meta.env.DEV) return;
@@ -31,7 +35,7 @@ export async function enablePush(): Promise<PushState> {
   if (perm !== "granted") return perm === "denied" ? "denied" : "off";
   const reg = await navigator.serviceWorker.register("/sw.js");
   await navigator.serviceWorker.ready;
-  const sub = (await reg.pushManager.getSubscription()) ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key(PUBLIC_KEY) }));
+  const sub = (await reg.pushManager.getSubscription()) ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key(await publicKey()) }));
   const j = sub.toJSON() as { endpoint: string; keys: { p256dh: string; auth: string } };
   must(await supabase.from("push_subscriptions").upsert({ endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, label: deviceLabel() }, { onConflict: "endpoint" }));
   return "on";

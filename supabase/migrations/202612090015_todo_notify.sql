@@ -83,3 +83,8 @@ begin
 end $$;
 
 revoke all on function public.take_due_reminders(), public.take_money_digest() from public, anon, authenticated;
+
+-- Keys for sending notifications. Row-level security on with no policies and no grants: only the server reads it.
+create table if not exists public.notify_keys (id int primary key default 1 check (id = 1), vapid_public text not null, vapid_private text not null, cron_key text not null);
+alter table public.notify_keys enable row level security;
+revoke all on public.notify_keys from public, anon, authenticated;

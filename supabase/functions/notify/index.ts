@@ -6,8 +6,24 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
 
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-hq-device" };
-const VAPID = { subject: "mailto:contact@henibarhoumi.com", publicKey: Deno.env.get("VAPID_PUBLIC")!, privateKey: Deno.env.get("VAPID_PRIVATE")! };
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+// Keys live in a private table only the server can read (no app access), so nothing has to be typed into a dashboard.
+let keys: { vapid_public: string; vapid_private: string; cron_key: string } | null = null;
+async function getKeys() {
+  if (!keys) {
+    let { data } = await admin.from("notify_keys").select("vapid_public, vapid_private, cron_key").eq("id", 1).maybeSingle();
+    if (!data) {
+      // First run: make the keys here, so the private one never leaves the server.
+      const v = webpush.generateVAPIDKeys();
+      const cron = Array.from(crypto.getRandomValues(new Uint8Array(24)), (b) => b.toString(16).padStart(2, "0")).join("");
+      await admin.from("notify_keys").upsert({ id: 1, vapid_public: v.publicKey, vapid_private: v.privateKey, cron_key: cron }, { onConflict: "id", ignoreDuplicates: true });
+      ({ data } = await admin.from("notify_keys").select("vapid_public, vapid_private, cron_key").eq("id", 1).single());
+    }
+    keys = data;
+  }
+  return keys!;
+}
+const VAPID = { subject: "mailto:contact@henibarhoumi.com", publicKey: "", privateKey: "" };
 
 interface Sub { id: string; endpoint: string; p256dh: string; auth: string }
 interface Msg { title: string; body: string; url?: string; tag?: string }
@@ -31,6 +47,10 @@ const hhmm = (t: string | null) => (t ? t.slice(0, 5) : "");
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   const body = await req.json().catch(() => ({}));
+  const k = await getKeys(); VAPID.publicKey = k.vapid_public; VAPID.privateKey = k.vapid_private;
+
+  // The public key, for the phone to subscribe with. It is public by design.
+  if (body.key) return Response.json({ key: k.vapid_public }, { headers: cors });
 
   // A test from Settings: only the owner's own subscriptions can be read with their sign-in.
   if (body.test) {
@@ -40,7 +60,7 @@ Deno.serve(async (req) => {
     return Response.json({ sent: n }, { headers: cors });
   }
 
-  if (req.headers.get("x-cron-key") !== Deno.env.get("CRON_KEY")) return new Response("no", { status: 401, headers: cors });
+  if (!k.cron_key || req.headers.get("x-cron-key") !== k.cron_key) return new Response("no", { status: 401, headers: cors });
   const { data: subs } = await admin.from("push_subscriptions").select("id, endpoint, p256dh, auth");
   if (!subs?.length) return Response.json({ subs: 0 });
   const { data: settings } = await admin.from("settings").select("notify").limit(1).maybeSingle();
