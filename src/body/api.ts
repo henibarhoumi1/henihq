@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { iso } from "@/lib/money";
 import { must, supabase } from "@/lib/supabase";
+import { enqueue } from "@/lib/queue";
 import type { CardioKind, Intensity, Profile } from "./model";
 import type { Ingredient, Serving } from "./foods";
 
@@ -72,11 +73,26 @@ export function useBodyActions() {
   const qc = useQueryClient();
   const refresh = (...keys: string[]) => keys.forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
   return {
-    async setDay(day: string, patch: Partial<DayBody>) { must(await supabase.from("checkins").upsert({ day, ...patch }, { onConflict: "day" })); refresh("daybody", "checkins"); },
-    async log(row: Omit<LogRow, "id">) { must(await supabase.from("food_log").insert(row)); refresh("foodlog"); },
-    async logMany(rows: Omit<LogRow, "id">[]) { if (rows.length) must(await supabase.from("food_log").insert(rows)); refresh("foodlog"); },
+    // Water, creatine and food go through the offline queue: they show at once and reach the database
+    // as soon as there's a connection (the gym, a café with no signal).
+    async setDay(day: string, patch: Partial<DayBody>) {
+      qc.setQueryData<DayBody>(["daybody", day], (d) => ({ ...(d ?? { day, water_ml: 0, creatine_g: 0 }), ...patch }));
+      enqueue({ table: "checkins", row: { day, ...patch }, mode: "upsert", conflict: "day" });
+    },
+    async log(row: Omit<LogRow, "id">) { await this.logMany([row]); },
+    async logMany(rows: Omit<LogRow, "id">[]) {
+      const withIds = rows.map((r) => ({ id: crypto.randomUUID(), ...r }));
+      for (const r of withIds) {
+        qc.setQueryData<LogRow[]>(["foodlog", r.day, r.day], (l) => [...(l ?? []), r]);
+        enqueue({ table: "food_log", row: r, mode: "upsert" });
+      }
+      qc.invalidateQueries({ queryKey: ["foodlog", "recent"] });
+    },
     async updateLog(id: string, patch: Partial<LogRow>) { must(await supabase.from("food_log").update(patch).eq("id", id)); refresh("foodlog"); },
-    async unlog(id: string) { must(await supabase.from("food_log").delete().eq("id", id)); refresh("foodlog"); },
+    async unlog(id: string) {
+      qc.setQueriesData<LogRow[]>({ queryKey: ["foodlog"] }, (l) => (Array.isArray(l) ? l.filter((x) => x.id !== id) : l));
+      enqueue({ table: "food_log", row: { id }, mode: "delete" });
+    },
     async saveFood(f: Partial<Food>): Promise<Food> {
       const row = { name: f.name?.trim(), kcal: f.kcal ?? 0, protein: f.protein ?? 0, carbs: f.carbs ?? 0, fat: f.fat ?? 0, barcode: f.barcode || null, source: f.source ?? "mine",
         unit: f.unit ?? "g", servings: (f.servings ?? []).filter((s) => s.name.trim() && s.g > 0), favorite: f.favorite ?? false, estimate: f.estimate ?? false, note: f.note ?? "", recipe: f.recipe?.length ? f.recipe : null,

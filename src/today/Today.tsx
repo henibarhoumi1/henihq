@@ -19,6 +19,7 @@ import { useStart } from "@/training/start";
 import { useContacts, useRows } from "@/lib/api";
 import { Icon } from "@/components/Icon";
 import { Thumb } from "@/components/Thumb";
+import { TodayTasks } from "@/todo/TodoPage";
 import { useLeads } from "@/work/api";
 import { dueContacts, dueLeads } from "@/work/model";
 
@@ -67,20 +68,27 @@ export function Today() {
         <div className="t">
           <div className="label">{date}</div>
           <h1 className="big">{greet(now)}, Heni</h1>
-          <p className="lede">{things.length ? `Today: ${things.join(", ")}.` : "Nothing urgent. A good day to make something."}</p>
+          <p className="lede desk-only">{things.length ? `Today: ${things.join(", ")}.` : "Nothing urgent. A good day to make something."}</p>
         </div>
         <div className="today-clock" aria-label={`Tunis, ${time}`}><span className="num">{time}</span><span className="label">Tunis</span></div>
       </div>
 
+      {/* On the phone: only what you do on the move. Money stays in Money. */}
       <div className="quick-row">
-        {([["/brain?capture=1", "bulb", "Thought"], ["/money?add=out", "arrowUp", "Expense"], ["/money?add=in", "arrowDown", "Income"], ["/nutrition", "food", "Food"], ["/tools#focus", "timer", "Focus"], ["/tools#calc", "calc", "Calculator"], ["/money/plan", "target", "Forecast"]] as const).map(([to, icon, name]) => (
-          <Link key={to} to={to} className="quick"><Icon name={icon} size={20} /><span>{name}</span></Link>
+        {([["/nutrition?add=1", "food", "Log food", ""], ["/training", "training", "Gym", ""], ["/todo", "check", "To-do", ""], ["/brain?capture=1", "bulb", "Thought", ""], ["/tools#focus", "timer", "Focus", ""], ["/tools#calc", "calc", "Calculator", ""],
+          ["/money?add=out", "arrowUp", "Expense", "desk-only"], ["/money?add=in", "arrowDown", "Income", "desk-only"], ["/money/plan", "target", "Forecast", "desk-only"]] as const).map(([to, icon, name, cls]) => (
+          <Link key={to} to={to} className={"quick " + cls}><Icon name={icon} size={20} /><span>{name}</span></Link>
         ))}
       </div>
-      <LinksStrip />
+      <div className="desk-only"><LinksStrip /></div>
 
-      <section className="stats stack" style={{ ["--cols" as string]: 3 }}>
-        <div>
+      <section className="panel">
+        <div className="sec-head"><h2 className="sec">To-do today</h2><Link to="/todo" className="small">Calendar</Link></div>
+        <TodayTasks />
+      </section>
+
+      <section className="stats stack today-stats" style={{ ["--cols" as string]: 3 }}>
+        <div className="desk-only">
           <span className="label">Safe to spend</span>
           <span className="stat xl">{fmt(m.safe.amount)} <span style={{ fontSize: 20 }}>TND</span></span>
           <span className="small">{m.safe.until ? `Until ${m.safe.untilTitle} on ${shortDate(m.safe.until)}.` : "For the next 30 days."} Bills, savings and a cushion already set aside.</span>
@@ -91,10 +99,10 @@ export function Today() {
 
       <BodyToday />
 
-      <BrainToday />
+      <div className="desk-only"><BrainToday /></div>
 
       {(follow.length > 0 || touch.length > 0) && (
-        <section className="panel">
+        <section className="panel desk-only">
           <div className="sec-head"><h2 className="sec">Follow-ups</h2><Link to={follow.length ? "/leads/session" : "/contacts"} className="small">{follow.length ? "Start outreach" : "Contacts"}</Link></div>
           {follow.slice(0, 4).map((l) => (
             <Link key={l.id} to="/leads" className="row"><div className="r-main"><div className="r-title">{l.company || l.name}</div><div className="r-sub">{l.next_action || "Reach out"} · {l.source}</div></div><span className="tag" style={l.next_on && l.next_on < m.today ? { background: "var(--danger-soft)", color: "var(--danger)" } : undefined}>{l.next_on && l.next_on < m.today ? "LATE" : l.stage === "new" ? "NEW" : "TODAY"}</span></Link>
@@ -105,7 +113,7 @@ export function Today() {
         </section>
       )}
 
-      <section className="two">
+      <section className="two desk-only">
         <div className="panel">
           <div className="sec-head"><h2 className="sec">Money due to you</h2><Link to="/invoices" className="small">Invoices</Link></div>
           {due.length === 0 && <p className="empty">No invoices waiting.</p>}

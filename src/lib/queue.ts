@@ -2,7 +2,7 @@
 // it; rows carry their own ids, so sending one twice stores it once.
 import { supabase } from "./supabase";
 
-interface Op { table: string; row: Record<string, unknown>; mode: "upsert" | "update" | "delete" }
+interface Op { table: string; row: Record<string, unknown>; mode: "upsert" | "update" | "delete"; conflict?: string }
 const KEY = "hq.queue";
 
 function read(): Op[] { try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch { return []; } }
@@ -28,7 +28,7 @@ export function flush(): Promise<void> {
       while (ops.length) {
         const op = ops[0];
         const q = supabase.from(op.table);
-        const { error } = op.mode === "upsert" ? await q.upsert(op.row, { onConflict: "id" })
+        const { error } = op.mode === "upsert" ? await q.upsert(op.row, { onConflict: op.conflict ?? "id" })
           : op.mode === "update" ? await q.update(op.row).eq("id", op.row.id as string)
           : await q.delete().eq("id", op.row.id as string);
         if (error) {

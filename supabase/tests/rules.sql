@@ -281,3 +281,31 @@ do $$ begin
   insert into public.media (kind, title) values ('movie', 'Stalker');
 end $$;
 reset role;
+
+-- 15. To-do and reminders: the owner's tasks only; a due reminder is taken once; push subscriptions private.
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a', 'aal1');
+do $$ begin
+  perform set_config('request.headers', json_build_object('x-hq-device', (select t from tok))::text, false);
+  insert into public.tasks (title, kind, day, at, remind) values
+    ('Call Sami', 'event', (now() at time zone 'Africa/Tunis')::date, ((now() at time zone 'Africa/Tunis') + interval '5 minutes')::time, 10),
+    ('Later thing', 'task', (now() at time zone 'Africa/Tunis')::date + 3, null, 0),
+    ('No reminder', 'task', (now() at time zone 'Africa/Tunis')::date, null, null);
+  insert into public.push_subscriptions (endpoint, p256dh, auth) values ('https://push.example/abc', 'k', 'a');
+  begin perform public.take_due_reminders(); raise exception 'owner can call sender';
+  exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+do $$ declare n int; begin
+  select count(*) into n from public.take_due_reminders();
+  if n <> 1 then raise exception 'expected 1 due reminder, got %', n; end if;
+  select count(*) into n from public.take_due_reminders();
+  if n <> 0 then raise exception 'reminder sent twice'; end if;
+  update public.tasks set at = at + interval '1 minute' where title = 'Call Sami';
+  select count(*) into n from public.take_due_reminders();
+  if n <> 1 then raise exception 'moved task did not re-arm'; end if;
+end $$;
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000b', 'aal1');
+do $$ begin
+  if (select count(*) from public.tasks) <> 0 or (select count(*) from public.push_subscriptions) <> 0 then raise exception 'stranger sees tasks'; end if;
+end $$;
+reset role;

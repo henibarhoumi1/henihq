@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { onPending, pending } from "@/lib/queue";
 
 // One quiet line at the bottom: "Saved", "Deleted", or what went wrong. Anything that fails without its own
 // message lands here too, so nothing fails silently.
@@ -16,6 +17,10 @@ const friendly = (m: string) =>
 export function Toasts() {
   const [list, setList] = useState<T[]>([]);
   const [online, setOnline] = useState(typeof navigator === "undefined" ? true : navigator.onLine);
+  const [waiting, setWaiting] = useState(pending());
+  useEffect(() => onPending(setWaiting), []);
+  const [slow, setSlow] = useState(false);
+  useEffect(() => { if (!waiting) { setSlow(false); return; } const t = setTimeout(() => setSlow(true), 3000); return () => clearTimeout(t); }, [waiting]);
   useEffect(() => {
     const add = (t: T) => { setList((l) => [...l.slice(-2), t]); setTimeout(() => setList((l) => l.filter((x) => x.id !== t.id)), t.undo ? 6000 : t.kind === "err" ? 5000 : 2200); };
     subs.add(add);
@@ -27,7 +32,8 @@ export function Toasts() {
   }, []);
   return (
     <div className="toasts" role="status" aria-live="polite">
-      {!online && <div className="toast err">Offline. You can look around; changes need a connection.</div>}
+      {!online && <div className="toast err">Offline. Food, water, gym sets and to-dos are kept on the phone{waiting ? ` (${waiting} waiting)` : ""} and sent when you're back.</div>}
+      {online && slow && waiting > 0 && <div className="toast">Sending {waiting} change{waiting === 1 ? "" : "s"}…</div>}
       {list.map((t) => (
         <div key={t.id} className={"toast " + t.kind}>
           <span>{t.text}</span>

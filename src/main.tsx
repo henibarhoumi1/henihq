@@ -9,6 +9,8 @@ import { Today } from "./today/Today";
 import { Toasts } from "./components/Toast";
 import { clearCache, persist, restore } from "./lib/persist";
 import { supabase } from "./lib/supabase";
+import { registerWorker } from "./lib/push";
+import { flush } from "./lib/queue";
 
 // Each section loads when you first open it, so HQ starts fast; the menu preloads them in the background.
 const page = <T,>(load: () => Promise<T>, name: keyof T) =>
@@ -22,7 +24,7 @@ const loaders = {
   pages: () => import("./studio/PagesPage"), boards: () => import("./studio/BoardsPage"), productions: () => import("./studio/ProductionsPage"), gallery: () => import("./studio/GalleryPage"),
   nutrition: () => import("./body/NutritionPage"), recipes: () => import("./body/RecipesPage"), vault: () => import("./vault/VaultPage"), tools: () => import("./tools/ToolsPage"),
   creative: () => import("./life/LibraryPage"), media: () => import("./life/MediaPage"), wishlist: () => import("./life/WishlistPage"), ventures: () => import("./ventures/VenturesPage"),
-  settings: () => import("./shell/SettingsPage"),
+  settings: () => import("./shell/SettingsPage"), todo: () => import("./todo/TodoPage"),
 };
 const MoneyPage = page(loaders.money, "MoneyPage"), EntriesPage = page(loaders.entries, "EntriesPage"), GoalsPage = page(loaders.goals, "GoalsPage");
 const StatsPage = page(loaders.stats, "StatsPage"), PlanPage = page(loaders.plan, "PlanPage");
@@ -35,6 +37,7 @@ const BoardsPage = page(loaders.boards, "BoardsPage"), BoardScreen = page(loader
 const ProductionsPage = page(loaders.productions, "ProductionsPage"), ProductionScreen = page(loaders.productions, "ProductionScreen"), GalleryPage = page(loaders.gallery, "GalleryPage");
 const NutritionPage = page(loaders.nutrition, "NutritionPage"), RecipesPage = page(loaders.recipes, "RecipesPage"), VaultPage = page(loaders.vault, "VaultPage");
 const ToolsPage = page(loaders.tools, "ToolsPage"), CreativeLibrary = page(loaders.creative, "LibraryPage"), MediaPage = page(loaders.media, "MediaPage"), WishlistPage = page(loaders.wishlist, "WishlistPage");
+const TodoPage = page(loaders.todo, "TodoPage");
 const VenturesPage = page(loaders.ventures, "VenturesPage"), VentureScreen = page(loaders.ventures, "VentureScreen"), SettingsPage = page(loaders.settings, "SettingsPage");
 
 // Warm the next pages once the first screen is up, while the browser is idle. On a phone only the daily
@@ -43,13 +46,15 @@ const idle = (f: () => void) => ("requestIdleCallback" in window ? (window as un
 const phone = matchMedia("(max-width: 760px)").matches || (navigator as unknown as { deviceMemory?: number }).deviceMemory! <= 4;
 const saveData = (navigator as unknown as { connection?: { saveData?: boolean } }).connection?.saveData;
 if (!saveData) setTimeout(() => {
-  const all = phone ? [loaders.money, loaders.nutrition, loaders.tools, loaders.training] : Object.values(loaders);
+  const all = phone ? [loaders.nutrition, loaders.training, loaders.tools, loaders.todo, loaders.money] : Object.values(loaders);
   let i = 0; const next = () => { if (i < all.length) { void all[i++]().catch(() => {}); idle(next); } }; idle(next);
 }, phone ? 4000 : 2500);
 
 const qc = new QueryClient({ defaultOptions: { queries: { staleTime: 60_000, gcTime: 24 * 3600e3, retry: 2, retryDelay: (n) => Math.min(800 * 2 ** n, 6000), refetchOnWindowFocus: true }, mutations: { retry: 0 } } });
 restore(qc);
 persist(qc);
+registerWorker();
+void flush(); // send anything typed while offline last time
 supabase.auth.onAuthStateChange((e) => { if (e === "SIGNED_OUT") { clearCache(); qc.clear(); } });
 
 const Loading = () => <div className="page-loading" aria-label="Loading"><div className="skeleton" style={{ height: 56, width: "40%" }} /><div className="skeleton" style={{ height: 220 }} /><div className="skeleton" style={{ height: 160 }} /></div>;
@@ -100,6 +105,7 @@ createRoot(document.getElementById("root")!).render(
                   <Route path="whiteboards/:id" element={<Wrap><BoardScreen /></Wrap>} />
                   <Route path="gallery" element={<Wrap><GalleryPage /></Wrap>} />
                   <Route path="tools" element={<Wrap><ToolsPage /></Wrap>} />
+                  <Route path="todo" element={<Wrap><TodoPage /></Wrap>} />
                   <Route path="lists" element={<Wrap><MediaPage /></Wrap>} />
                   <Route path="wishlist" element={<Wrap><WishlistPage /></Wrap>} />
                   <Route path="vault" element={<Wrap><VaultPage /></Wrap>} />

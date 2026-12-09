@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Confirm, Field } from "@/components/Sheet";
 import { Icon } from "@/components/Icon";
@@ -6,6 +6,7 @@ import { toast } from "@/components/Toast";
 import { PinInput, DEFAULT_QUESTION } from "@/auth/AuthGate";
 import { deviceLabel, must, setDeviceToken, supabase } from "@/lib/supabase";
 import { clearCache } from "@/lib/persist";
+import { disablePush, enablePush, pushState, testPush, type PushState } from "@/lib/push";
 
 interface Device { id: string; label: string; created_at: string; last_seen: string; current: boolean }
 
@@ -52,6 +53,7 @@ export function SettingsPage() {
           <button className="btn dark" style={{ alignSelf: "flex-start" }}>Save</button>
         </form>
       </div>
+      <Notifications />
       <div className="m-pair">
         <section className="panel">
           <div className="pill-head"><h2>On your phone</h2></div>
@@ -67,5 +69,38 @@ export function SettingsPage() {
         </section>
       </div>
     </>
+  );
+}
+
+/** Reminders from the to-do list, and a morning money note, as phone notifications with sound. */
+function Notifications() {
+  const qc = useQueryClient();
+  const [state, setState] = useState<PushState | null>(null);
+  const [busy, setBusy] = useState(false);
+  const settings = useQuery({ queryKey: ["notify-prefs"], queryFn: async () => (must(await supabase.from("settings").select("notify").single()) as { notify: { tasks?: boolean; money?: boolean; hour?: number } }).notify });
+  useEffect(() => { void pushState().then(setState); }, []);
+  const prefs = { tasks: true, money: true, hour: 9, ...(settings.data ?? {}) };
+  async function setPref(p: Partial<typeof prefs>) {
+    must(await supabase.from("settings").update({ notify: { ...prefs, ...p } }).eq("id", true));
+    qc.invalidateQueries({ queryKey: ["notify-prefs"] }); toast("Saved");
+  }
+  return (
+    <section className="panel">
+      <div className="pill-head"><h2>Notifications</h2>{state === "on" && <span className="tag up">On for this device</span>}</div>
+      {state === "needs-home-screen" && <p style={{ margin: 0 }}>On iPhone, notifications only work in the Home Screen app. Add HQ to your Home Screen (Share → Add to Home Screen), open it from there, and come back here.</p>}
+      {state === "unsupported" && <p style={{ margin: 0 }}>This browser can't receive notifications. On iPhone you need iOS 16.4 or later, in the Home Screen app.</p>}
+      {state === "denied" && <p style={{ margin: 0 }}>Notifications are blocked for HQ. Turn them on in the phone's Settings → Notifications → HQ, then come back.</p>}
+      {(state === "off" || state === "on") && (
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          {state === "off" ? <button type="button" className="btn dark" disabled={busy} onClick={async () => { setBusy(true); try { setState(await enablePush()); toast("Notifications on"); } catch (e) { toast((e as Error).message, "err"); } finally { setBusy(false); } }}><Icon name="bolt" size={16} />Turn on notifications</button>
+            : <button type="button" className="btn" onClick={async () => { await disablePush(); setState("off"); toast("Notifications off on this device"); }}>Turn off here</button>}
+          {state === "on" && <button type="button" className="btn" disabled={busy} onClick={async () => { setBusy(true); try { const n = await testPush(); toast(n ? "Test sent. It should arrive in a few seconds." : "No device is set up yet.", n ? "ok" : "err"); } catch (e) { toast((e as Error).message, "err"); } finally { setBusy(false); } }}>Send a test</button>}
+        </div>
+      )}
+      <label className="check"><input type="checkbox" checked={prefs.tasks !== false} onChange={(e) => setPref({ tasks: e.target.checked })} /> To-do and meeting reminders, at the time you choose on each one</label>
+      <label className="check"><input type="checkbox" checked={prefs.money !== false} onChange={(e) => setPref({ money: e.target.checked })} /> A morning note: what to pay and receive today and tomorrow, late payments, today's list</label>
+      <label className="field" style={{ maxWidth: 220 }}><span>Morning note at</span><select className="input" value={prefs.hour} onChange={(e) => setPref({ hour: Number(e.target.value) })}>{[6, 7, 8, 9, 10, 11, 12].map((h) => <option key={h} value={h}>{h}:00</option>)}</select></label>
+      <p className="small" style={{ margin: 0 }}>They play your phone's notification sound (iPhone doesn't let web apps pick their own), and respect silent mode and Focus.</p>
+    </section>
   );
 }

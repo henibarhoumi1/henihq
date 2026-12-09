@@ -10,6 +10,7 @@ interface Item { to: string; name: string; icon: string; group?: string }
 // and the rest.
 export const NAV: Item[] = [
   { to: "/", name: "Today", icon: "today" },
+  { to: "/todo", name: "To-do", icon: "check" },
   { to: "/tools", name: "Tools", icon: "tools" },
   { to: "/money", name: "Overview", icon: "money", group: "Money" },
   { to: "/money/entries", name: "Entries", icon: "list", group: "Money" },
@@ -36,11 +37,13 @@ export const NAV: Item[] = [
   { to: "/settings", name: "Settings", icon: "settings", group: "Life" },
 ];
 
+// The phone is for doing things on the move: the day, money, food, the gym, and the to-do list with tools.
 const TABS = [
   { to: "/", name: "Today", icon: "today", end: true },
   { to: "/money", name: "Money", icon: "money", end: false },
   { to: "/nutrition", name: "Food", icon: "food", end: true },
-  { to: "/tools", name: "Tools", icon: "tools", end: false },
+  { to: "/training", name: "Gym", icon: "training", end: false },
+  { to: "/tools", name: "To-do", icon: "check", end: false, also: "/todo" },
 ];
 
 export function Shell() {
@@ -59,6 +62,7 @@ export function Shell() {
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
   }, []);
+  useEffect(() => { const f = () => setMore(true); window.addEventListener("hq:all", f); return () => window.removeEventListener("hq:all", f); }, []);
   // A new page starts at the top, and the phone menu closes.
   useEffect(() => { window.scrollTo(0, 0); setMore(false); }, [loc.pathname]);
 
@@ -110,8 +114,7 @@ export function Shell() {
       </aside>
       <main className="main" key={loc.pathname}><Outlet /></main>
       <nav className="tabbar" aria-label="Main">
-        {TABS.map((t) => <NavLink key={t.to} to={t.to} end={t.end} className={({ isActive }) => (isActive ? "active" : "")}><Icon name={t.icon} size={21} /><span>{t.name}</span></NavLink>)}
-        <button type="button" className={more ? "active" : ""} onClick={() => setMore(!more)} aria-expanded={more}><Icon name="grid" size={21} /><span>All</span></button>
+        {TABS.map((t) => <NavLink key={t.to} to={t.to} end={t.end} className={({ isActive }) => (isActive || ("also" in t && loc.pathname.startsWith(t.also as string)) ? "active" : "")}><Icon name={t.icon} size={21} /><span>{t.name}</span></NavLink>)}
       </nav>
       {more && <MoreSheet onClose={() => setMore(false)} onSearch={() => { setMore(false); setPalette(true); }} />}
       {palette && <Palette onClose={() => setPalette(false)} />}
