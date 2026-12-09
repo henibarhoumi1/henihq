@@ -212,3 +212,14 @@ reset role;
 select pg_temp.as_user('00000000-0000-0000-0000-00000000000b', 'aal2');
 do $$ begin if (select count(*) from public.meals) <> 0 then raise exception 'stranger reads meals'; end if; end $$;
 reset role;
+
+-- 13. Subscriptions: a recurring bill can be one, with a decide-by date; strangers see none.
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a', 'aal2');
+do $$ begin
+  insert into public.recurring (title, amount, next_on, subscription, cancel_by) values ('Music', 12.9, current_date, true, current_date + 5);
+  if (select count(*) from public.recurring where subscription and cancel_by is not null) < 1 then raise exception 'subscription not kept'; end if;
+end $$;
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000b', 'aal2');
+do $$ begin if (select count(*) from public.recurring) <> 0 then raise exception 'stranger reads subscriptions'; end if; end $$;
+reset role;

@@ -94,7 +94,7 @@ export function ExerciseSheet({ e, onClose, onPick }: { e: Exercise; onClose: ()
       {e.notes && <p style={{ margin: 0 }}>{e.notes}</p>}
       {hist.length > 0 && (
         <div>
-          <div className="label" style={{ paddingBottom: 8, borderBottom: "1px solid var(--ink)" }}>Recent sets</div>
+          <div className="label" style={{ paddingBottom: 8, borderBottom: "1px solid var(--line)" }}>Recent sets</div>
           {hist.filter((s) => s.kind === "work").slice(0, 12).map((s) => (
             <div key={s.id} className="row" style={{ padding: "10px 0" }}><span className="small">{new Date(s.done_at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</span><span className="num">{s.weight} kg × {s.reps}</span></div>
           ))}
@@ -109,7 +109,7 @@ export function ExerciseSheet({ e, onClose, onPick }: { e: Exercise; onClose: ()
 function Spark({ points }: { points: number[] }) {
   const w = 300, h = 60, min = Math.min(...points), max = Math.max(...points), span = max - min || 1;
   const d = points.map((v, i) => `${i ? "L" : "M"}${(i / (points.length - 1)) * w},${h - 4 - ((v - min) / span) * (h - 8)}`).join(" ");
-  return <svg viewBox={`0 0 ${w} ${h}`} width="100%" height={h} role="img" aria-label={`Estimated max went from ${Math.round(points[0])} to ${Math.round(points[points.length - 1])} kg`}><path d={d} fill="none" stroke="#7c63e6" strokeWidth={2} /></svg>;
+  return <svg viewBox={`0 0 ${w} ${h}`} width="100%" height={h} role="img" aria-label={`Estimated max went from ${Math.round(points[0])} to ${Math.round(points[points.length - 1])} kg`}><path d={d} fill="none" stroke="#a996f7" strokeWidth={2} /></svg>;
 }
 
 function CustomSheet({ onClose }: { onClose: () => void }) {

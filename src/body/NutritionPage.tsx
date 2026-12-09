@@ -32,7 +32,7 @@ function Bar({ label, value, goal, unit }: { label: string; value: number; goal:
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
       <div style={{ display: "flex", justifyContent: "space-between", fontSize: 14 }}><b>{label}</b><span className="num">{Math.round(value)} / {goal} {unit}</span></div>
-      <div className="bar" style={{ height: 8 }}><i style={{ width: `${pct}%`, background: over ? "#0a0a0a" : undefined }} /></div>
+      <div className="bar" style={{ height: 8 }}><i style={{ width: `${pct}%`, background: over ? "var(--danger)" : undefined }} /></div>
     </div>
   );
 }
@@ -127,7 +127,7 @@ function WaterCreatine({ day, body, water, creatineGoal }: { day: string; body?:
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }} aria-label={`${Math.floor(ml / 250)} of ${glasses} glasses`}>
           {Array.from({ length: glasses }).map((_, i) => (
             <button key={i} type="button" aria-label={`Glass ${i + 1}`} onClick={() => act.setDay(day, { water_ml: (i + 1) * 250 === ml ? i * 250 : (i + 1) * 250 })}
-              style={{ width: 28, height: 38, borderRadius: "4px 4px 8px 8px", border: "1.5px solid var(--violet)", background: (i + 1) * 250 <= ml ? "var(--lilac)" : "#fff", padding: 0 }} />
+              style={{ width: 28, height: 38, borderRadius: "4px 4px 8px 8px", border: "1.5px solid var(--violet)", background: (i + 1) * 250 <= ml ? "var(--lilac)" : "transparent", padding: 0 }} />
           ))}
         </div>
         <div style={{ display: "flex", gap: 8 }}>
@@ -276,7 +276,7 @@ function Weight() {
           <input className="input num" inputMode="decimal" placeholder="This morning, kg" value={kg} onChange={(e) => setKg(e.target.value)} aria-label="Weight in kg" style={{ maxWidth: 200 }} />
           <button className="btn dark" disabled={!kg}>Save</button>
         </form>
-        {weights.length > 1 && <svg viewBox={`0 0 ${W} ${H}`} width="100%" height={H} role="img" aria-label={`Weight from ${first?.kg.toFixed(1)} to ${last?.kg.toFixed(1)} kg`}><path d={d} fill="none" stroke="#7c63e6" strokeWidth={2} /></svg>}
+        {weights.length > 1 && <svg viewBox={`0 0 ${W} ${H}`} width="100%" height={H} role="img" aria-label={`Weight from ${first?.kg.toFixed(1)} to ${last?.kg.toFixed(1)} kg`}><path d={d} fill="none" stroke="#a996f7" strokeWidth={2} /></svg>}
       </div>
       <div>
         <div className="sec-head"><h2 className="sec">Recent weigh-ins</h2></div>
@@ -312,7 +312,7 @@ function MyFoods({ onClose }: { onClose: () => void }) {
             <div className="r-sub">{f.kcal} kcal · {f.protein} P · {f.carbs} C · {f.fat} F per 100 {f.unit}{f.servings.length ? ` · ${f.servings.map((s) => s.name).join(", ")}` : ""}</div>
           </button>
           <button type="button" aria-label={f.favorite ? "Remove from favourites" : "Add to favourites"} aria-pressed={f.favorite} onClick={() => act.favorite(f.id, !f.favorite)}
-            style={{ border: 0, background: "none", fontSize: 18, color: f.favorite ? "var(--violet)" : "#c8c8c8", padding: 6 }}>★</button>
+            style={{ border: 0, background: "none", fontSize: 18, color: f.favorite ? "var(--violet)" : "rgba(255,255,255,0.3)", padding: 6 }}>★</button>
         </div>
       ))}
     </Sheet>

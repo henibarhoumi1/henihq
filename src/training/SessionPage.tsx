@@ -147,7 +147,7 @@ function Live({ st, setSt }: { st: Local; setSt: (l: Local) => void }) {
         {plan.map((p, i) => {
           const n = st.sets.filter((s) => s.item_no === i).length;
           return <button key={i} type="button" aria-label={`Go to exercise ${i + 1}`} onClick={() => setSt({ ...st, at: i })}
-            style={{ flex: 1, height: 6, border: 0, padding: 0, borderRadius: 999, background: i === st.at ? "#7c63e6" : n >= p.sets.length ? "#0a0a0a" : n ? "#cbbef6" : "#e8e8e8" }} />;
+            style={{ flex: 1, height: 6, border: 0, padding: 0, borderRadius: 999, background: i === st.at ? "#a996f7" : n >= p.sets.length ? "#ffffff" : n ? "#cbbef6" : "rgba(255,255,255,0.12)" }} />;
         })}
       </div>
 
@@ -181,7 +181,7 @@ function Live({ st, setSt }: { st: Local; setSt: (l: Local) => void }) {
                 <div key={k} className="row" style={{ padding: "12px 0", opacity: !s && !current ? 0.5 : 1 }}>
                   <span className="label" style={{ width: 52 }}>SET {k + 1}</span>
                   {s ? (
-                    <button type="button" onClick={() => setEditing(s)} style={{ border: 0, background: "none", flex: 1, textAlign: "left", fontSize: 18, fontWeight: 700 }} className="num">{s.weight} kg × {s.reps} <span style={{ color: "#7c63e6" }}>✓</span></button>
+                    <button type="button" onClick={() => setEditing(s)} style={{ border: 0, background: "none", flex: 1, textAlign: "left", fontSize: 18, fontWeight: 700 }} className="num">{s.weight} kg × {s.reps} <span style={{ color: "var(--mint)" }}>✓</span></button>
                   ) : (
                     <span className="num" style={{ flex: 1, fontSize: 16 }}>{current ? "now" : target ? (() => { const g = suggest(target, last, k + 1); return `${g.weight} kg × ${g.reps}`; })() : "extra"}</span>
                   )}
@@ -205,15 +205,15 @@ function Live({ st, setSt }: { st: Local; setSt: (l: Local) => void }) {
       )}
 
       {restUntil && left > 0 && (
-        <div role="timer" aria-live="polite" style={{ position: "fixed", left: 0, right: 0, bottom: 0, background: "#0a0a0a", color: "#fff", padding: "18px 20px calc(18px + env(safe-area-inset-bottom))", display: "flex", flexDirection: "column", gap: 12, zIndex: 30 }}>
+        <div role="timer" aria-live="polite" style={{ position: "fixed", left: 0, right: 0, bottom: 0, background: "rgba(20,18,28,0.96)", backdropFilter: "blur(22px)", borderTop: "1px solid var(--line)", color: "#fff", padding: "18px 20px calc(18px + env(safe-area-inset-bottom))", display: "flex", flexDirection: "column", gap: 12, zIndex: 30 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <div><div className="label" style={{ color: "#cbbef6" }}>Rest</div><div className="num" style={{ fontSize: 44, fontWeight: 700, letterSpacing: "-0.03em" }}>{clock(left)}</div></div>
             <div style={{ display: "flex", gap: 8 }}>
-              <button type="button" className="btn" style={{ background: "transparent", color: "#fff", borderColor: "#444" }} onClick={() => setRestUntil((u) => (u ?? Date.now()) + 30000)}>+30s</button>
+              <button type="button" className="btn" style={{ background: "transparent", color: "#fff", borderColor: "rgba(255,255,255,0.25)" }} onClick={() => setRestUntil((u) => (u ?? Date.now()) + 30000)}>+30s</button>
               <button type="button" className="btn" onClick={() => setRestUntil(null)}>Skip</button>
             </div>
           </div>
-          <div style={{ height: 4, background: "#333", borderRadius: 999 }}><div style={{ height: 4, width: `${Math.max(0, (left / restTotal) * 100)}%`, background: "#cbbef6", borderRadius: 999 }} /></div>
+          <div style={{ height: 4, background: "rgba(255,255,255,0.12)", borderRadius: 999 }}><div style={{ height: 4, width: `${Math.max(0, (left / restTotal) * 100)}%`, background: "#cbbef6", borderRadius: 999 }} /></div>
         </div>
       )}
 
@@ -273,7 +273,7 @@ function FinishSheet({ onClose, onFinish, onDiscard }: { onClose: () => void; on
     <Sheet title="Done for today?" onClose={onClose} foot={<><Confirm onConfirm={onDiscard} ask="Tap again: delete it all">Throw away (was a test)</Confirm><button type="button" className="btn dark" onClick={() => onFinish(feel, note)}>Finish session</button></>}>
       <div className="label">How did it feel?</div>
       <div style={{ display: "flex", gap: 8 }}>{[1, 2, 3, 4, 5].map((n) => (
-        <button key={n} type="button" aria-pressed={feel === n} onClick={() => setFeel(n)} style={{ width: 48, height: 48, borderRadius: "50%", fontWeight: 700, border: `1px solid ${feel === n ? "var(--lilac)" : "var(--hair)"}`, background: feel === n ? "var(--lilac)" : "#fff" }}>{n}</button>
+        <button key={n} type="button" aria-pressed={feel === n} onClick={() => setFeel(n)} style={{ width: 48, height: 48, borderRadius: "50%", fontWeight: 700, border: `1px solid ${feel === n ? "var(--lilac)" : "var(--hair)"}`, background: feel === n ? "var(--lilac)" : "var(--surface-2)", color: feel === n ? "#0b0a10" : "var(--ink)" }}>{n}</button>
       ))}</div>
       <textarea className="input" placeholder="Anything to remember (optional)" value={note} onChange={(e) => setNote(e.target.value)} />
     </Sheet>

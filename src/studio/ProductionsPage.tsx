@@ -32,7 +32,7 @@ export function ProductionsPage() {
           const col = list.filter((p) => p.phase === ph.id);
           return (
             <div key={ph.id} style={{ display: "flex", flexDirection: "column", gap: 8, minWidth: 0 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", paddingBottom: 8, borderBottom: "1px solid var(--ink)" }}><b>{ph.name}</b><span className="label">{col.length}</span></div>
+              <div style={{ display: "flex", justifyContent: "space-between", paddingBottom: 8, borderBottom: "1px solid var(--line)" }}><b>{ph.name}</b><span className="label">{col.length}</span></div>
               {col.slice(0, ph.id === "delivered" ? 8 : 40).map((p) => {
                 const pr = progress(p.checklist);
                 const client = contacts.find((c) => c.id === p.contact_id);
@@ -183,7 +183,7 @@ function Checklist({ title, items, onToggle, onAdd, onRemove }: { title: string;
       {items.map(({ x, i }) => (
         <div key={i} className="row" style={{ padding: "10px 0" }}>
           <label style={{ display: "flex", gap: 10, alignItems: "center", flex: 1, opacity: x.done ? 0.5 : 1, textDecoration: x.done ? "line-through" : undefined }}>
-            <input type="checkbox" checked={x.done} onChange={() => onToggle(i)} style={{ width: 18, height: 18, accentColor: "#7c63e6" }} />{x.text}
+            <input type="checkbox" checked={x.done} onChange={() => onToggle(i)} style={{ width: 18, height: 18, accentColor: "#a996f7" }} />{x.text}
           </label>
           <button type="button" className="small" style={{ border: 0, background: "none", color: "var(--label)" }} onClick={() => onRemove(i)} aria-label={`Remove ${x.text}`}>×</button>
         </div>
@@ -203,7 +203,7 @@ function Items({ title, items, onChange, placeholder, numbered }: { title: strin
       {items.map((x, i) => (
         <div key={i} className="row" style={{ padding: "10px 0" }}>
           <label style={{ display: "flex", gap: 10, alignItems: "center", flex: 1, opacity: x.done ? 0.5 : 1 }}>
-            <input type="checkbox" checked={x.done} onChange={() => onChange(items.map((y, j) => (j === i ? { ...y, done: !y.done } : y)))} style={{ width: 18, height: 18, accentColor: "#7c63e6" }} />
+            <input type="checkbox" checked={x.done} onChange={() => onChange(items.map((y, j) => (j === i ? { ...y, done: !y.done } : y)))} style={{ width: 18, height: 18, accentColor: "#a996f7" }} />
             {numbered && <span className="label">{String(i + 1).padStart(2, "0")}</span>}
             <input value={x.text} onChange={(e) => onChange(items.map((y, j) => (j === i ? { ...y, text: e.target.value } : y)))} style={{ border: 0, outline: "none", flex: 1, background: "none", fontSize: 15 }} aria-label={`${title} ${i + 1}`} />
           </label>
@@ -291,7 +291,7 @@ function CostsSheet({ p, onClose }: { p: Production; onClose: () => void }) {
 function CallSheet({ p, client }: { p: Production; client: string }) {
   return (
     <article className="print-only" style={{ display: "none", fontSize: 12 }}>
-      <div style={{ display: "flex", justifyContent: "space-between", borderBottom: "1px solid #000", paddingBottom: 10 }}>
+      <div style={{ display: "flex", justifyContent: "space-between", borderBottom: "1px solid var(--line)", paddingBottom: 10 }}>
         <div><div style={{ fontSize: 22, fontWeight: 700 }}>{p.title}</div><div>{client}</div></div>
         <div style={{ textAlign: "right" }}><div style={{ fontWeight: 700 }}>Call sheet</div><div>{p.shoot_on ? new Date(p.shoot_on + "T00:00").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : ""}</div><div>Call {p.call_time}</div></div>
       </div>

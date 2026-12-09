@@ -15,6 +15,7 @@ export interface Contact {
 export interface Recurring {
   id: string; title: string; kind: "in" | "out"; amount: number; currency: string; account_id: string | null;
   category_id: string | null; hat: Entry["hat"]; every: "week" | "month" | "year"; next_on: string; active: boolean;
+  subscription: boolean; cancel_by: string | null; note: string;
 }
 
 const num = <T extends object>(rows: T[], keys: (keyof T)[]) =>

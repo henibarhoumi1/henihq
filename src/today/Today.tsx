@@ -72,7 +72,7 @@ export function Today() {
         <section>
           <div className="sec-head"><h2 className="sec">Follow-ups</h2><Link to={follow.length ? "/leads/session" : "/contacts"} className="small">{follow.length ? "Start outreach" : "Contacts"}</Link></div>
           {follow.slice(0, 4).map((l) => (
-            <Link key={l.id} to="/leads" className="row"><div className="r-main"><div className="r-title">{l.company || l.name}</div><div className="r-sub">{l.next_action || "Reach out"} · {l.source}</div></div><span className="tag" style={l.next_on && l.next_on < m.today ? { background: "#fde8e7", color: "var(--danger)" } : undefined}>{l.next_on && l.next_on < m.today ? "LATE" : l.stage === "new" ? "NEW" : "TODAY"}</span></Link>
+            <Link key={l.id} to="/leads" className="row"><div className="r-main"><div className="r-title">{l.company || l.name}</div><div className="r-sub">{l.next_action || "Reach out"} · {l.source}</div></div><span className="tag" style={l.next_on && l.next_on < m.today ? { background: "var(--danger-soft)", color: "var(--danger)" } : undefined}>{l.next_on && l.next_on < m.today ? "LATE" : l.stage === "new" ? "NEW" : "TODAY"}</span></Link>
           ))}
           {touch.slice(0, 3).map((c) => (
             <Link key={c.id} to="/contacts" className="row"><div className="r-main"><div className="r-title">{c.name}</div><div className="r-sub">Keep in touch · every {c.keep_in_touch_days} days</div></div><span className="label">CATCH UP</span></Link>
@@ -119,7 +119,7 @@ function CheckIn() {
       <div style={{ display: "flex", gap: 8 }} role="group" aria-label="Mood">
         {[1, 2, 3, 4, 5].map((n) => (
           <button key={n} type="button" aria-pressed={mood === n} aria-label={`Mood ${n} of 5`} onClick={() => pick(n)}
-            style={{ width: 44, height: 44, flexShrink: 0, borderRadius: "50%", fontWeight: 700, border: `1px solid ${mood === n ? "var(--lilac)" : "var(--hair)"}`, background: mood === n ? "var(--lilac)" : "#fff" }}>{n}</button>
+            style={{ width: 44, height: 44, flexShrink: 0, borderRadius: "50%", fontWeight: 700, border: `1px solid ${mood === n ? "var(--lilac)" : "var(--hair)"}`, background: mood === n ? "var(--lilac)" : "var(--surface-2)", color: mood === n ? "#0b0a10" : "var(--ink)" }}>{n}</button>
         ))}
       </div>
     </div>

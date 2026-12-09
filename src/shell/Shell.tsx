@@ -7,6 +7,7 @@ interface Item { to: string; name: string; group?: string }
 export const NAV: Item[] = [
   { to: "/", name: "Today" },
   { to: "/money", name: "Overview", group: "Money" },
+  { to: "/money/stats", name: "Statistics", group: "Money" },
   { to: "/money/entries", name: "Entries", group: "Money" },
   { to: "/money/goals", name: "Goals", group: "Money" },
   { to: "/invoices", name: "Invoices", group: "Money" },
@@ -44,7 +45,7 @@ export function Shell() {
   return (
     <div className="shell">
       <aside className="side">
-        <div className="who"><b>Heni Barhoumi</b><span className="label">HQ</span></div>
+        <div className="who"><span className="mark" aria-hidden="true">HB</span><div><b>Heni Barhoumi</b><span className="label">HQ</span></div></div>
         <button type="button" className="search" onClick={() => setPalette(true)}>Capture or search<span className="label">⌘K</span></button>
         <nav aria-label="Main">
           {groups.map((g) => "items" in g ? (
@@ -83,6 +84,7 @@ function Palette({ onClose }: { onClose: () => void }) {
       { to: "/brain?capture=1", name: "Capture a thought" },
       { to: "/money?add=out", name: "Add an expense" },
       { to: "/money?add=in", name: "Add income" },
+      { to: "/money?add=transfer", name: "Transfer between accounts" },
       { to: "/invoices/new", name: "New invoice" },
       { to: "/pages", name: "New page" },
       { to: "/invoices/new?kind=quote", name: "New quote" },

@@ -47,7 +47,7 @@ export function InvoicesPage() {
                 <div className="r-sub">{d.title || "—"} · {shortDate(d.issued_on)}{d.due_on ? ` · due ${shortDate(d.due_on)}` : ""}</div>
               </div>
               <div style={{ display: "flex", gap: 14, alignItems: "center" }}>
-                <span className="tag" style={isLate ? { background: "#fde8e7", color: "var(--danger)" } : d.status === "paid" ? {} : { background: "#f4f4f4", color: "#333" }}>{isLate ? "LATE" : STATUS[d.status].toUpperCase()}</span>
+                <span className="tag" style={isLate ? { background: "var(--danger-soft)", color: "var(--danger)" } : d.status === "paid" ? {} : { background: "var(--surface-2)", color: "var(--ink)" }}>{isLate ? "LATE" : STATUS[d.status].toUpperCase()}</span>
                 <span className="num" style={{ fontWeight: 700, minWidth: 120, textAlign: "right" }}>{fmtExact(d.total, d.currency)} {d.currency}</span>
               </div>
             </Link>

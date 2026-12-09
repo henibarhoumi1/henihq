@@ -42,7 +42,7 @@ export function LeadsPage() {
             const col = leads.filter((l) => l.stage === s.id);
             return (
               <div key={s.id} style={{ display: "flex", flexDirection: "column", gap: 8, minWidth: 0 }}>
-                <div style={{ display: "flex", justifyContent: "space-between", paddingBottom: 8, borderBottom: "1px solid var(--ink)" }}><b>{s.name}</b><span className="label">{col.length}</span></div>
+                <div style={{ display: "flex", justifyContent: "space-between", paddingBottom: 8, borderBottom: "1px solid var(--line)" }}><b>{s.name}</b><span className="label">{col.length}</span></div>
                 {col.slice(0, 30).map((l) => <LeadCard key={l.id} l={l} today={today} onOpen={() => setOpen(l)} />)}
               </div>
             );
@@ -92,7 +92,7 @@ function Due({ l, today }: { l: Lead; today: string }) {
   if (!isOpen(l)) return l.value ? <span className="num small">{fmt(l.value)} {l.currency}</span> : null;
   if (!l.next_on) return l.stage === "new" ? <span className="tag">NEW</span> : null;
   const late = l.next_on < today;
-  return <span className="tag" style={l.next_on > today ? { background: "#f4f4f4", color: "#333" } : late ? { background: "#fde8e7", color: "var(--danger)" } : {}}>{l.next_on === today ? "TODAY" : late ? "LATE" : new Date(l.next_on + "T00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" }).toUpperCase()}</span>;
+  return <span className="tag" style={l.next_on > today ? { background: "var(--surface-2)", color: "var(--ink)" } : late ? { background: "var(--danger-soft)", color: "var(--danger)" } : {}}>{l.next_on === today ? "TODAY" : late ? "LATE" : new Date(l.next_on + "T00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" }).toUpperCase()}</span>;
 }
 
 function LeadCard({ l, today, onOpen }: { l: Lead; today: string; onOpen: () => void }) {
@@ -172,7 +172,7 @@ export function LeadSheet({ lead, onClose, onDone }: { lead: Lead | null; onClos
       <Field label="Notes"><textarea className="input" value={l.notes} onChange={(e) => set({ notes: e.target.value })} /></Field>
       {lead && (
         <div>
-          <div className="label" style={{ paddingBottom: 8, borderBottom: "1px solid var(--ink)" }}>History</div>
+          <div className="label" style={{ paddingBottom: 8, borderBottom: "1px solid var(--line)" }}>History</div>
           <div style={{ display: "flex", gap: 8, padding: "10px 0" }}>
             <input className="input" placeholder="Log a call, a message, a meeting…" value={note} onChange={(e) => setNote(e.target.value)} />
             <button type="button" className="btn" disabled={!note.trim()} onClick={async () => { await save({ log: addLog("note", note.trim()) }, false); setNote(""); }}>Log</button>

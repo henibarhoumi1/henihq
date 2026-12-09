@@ -174,16 +174,17 @@ export function RecurringList() {
   );
 }
 
-function RecurringSheet({ r, onClose }: { r: Recurring | null; onClose: () => void }) {
+export function RecurringSheet({ r, sub = false, onClose }: { r: Recurring | null; sub?: boolean; onClose: () => void }) {
   const qc = useQueryClient();
   const accounts = useAccounts().data ?? [];
   const cats = useCategories().data ?? [];
-  const [v, setV] = useState<Partial<Recurring>>(r ?? { title: "", kind: "out", amount: 0, currency: "TND", every: "month", next_on: iso(new Date()), hat: "personal", account_id: accounts[0]?.id ?? null, category_id: null, active: true });
+  const [v, setV] = useState<Partial<Recurring>>(r ?? { title: "", kind: "out", amount: 0, currency: "TND", every: "month", next_on: iso(new Date()), hat: "personal", account_id: accounts[0]?.id ?? null, category_id: sub ? cats.find((c) => c.name === "Software")?.id ?? null : null, active: true, subscription: sub, cancel_by: null, note: "" });
   const [err, setErr] = useState("");
   const set = (p: Partial<Recurring>) => setV({ ...v, ...p });
   async function save() {
     if (!v.title?.trim() || !(Number(v.amount) > 0)) return setErr("A name and an amount.");
-    const row = { title: v.title.trim(), kind: v.kind, amount: Number(v.amount), currency: v.currency, every: v.every, next_on: v.next_on, hat: v.hat, account_id: v.account_id || null, category_id: v.category_id || null, active: true };
+    const row = { title: v.title.trim(), kind: v.kind, amount: Number(v.amount), currency: v.currency, every: v.every, next_on: v.next_on, hat: v.hat, account_id: v.account_id || null, category_id: v.category_id || null, active: true,
+      subscription: v.kind === "out" && !!v.subscription, cancel_by: v.subscription ? v.cancel_by || null : null, note: v.note ?? "" };
     must(r ? await supabase.from("recurring").update(row).eq("id", r.id) : await supabase.from("recurring").insert(row));
     qc.invalidateQueries(); onClose();
   }
@@ -194,9 +195,10 @@ function RecurringSheet({ r, onClose }: { r: Recurring | null; onClose: () => vo
     qc.invalidateQueries(); onClose();
   }
   return (
-    <Sheet title={r ? r.title : "Recurring"} onClose={onClose} foot={<>{r && <Confirm onConfirm={() => remove(true)} ask="Tap again: stop it and remove its planned entries">Stop it</Confirm>}<button type="button" className="btn dark" onClick={save}>Save</button></>}>
+    <Sheet title={r ? r.title : sub ? "New subscription" : "Recurring"} onClose={onClose} foot={<>{r && <Confirm onConfirm={() => remove(true)} ask="Tap again: stop it and remove its planned entries">Stop it</Confirm>}<button type="button" className="btn dark" onClick={save}>Save</button></>}>
       <Seg label="Kind" value={v.kind as "in" | "out"} onChange={(kind) => set({ kind })} options={[{ id: "out", name: "Bill" }, { id: "in", name: "Income" }]} />
-      <Field label="What"><input className="input" autoFocus={!r} value={v.title} onChange={(e) => set({ title: e.target.value })} placeholder="Studio rent" /></Field>
+      <Field label="What"><input className="input" autoFocus={!r} value={v.title} onChange={(e) => set({ title: e.target.value })} placeholder={v.subscription ? "Spotify" : "Studio rent"} /></Field>
+      {v.kind === "out" && <label style={{ display: "flex", gap: 10, alignItems: "center", fontSize: 14 }}><input type="checkbox" checked={!!v.subscription} onChange={(e) => set({ subscription: e.target.checked })} /> It's a subscription</label>}
       <div className="grid2">
         <Field label="Amount"><input className="input num" inputMode="decimal" value={v.amount || ""} onChange={(e) => set({ amount: Number(e.target.value.replace(",", ".")) || 0 })} /></Field>
         <Field label="Currency"><Seg label="Currency" value={v.currency ?? "TND"} onChange={(currency) => set({ currency })} options={[{ id: "TND", name: "TND" }, { id: "EUR", name: "EUR" }, { id: "USD", name: "USD" }]} /></Field>
@@ -210,6 +212,12 @@ function RecurringSheet({ r, onClose }: { r: Recurring | null; onClose: () => vo
         <Field label="Category"><select className="input" value={v.category_id ?? ""} onChange={(e) => set({ category_id: e.target.value || null })}><option value="">—</option>{cats.filter((c) => c.kind === v.kind).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></Field>
         <Field label="Hat"><select className="input" value={v.hat} onChange={(e) => set({ hat: e.target.value as Hat })}>{HATS.map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}</select></Field>
       </div>
+      {v.subscription && (
+        <div className="grid2">
+          <Field label="Decide by (cancel or keep)"><input className="input" type="date" value={v.cancel_by ?? ""} onChange={(e) => set({ cancel_by: e.target.value || null })} /></Field>
+          <Field label="Note"><input className="input" value={v.note ?? ""} onChange={(e) => set({ note: e.target.value })} placeholder="Trial ends, shared with…" /></Field>
+        </div>
+      )}
       {err && <p className="err">{err}</p>}
     </Sheet>
   );

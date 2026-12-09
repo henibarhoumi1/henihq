@@ -7,7 +7,7 @@ import { supabase } from "@/lib/supabase";
 const METHODS = [["", "—"], ["transfer", "Bank transfer"], ["cash", "Cash"], ["card", "Card"], ["d17", "D17"], ["flouci", "Flouci"], ["konnect", "Konnect"], ["cheque", "Cheque"], ["other", "Other"]];
 
 /** Add or change one entry: in, out or a move between accounts. Planned or done. Receipt photos. */
-export function EntrySheet({ entry, kind: startKind = "out", onClose }: { entry?: Entry | null; kind?: Entry["kind"]; onClose: () => void }) {
+export function EntrySheet({ entry, kind: startKind = "out", account: startAccount, onClose }: { entry?: Entry | null; kind?: Entry["kind"]; account?: string; onClose: () => void }) {
   const accounts = useAccounts().data ?? [];
   const cats = useCategories().data ?? [];
   const contacts = useContacts().data ?? [];
@@ -15,8 +15,9 @@ export function EntrySheet({ entry, kind: startKind = "out", onClose }: { entry?
   const save = useSave("entries");
   const remove = useRemove("entries");
   const [e, setE] = useState<Partial<Entry>>(entry ?? {
-    kind: startKind, status: "done", title: "", amount: 0, currency: accounts[0]?.currency ?? "TND",
-    account_id: accounts[0]?.id ?? null, hat: startKind === "in" ? "freelance" : "personal",
+    kind: startKind, status: "done", title: startKind === "transfer" ? "Transfer" : "", amount: 0,
+    currency: (accounts.find((a) => a.id === startAccount) ?? accounts[0])?.currency ?? "TND",
+    account_id: startAccount ?? accounts[0]?.id ?? null, hat: startKind === "in" ? "freelance" : "personal",
     done_on: iso(new Date()), method: "", note: "", receipts: [],
   });
   const [files, setFiles] = useState<File[]>([]);
@@ -53,13 +54,13 @@ export function EntrySheet({ entry, kind: startKind = "out", onClose }: { entry?
 
   const to = accounts.find((a) => a.id === e.to_account_id);
   return (
-    <Sheet title={entry ? "Entry" : e.kind === "in" ? "Money in" : e.kind === "transfer" ? "Move money" : "Money out"} onClose={onClose}
+    <Sheet title={entry ? "Entry" : e.kind === "in" ? "Money in" : e.kind === "transfer" ? "Transfer between accounts" : "Money out"} onClose={onClose}
       foot={<>
         {entry && <Confirm onConfirm={async () => { if (entry.receipts.length) await supabase.storage.from("receipts").remove(entry.receipts); await remove.mutateAsync(entry.id); onClose(); }} />}
         <button type="button" className="btn dark" onClick={submit} disabled={save.isPending}>Save</button>
       </>}>
       <Seg label="Kind" value={e.kind as Entry["kind"]} onChange={(k) => set({ kind: k, hat: k === "in" ? "freelance" : e.hat })}
-        options={[{ id: "out", name: "Out" }, { id: "in", name: "In" }, { id: "transfer", name: "Move" }]} />
+        options={[{ id: "out", name: "Out" }, { id: "in", name: "In" }, { id: "transfer", name: "Transfer" }]} />
       <Field label="What"><input className="input" value={e.title} onChange={(x) => set({ title: x.target.value })} placeholder={e.kind === "in" ? "Atlas Studio · deposit" : "Groceries"} autoFocus /></Field>
       <div className="grid2">
         <Field label={`Amount (${acc?.currency ?? "TND"})`}><input className="input num" inputMode="decimal" value={e.amount || ""} onChange={(x) => set({ amount: Number(x.target.value.replace(",", ".")) || 0 })} /></Field>

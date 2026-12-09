@@ -2,10 +2,11 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCategories, useSave, useYearEntries, type Scenario } from "@/lib/api";
-import { fmt, fmtExact, goalPace, HATS, rebalance, sym, toTnd, type Account, type Bucket, type Entry } from "@/lib/money";
+import { fmt, fmtExact, goalPace, HATS, rebalance, toTnd, type Account, type Bucket, type Entry } from "@/lib/money";
 import { must, supabase } from "@/lib/supabase";
 import { AccountSheet } from "./AccountSheet";
-import { BudgetVsActual, MonthChart, MoneySettings, RecurringList, Upcoming, useRecurringSync } from "./Dashboard";
+import { BudgetVsActual, MoneySettings, Upcoming, useRecurringSync } from "./Dashboard";
+import { MoneyTop, RecentTransactions, RevenueFlow, SpendingSplit, Subscriptions, Wallet } from "./Overview";
 import { EntrySheet } from "./EntrySheet";
 import { shortDate, useMoney } from "./useMoney";
 
@@ -14,75 +15,61 @@ export function MoneyPage() {
   const [params, setParams] = useSearchParams();
   const [entry, setEntry] = useState<Entry | null | "new">(null);
   const [newKind, setNewKind] = useState<Entry["kind"]>("out");
+  const [newAccount, setNewAccount] = useState<string | undefined>();
   const [account, setAccount] = useState<Account | null | "new">(null);
   const [settings, setSettings] = useState(false);
   useRecurringSync();
 
   useEffect(() => {
     const add = params.get("add");
-    if (add === "in" || add === "out") { setNewKind(add); setEntry("new"); setParams({}, { replace: true }); }
+    if (add === "in" || add === "out" || add === "transfer") { setNewKind(add); setEntry("new"); setParams({}, { replace: true }); }
   }, [params, setParams]);
 
+  const add = (k: Entry["kind"], acc?: string) => { setNewKind(k); setNewAccount(acc); setEntry("new"); };
   const monthName = new Date().toLocaleDateString("en-GB", { month: "long", year: "numeric" });
-  const recent = m.list.filter((e) => e.status === "done").slice(0, 8);
 
   return (
     <>
       <div className="head">
         <div className="t"><div className="label">{monthName}</div><h1 className="big">Money</h1></div>
-        <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <Link to="/money/stats" className="btn">Statistics</Link>
+          <Link to="/invoices" className="btn">Invoices</Link>
           <button type="button" className="btn" onClick={() => setSettings(true)}>Settings</button>
-          <button type="button" className="btn" onClick={() => { setNewKind("transfer"); setEntry("new"); }}>Move</button>
-          <button type="button" className="btn" onClick={() => { setNewKind("in"); setEntry("new"); }}>Money in</button>
-          <button type="button" className="btn dark" onClick={() => { setNewKind("out"); setEntry("new"); }}>Money out</button>
         </div>
       </div>
       {m.error && <p className="err">{String((m.error as Error).message)}</p>}
 
-      <section className="stats">
-        <div><span className="label">All accounts</span><span className="stat">{fmt(m.totalTnd)}</span><span className="small">TND, other currencies at today's rate</span></div>
-        <div><span className="label">In this month</span><span className="stat">{fmt(m.month.inn)}</span><span className="small">{m.month.expectedIn ? `+${fmt(m.month.expectedIn)} expected` : "Nothing else expected"}</span></div>
-        <div><span className="label">Out this month</span><span className="stat">{fmt(m.month.out)}</span><span className="small">{m.month.billsLeft ? `${fmt(m.month.billsLeft)} in bills to come` : "No bills left"}</span></div>
-        <div><span className="label violet">Safe to spend</span><span className="stat" style={{ color: "var(--violet-ink)" }}>{fmt(m.safe.amount)}</span><span className="small">{m.safe.until ? `until ${shortDate(m.safe.until)}` : "for the next 30 days"}</span></div>
-      </section>
-
-      <section className="cards">
-        {m.accs.map((a) => (
-          <button type="button" key={a.id} className="card" onClick={() => setAccount(a)}>
-            <div style={{ fontSize: 14, fontWeight: 700 }}>{a.name}</div>
-            <div className="small">{a.detail || a.kind}{a.currency !== "TND" ? ` · ≈ ${fmt(a.tnd)} TND` : ""}</div>
-            <div className="num" style={{ fontSize: 20, fontWeight: 700, marginTop: 14 }}>{fmt(a.balance)} {a.currency !== "TND" ? sym(a.currency) : ""}</div>
-          </button>
-        ))}
-        <button type="button" className="card" style={{ borderStyle: "dashed", display: "flex", alignItems: "center", justifyContent: "center", minHeight: 92, fontSize: 14 }} onClick={() => setAccount("new")}>Add an account</button>
-      </section>
-
-      <MonthChart />
-
-      <section className="two">
-        <Upcoming list={m.list} onOpen={(e) => setEntry(e)} />
-        <BudgetVsActual list={m.list} from={m.from} />
-      </section>
-
-      <section style={{ display: "flex", flexWrap: "wrap", gap: 48 }}>
-        <div style={{ flex: "3 1 460px", minWidth: 0 }}><Split income={m.month.inn} scenarios={m.scenarios ?? []} /></div>
-        <div style={{ flex: "2 1 300px", minWidth: 0, display: "flex", flexDirection: "column", gap: 36 }}>
-          <GoalsMini />
-          <Hats />
+      <div className="m-top">
+        <div className="m-col">
+          <div className="o1"><MoneyTop onAdd={(k) => add(k)} onTransfer={(from) => add("transfer", from)} /></div>
+          <div className="m-pair o3">
+            <RevenueFlow />
+            <SpendingSplit />
+          </div>
+          <div className="o5"><RecentTransactions onOpen={(e) => setEntry(e)} /></div>
         </div>
-      </section>
-
-      <section className="two">
-        <div>
-          <div className="sec-head"><h2 className="sec">Latest</h2><Link to="/money/entries" className="small">All entries</Link></div>
-          {recent.length === 0 && <p className="empty">Nothing yet this month. Add what came in and went out, or snap a receipt.</p>}
-          {recent.map((e) => <EntryRow key={e.id} e={e} onOpen={() => setEntry(e)} />)}
+        <div className="m-col">
+          <div className="o2"><Wallet onAccount={(a) => setAccount(a)} onTransfer={(from) => add("transfer", from)} onAdd={add} /></div>
+          <div className="o4"><Subscriptions /></div>
         </div>
-        <RecurringList />
-      </section>
+      </div>
+
+      <div className="m-pair">
+        <div className="panel"><Upcoming list={m.list} onOpen={(e) => setEntry(e)} /></div>
+        <div className="panel"><BudgetVsActual list={m.list} from={m.from} /></div>
+      </div>
+
+      <div className="m-pair wide">
+        <div className="panel"><Split income={m.month.inn} scenarios={m.scenarios ?? []} /></div>
+        <div className="m-col">
+          <div className="panel"><GoalsMini /></div>
+          <div className="panel"><Hats /></div>
+        </div>
+      </div>
       {settings && <MoneySettings onClose={() => setSettings(false)} />}
 
-      {entry && <EntrySheet entry={entry === "new" ? null : entry} kind={newKind} onClose={() => setEntry(null)} />}
+      {entry && <EntrySheet entry={entry === "new" ? null : entry} kind={newKind} account={newAccount} onClose={() => setEntry(null)} />}
       {account && <AccountSheet account={account === "new" ? null : account} onClose={() => setAccount(null)} />}
     </>
   );
@@ -195,14 +182,14 @@ function Hats() {
     const t = Object.fromEntries(HATS.map((h) => [h.id, 0])) as Record<string, number>;
     for (const e of list) if (e.kind === "in" && e.status === "done" && e.done_on?.startsWith(String(year))) t[e.hat] += toTnd(e);
     const max = Math.max(1, ...Object.values(t));
-    return HATS.map((h, i) => ({ ...h, v: t[h.id], w: (t[h.id] / max) * 100, c: ["#0a0a0a", "#7c63e6", "#cbbef6", "#e8e8e8"][i] }));
+    return HATS.map((h, i) => ({ ...h, v: t[h.id], w: (t[h.id] / max) * 100, c: ["#cbbef6", "#b9f2cf", "#ffd8b0", "#b5dcff"][i] }));
   }, [list, year]);
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
       <div className="sec-head"><h2 className="sec">Income by hat · {year}</h2></div>
       {rows.map((r) => (
         <div key={r.id} style={{ display: "grid", gridTemplateColumns: "100px minmax(0,1fr) 76px", gap: 12, alignItems: "center", fontSize: 14 }}>
-          <span>{r.name}</span><div style={{ height: 10, width: `${Math.max(r.w, 1)}%`, background: r.c }} /><span className="num" style={{ textAlign: "right" }}>{fmt(r.v)}</span>
+          <span>{r.name}</span><div style={{ height: 10, width: `${Math.max(r.w, 1)}%`, background: r.c, borderRadius: 999 }} /><span className="num" style={{ textAlign: "right" }}>{fmt(r.v)}</span>
         </div>
       ))}
     </div>

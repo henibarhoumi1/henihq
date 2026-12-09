@@ -35,7 +35,7 @@ export function ContactsPage() {
         <div className="chips">{TAGS.map((t) => <button type="button" key={t} className={"chip" + (tag === t ? " on" : "")} onClick={() => setTag(tag === t ? "" : t)}>{t}</button>)}</div>
       </div>
       <section>
-        <div className="label" style={{ paddingBottom: 8, borderBottom: "1px solid var(--ink)" }}>{list.length} {list.length === 1 ? "person" : "people"}</div>
+        <div className="label" style={{ paddingBottom: 8, borderBottom: "1px solid var(--line)" }}>{list.length} {list.length === 1 ? "person" : "people"}</div>
         {list.length === 0 && <p className="empty">Nobody here yet.</p>}
         {list.map((c) => <ContactRow key={c.id} c={c} onOpen={() => setOpen(c)} />)}
       </section>

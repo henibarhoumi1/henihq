@@ -113,24 +113,24 @@ export function BrainPage() {
               <button type="button" className="btn dark" onClick={() => setEdit("new")}>Write the first one</button>
             </div>
           ) : (
-            <svg ref={svg} viewBox={`0 0 ${W} ${H}`} width="100%" style={{ display: "block", touchAction: "none", cursor: drag.current ? "grabbing" : "grab", background: "#fff" }}
+            <svg ref={svg} viewBox={`0 0 ${W} ${H}`} width="100%" style={{ display: "block", touchAction: "none", cursor: drag.current ? "grabbing" : "grab", background: "transparent" }}
               onPointerDown={down} onPointerMove={move} onPointerUp={() => (drag.current = null)} onWheel={(e) => zoom(e.deltaY < 0 ? 1.1 : 0.9)}
               role="group" aria-label="Notes and how they connect">
               <g transform={`translate(${W / 2 + view.x} ${H / 2 + view.y}) scale(${view.k}) translate(${-W / 2} ${-H / 2})`}>
                 {graph.edges.map((e, i) => {
                   const a = graph.pos[e.s], b = graph.pos[e.t]; if (!a || !b) return null;
                   const hot = sel && (e.s === sel || e.t === sel);
-                  return <line key={i} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={hot ? "#0a0a0a" : e.kind === "person" ? "#e2dcfa" : "#d4d4d4"} strokeWidth={hot ? 1.5 : 1} />;
+                  return <line key={i} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={hot ? "#ffffff" : e.kind === "person" ? "rgba(203,190,246,0.4)" : "rgba(255,255,255,0.2)"} strokeWidth={hot ? 1.5 : 1} />;
                 })}
                 {sel && graph.pos[sel] && sugg.map((g) => graph.pos[g.id] && (
-                  <line key={"s" + g.id} x1={graph.pos[sel].x} y1={graph.pos[sel].y} x2={graph.pos[g.id].x} y2={graph.pos[g.id].y} stroke="#7c63e6" strokeWidth={1.5} strokeDasharray="5 4" />
+                  <line key={"s" + g.id} x1={graph.pos[sel].x} y1={graph.pos[sel].y} x2={graph.pos[g.id].x} y2={graph.pos[g.id].y} stroke="#a996f7" strokeWidth={1.5} strokeDasharray="5 4" />
                 ))}
                 {graph.nodes.map((n) => {
                   const p = graph.pos[n.id]; const on = n.id === sel;
                   const dim = (near && !near.has(n.id)) || (match && !n.text.toLowerCase().includes(match));
                   const r = 7 + Math.min(n.deg, 8) * 2;
-                  const fill = on ? "#7c63e6" : n.kind === "idea" ? "#0a0a0a" : n.kind === "person" ? "#cbbef6" : n.kind === "decision" ? "#0a0a0a" : n.kind === "journal" ? "#bdbdbd" : "#fff";
-                  const stroke = on ? "#7c63e6" : n.kind === "dream" ? "#7c63e6" : n.kind === "person" ? "#cbbef6" : n.kind === "journal" ? "#bdbdbd" : "#0a0a0a";
+                  const fill = on ? "#a996f7" : n.kind === "idea" ? "#ffffff" : n.kind === "person" ? "#cbbef6" : n.kind === "decision" ? "#ffffff" : n.kind === "journal" ? "rgba(255,255,255,0.55)" : "#07060a";
+                  const stroke = on ? "#a996f7" : n.kind === "dream" ? "#a996f7" : n.kind === "person" ? "#cbbef6" : n.kind === "journal" ? "rgba(255,255,255,0.55)" : "#ffffff";
                   return (
                     <g key={n.id} data-node transform={`translate(${p.x} ${p.y})`} opacity={dim ? 0.25 : 1} style={{ cursor: "pointer" }}
                       role="button" tabIndex={0} aria-label={`${n.kind}: ${n.text}`} aria-pressed={on}
@@ -138,7 +138,7 @@ export function BrainPage() {
                       {n.kind === "decision" || n.kind === "person"
                         ? <rect x={-r} y={-r} width={r * 2} height={r * 2} rx={2} fill={fill} stroke={stroke} strokeWidth={1.5} />
                         : <circle r={r} fill={fill} stroke={stroke} strokeWidth={1.5} />}
-                      <text y={r + 16} textAnchor="middle" fontSize={14} fontWeight={on ? 700 : 400} fill="#0a0a0a" style={{ paintOrder: "stroke", stroke: "#fff", strokeWidth: 4, fontFamily: "var(--sans)" }}>
+                      <text y={r + 16} textAnchor="middle" fontSize={14} fontWeight={on ? 700 : 400} fill="#ffffff" style={{ paintOrder: "stroke", stroke: "#07060a", strokeWidth: 4, fontFamily: "var(--sans)" }}>
                         {n.text.length > 28 ? n.text.slice(0, 27) + "…" : n.text}
                       </text>
                     </g>
@@ -170,7 +170,7 @@ export function BrainPage() {
                 <div><button type="button" className="btn small" onClick={() => setEdit(selNote)}>Edit</button></div>
               </div>
               <div>
-                <div className="label" style={{ paddingBottom: 8, borderBottom: "1px solid var(--ink)" }}>Linked</div>
+                <div className="label" style={{ paddingBottom: 8, borderBottom: "1px solid var(--line)" }}>Linked</div>
                 {myLinks.length === 0 && <p className="small" style={{ padding: "12px 0" }}>Nothing linked yet.</p>}
                 {myLinks.map((m) => (
                   <div key={m.id} className="row" style={{ padding: "11px 0" }}>
@@ -183,7 +183,7 @@ export function BrainPage() {
                 <div className="label violet">Might connect</div>
                 {sugg.length === 0 && <p className="small" style={{ margin: 0 }}>Nothing yet. Suggestions appear as you write more, and a new note takes a few seconds to be read.</p>}
                 {sugg.map((g) => (
-                  <div key={g.id} style={{ display: "flex", flexDirection: "column", gap: 6, paddingBottom: 10, borderBottom: "1px solid #d9d0fa" }}>
+                  <div key={g.id} style={{ display: "flex", flexDirection: "column", gap: 6, paddingBottom: 10, borderBottom: "1px solid var(--hair)" }}>
                     <button type="button" onClick={() => setSel(g.id)} style={{ border: 0, background: "none", padding: 0, textAlign: "left", fontWeight: 700 }}>{g.title}</button>
                     <span className="small">{g.reason || "related"}</span>
                     <div style={{ display: "flex", gap: 8 }}>
@@ -206,7 +206,7 @@ export function BrainPage() {
             <>
               <Collision byId={byId} onOpen={setSel} />
               <div>
-                <div className="label" style={{ paddingBottom: 8, borderBottom: "1px solid var(--ink)" }}>Latest</div>
+                <div className="label" style={{ paddingBottom: 8, borderBottom: "1px solid var(--line)" }}>Latest</div>
                 {notes.slice(0, 8).map((n) => <button key={n.id} type="button" className="row click" onClick={() => setSel(n.id)}><span className="r-title" style={{ fontSize: 14 }}>{label(n)}</span><span className="label">{n.kind}</span></button>)}
               </div>
             </>

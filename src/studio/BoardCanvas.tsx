@@ -93,6 +93,7 @@ export default function BoardCanvas({ source, onStatus }: { source: BoardSource;
   return (
     <div style={{ position: "absolute", inset: 0 }}>
       <Excalidraw
+        theme="dark"
         excalidrawAPI={setApi}
         viewModeEnabled={source.readOnly}
         initialData={{
@@ -102,7 +103,6 @@ export default function BoardCanvas({ source, onStatus }: { source: BoardSource;
           scrollToContent: true,
         }}
         onChange={onChange}
-        theme="light"
         UIOptions={{ canvasActions: { changeViewBackgroundColor: false, toggleTheme: false, loadScene: false, saveToActiveFile: false, clearCanvas: false, export: false, saveAsImage: true } }}
       />
     </div>

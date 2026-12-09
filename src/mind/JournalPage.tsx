@@ -30,7 +30,7 @@ function Scale({ label: l, value, onPick }: { label: string; value: number | nul
       <div style={{ display: "flex", gap: 6 }} role="group" aria-label={l}>
         {[1, 2, 3, 4, 5].map((n) => (
           <button key={n} type="button" aria-pressed={value === n} aria-label={`${l} ${n} of 5`} onClick={() => onPick(n)}
-            style={{ width: 44, height: 44, flexShrink: 0, borderRadius: "50%", fontWeight: 700, border: `1px solid ${value === n ? "var(--lilac)" : "var(--hair)"}`, background: value === n ? "var(--lilac)" : "#fff" }}>{n}</button>
+            style={{ width: 44, height: 44, flexShrink: 0, borderRadius: "50%", fontWeight: 700, border: `1px solid ${value === n ? "var(--lilac)" : "var(--hair)"}`, background: value === n ? "var(--lilac)" : "var(--surface-2)", color: value === n ? "#0b0a10" : "var(--ink)" }}>{n}</button>
         ))}
       </div>
     </div>
@@ -136,7 +136,7 @@ export function JournalPage() {
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           <div className="sec-head"><h2 className="sec">Two weeks</h2></div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(14, minmax(0,1fr))", gap: 4, alignItems: "end", height: 90 }} role="img" aria-label="Mood over the last two weeks">
-            {last14.map((d) => { const m = checkins.find((x) => x.day === d)?.mood; return <div key={d} title={`${d}: ${m ?? "—"}`} style={{ height: m ? `${m * 18}px` : 3, background: m ? (m >= 4 ? "#7c63e6" : m >= 3 ? "#cbbef6" : "#0a0a0a") : "#e8e8e8", borderRadius: 3 }} />; })}
+            {last14.map((d) => { const m = checkins.find((x) => x.day === d)?.mood; return <div key={d} title={`${d}: ${m ?? "—"}`} style={{ height: m ? `${m * 18}px` : 3, background: m ? (m >= 4 ? "#a996f7" : m >= 3 ? "#cbbef6" : "#ffffff") : "rgba(255,255,255,0.12)", borderRadius: 3 }} />; })}
           </div>
           <div style={{ display: "flex", justifyContent: "space-between" }} className="label"><span>{last14[0].slice(5)}</span><span>Mood</span><span>Today</span></div>
           <div className="card soft" style={{ display: "flex", flexDirection: "column", gap: 10 }}>

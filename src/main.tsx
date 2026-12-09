@@ -24,6 +24,7 @@ import { BoardsPage, BoardScreen, SharedBoard } from "./studio/BoardsPage";
 import { ProductionsPage, ProductionScreen } from "./studio/ProductionsPage";
 import { GalleryPage } from "./studio/GalleryPage";
 import { NutritionPage } from "./body/NutritionPage";
+import { StatsPage } from "./money/StatsPage";
 import { VaultPage } from "./vault/VaultPage";
 import { LeadsPage, OutreachSession } from "./work/LeadsPage";
 
@@ -63,6 +64,7 @@ createRoot(document.getElementById("root")!).render(
                   <Route path="money" element={<MoneyPage />} />
                   <Route path="money/entries" element={<EntriesPage />} />
                   <Route path="money/goals" element={<GoalsPage />} />
+                  <Route path="money/stats" element={<StatsPage />} />
                   <Route path="invoices" element={<InvoicesPage />} />
                   <Route path="invoices/:id" element={<InvoiceEditor />} />
                   <Route path="nutrition" element={<NutritionPage />} />

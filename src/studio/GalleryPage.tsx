@@ -115,7 +115,7 @@ function Viewer({ list, at, onAt, onClose }: { list: Photo[]; at: number; onAt: 
   }, [at, list.length, onAt, onClose]);
   const update = async (patch: Partial<Photo>) => { must(await supabase.from("photos").update(patch).eq("id", p.id)); qc.invalidateQueries({ queryKey: ["photos"] }); };
   return (
-    <div role="dialog" aria-modal="true" aria-label="Photo" style={{ position: "fixed", inset: 0, background: "#fff", zIndex: 60, display: "flex", flexDirection: "column" }}>
+    <div role="dialog" aria-modal="true" aria-label="Photo" style={{ position: "fixed", inset: 0, background: "#07060a", zIndex: 60, display: "flex", flexDirection: "column" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "12px 18px", gap: 10, flexWrap: "wrap" }}>
         <span className="label">{at + 1} / {list.length}{p.taken_at ? ` · ${new Date(p.taken_at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}` : ""}</span>
         <div style={{ display: "flex", gap: 8 }}>

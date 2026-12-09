@@ -115,7 +115,7 @@ export function AddFood({ day, meal: startMeal, onClose }: { day: string; meal?:
                   </button>
                   <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
                     <button type="button" aria-label={f.favorite ? "Remove from favourites" : "Add to favourites"} aria-pressed={f.favorite} onClick={() => act.favorite(f.id, !f.favorite)}
-                      style={{ border: 0, background: "none", fontSize: 18, color: f.favorite ? "var(--violet)" : "#c8c8c8", padding: 6 }}>★</button>
+                      style={{ border: 0, background: "none", fontSize: 18, color: f.favorite ? "var(--violet)" : "rgba(255,255,255,0.3)", padding: 6 }}>★</button>
                     <button type="button" className={"btn small" + (inMeal ? " dark" : "")} onClick={() => add(f, grams)}>{inMeal ? "+1" : "Add"}</button>
                   </div>
                 </div>
@@ -130,7 +130,7 @@ export function AddFood({ day, meal: startMeal, onClose }: { day: string; meal?:
       </div>
 
       {items.length > 0 && (
-        <div style={{ borderTop: "1px solid var(--ink)", paddingTop: 12, display: "flex", flexDirection: "column", gap: 10 }}>
+        <div style={{ borderTop: "1px solid var(--line)", paddingTop: 12, display: "flex", flexDirection: "column", gap: 10 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
             <b>In this meal</b>
             <span className="num small"><b>{sum.kcal} kcal</b> · {sum.protein} P · {sum.carbs} C · {sum.fat} F</span>

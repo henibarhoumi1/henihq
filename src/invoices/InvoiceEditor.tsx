@@ -170,7 +170,7 @@ export function InvoiceEditor() {
             </div>
           ))}
           <Field label="Notes"><textarea className="input" value={d.notes} onChange={(e) => set({ notes: e.target.value })} placeholder={d.kind === "quote" ? "50% deposit to book the dates, balance on delivery." : ""} /></Field>
-          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 18, fontWeight: 700, paddingTop: 12, borderTop: "1px solid var(--ink)" }}><span>{t.withholds ? "Net to pay" : "Total"}</span><span className="num">{money(t.total, d.currency, d.lang)}</span></div>
+          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 18, fontWeight: 700, paddingTop: 12, borderTop: "1px solid var(--line)" }}><span>{t.withholds ? "Net to pay" : "Total"}</span><span className="num">{money(t.total, d.currency, d.lang)}</span></div>
           {link && <p className="small">Client link: <a href={link} target="_blank" rel="noreferrer" style={{ wordBreak: "break-all", textDecoration: "underline" }}>{link}</a></p>}
         </fieldset>
 

@@ -9,9 +9,9 @@ const STYLE: Record<BlockType, React.CSSProperties> = {
   bullet: { fontSize: 17, lineHeight: 1.65 },
   number: { fontSize: 17, lineHeight: 1.65 },
   todo: { fontSize: 17, lineHeight: 1.65 },
-  quote: { fontSize: 20, lineHeight: 1.5, borderLeft: "2px solid #0a0a0a", paddingLeft: 16 },
+  quote: { fontSize: 20, lineHeight: 1.5, borderLeft: "2px solid var(--lilac)", paddingLeft: 16 },
   callout: { fontSize: 16, lineHeight: 1.6, background: "var(--lilac-soft)", borderRadius: 10, padding: "12px 14px" },
-  code: { fontFamily: "var(--mono)", fontSize: 14, lineHeight: 1.6, background: "#f6f6f6", borderRadius: 8, padding: "12px 14px" },
+  code: { fontFamily: "var(--mono)", fontSize: 14, lineHeight: 1.6, background: "var(--surface-2)", borderRadius: 8, padding: "12px 14px" },
   divider: {}, image: { fontSize: 14 },
 };
 
@@ -108,9 +108,9 @@ export function PageEditor({ blocks, onChange }: { blocks: Block[]; onChange: (b
             onMove={(d) => { const j = i + d; if (j < 0 || j >= blocks.length) return; const n = [...blocks]; [n[i], n[j]] = [n[j], n[i]]; onChange(n); }} />
           {b.type === "bullet" && <span style={{ ...STYLE.text, width: 16, flexShrink: 0 }}>•</span>}
           {b.type === "number" && <span className="num" style={{ ...STYLE.text, width: 22, flexShrink: 0 }}>{numberOf(blocks, i)}.</span>}
-          {b.type === "todo" && <input type="checkbox" checked={!!b.checked} onChange={(e) => set(i, { checked: e.target.checked })} style={{ marginTop: 8, width: 18, height: 18, accentColor: "#7c63e6", flexShrink: 0 }} aria-label="Done" />}
+          {b.type === "todo" && <input type="checkbox" checked={!!b.checked} onChange={(e) => set(i, { checked: e.target.checked })} style={{ marginTop: 8, width: 18, height: 18, accentColor: "#a996f7", flexShrink: 0 }} aria-label="Done" />}
           <div style={{ flex: 1, minWidth: 0, opacity: b.type === "todo" && b.checked ? 0.5 : 1, textDecoration: b.type === "todo" && b.checked ? "line-through" : undefined }}>
-            {b.type === "divider" ? <hr style={{ border: 0, borderTop: "1px solid var(--ink)", margin: "18px 0" }} />
+            {b.type === "divider" ? <hr style={{ border: 0, borderTop: "1px solid var(--line)", margin: "18px 0" }} />
               : b.type === "image" ? (
                 <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                   {b.url && <img src={b.url} alt={b.text || ""} style={{ maxWidth: "100%", borderRadius: 8 }} />}
@@ -122,7 +122,7 @@ export function PageEditor({ blocks, onChange }: { blocks: Block[]; onChange: (b
                   placeholder={i === 0 && blocks.length === 1 ? "Start writing, or type / for headings, lists, to-dos…" : b.type === "text" ? "" : TYPES.find((t) => t.id === b.type)?.name} />
               )}
             {menu?.id === b.id && options.length > 0 && (
-              <div role="listbox" style={{ position: "absolute", zIndex: 5, top: "100%", left: 30, background: "#fff", border: "1px solid var(--hair)", borderRadius: 10, padding: 6, minWidth: 220, boxShadow: "0 8px 24px rgba(10,10,10,0.06)" }}>
+              <div role="listbox" style={{ position: "absolute", zIndex: 5, top: "100%", left: 30, background: "#1a1824", border: "1px solid var(--line)", borderRadius: 10, padding: 6, minWidth: 220, boxShadow: "0 8px 24px rgba(10,10,10,0.06)" }}>
                 {options.map((t, k) => (
                   <button key={t.id} type="button" role="option" aria-selected={k === mi} onMouseDown={(e) => { e.preventDefault(); turn(i, t.id); }}
                     style={{ display: "flex", justifyContent: "space-between", width: "100%", padding: "8px 10px", border: 0, borderRadius: 6, background: k === mi ? "var(--lilac-soft)" : "none", fontSize: 14, textAlign: "left" }}>
@@ -147,7 +147,7 @@ function BlockMenu({ onTurn, onDelete, onMove }: { onTurn: (t: BlockType) => voi
     <div className="bmenu no-print" style={{ position: "relative", width: 24, flexShrink: 0, paddingTop: 6 }}>
       <button type="button" aria-label="Block options" onClick={() => setOpen(!open)} style={{ border: 0, background: "none", color: "var(--label)", fontSize: 14, padding: 2, cursor: "pointer" }}>⋮⋮</button>
       {open && (
-        <div style={{ position: "absolute", zIndex: 6, top: 28, left: 0, background: "#fff", border: "1px solid var(--hair)", borderRadius: 10, padding: 6, minWidth: 190, boxShadow: "0 8px 24px rgba(10,10,10,0.06)" }} onMouseLeave={() => setOpen(false)}>
+        <div style={{ position: "absolute", zIndex: 6, top: 28, left: 0, background: "#1a1824", border: "1px solid var(--line)", borderRadius: 10, padding: 6, minWidth: 190, boxShadow: "0 8px 24px rgba(10,10,10,0.06)" }} onMouseLeave={() => setOpen(false)}>
           {TYPES.map((t) => <button key={t.id} type="button" onClick={() => { onTurn(t.id); setOpen(false); }} style={{ display: "block", width: "100%", padding: "7px 10px", border: 0, background: "none", textAlign: "left", fontSize: 14 }}>{t.name}</button>)}
           <hr style={{ border: 0, borderTop: "1px solid var(--hair)", margin: "4px 0" }} />
           <button type="button" onClick={() => { onMove(-1); setOpen(false); }} style={{ display: "block", width: "100%", padding: "7px 10px", border: 0, background: "none", textAlign: "left", fontSize: 14 }}>Move up</button>
@@ -166,7 +166,7 @@ export function PageView({ title, blocks }: { title: string; blocks: Block[] }) 
       {title && <h1 style={{ margin: "0 0 18px", fontSize: 44, letterSpacing: "-0.035em", lineHeight: 1.05 }}>{title}</h1>}
       {blocks.map((b, i) => {
         const s = { ...STYLE[b.type], margin: STYLE[b.type].marginTop ? `${STYLE[b.type].marginTop}px 0 0` : 0, whiteSpace: "pre-wrap" as const };
-        if (b.type === "divider") return <hr key={b.id} style={{ border: 0, borderTop: "1px solid #0a0a0a", margin: "18px 0" }} />;
+        if (b.type === "divider") return <hr key={b.id} style={{ border: 0, borderTop: "1px solid var(--line)", margin: "18px 0" }} />;
         if (b.type === "image") return b.url ? <figure key={b.id} style={{ margin: "10px 0" }}><img src={b.url} alt={b.text} style={{ maxWidth: "100%", borderRadius: 8 }} />{b.text && <figcaption className="small">{b.text}</figcaption>}</figure> : null;
         const Tag = b.type === "h1" ? "h2" : b.type === "h2" ? "h3" : b.type === "h3" ? "h4" : "p";
         return (
