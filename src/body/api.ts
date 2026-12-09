@@ -7,6 +7,7 @@ import type { Ingredient, Serving } from "./foods";
 export interface Food {
   id: string; name: string; kcal: number; protein: number; carbs: number; fat: number; barcode: string | null; source: string;
   unit: "g" | "ml"; servings: Serving[]; favorite: boolean; estimate: boolean; note: string; recipe: Ingredient[] | null;
+  steps?: string; makes?: number | null; minutes?: number | null; photo?: string;
 }
 export interface Meal { id: string; name: string; items: Ingredient[]; favorite: boolean }
 export interface LogRow { id: string; day: string; meal: "breakfast" | "lunch" | "dinner" | "snack"; food_id: string | null; name: string; grams: number; kcal: number; protein: number; carbs: number; fat: number }
@@ -25,7 +26,13 @@ export const useProfile = () =>
 
 export const useFoods = () =>
   useQuery({ queryKey: ["foods"], queryFn: async () =>
-    n(must(await supabase.from("foods").select("id, name, kcal, protein, carbs, fat, barcode, source, unit, servings, favorite, estimate, note, recipe").order("name")) as Food[], ["kcal", "protein", "carbs", "fat"])
+    n(must(await supabase.from("foods").select("id, name, kcal, protein, carbs, fat, barcode, source, unit, servings, favorite, estimate, note, recipe, steps, makes, minutes").order("name")) as Food[], ["kcal", "protein", "carbs", "fat"])
+      .map((f) => ({ ...f, servings: (f.servings ?? []).map((s) => ({ name: s.name, g: Number(s.g) })) })) });
+
+/** Your recipes with their photos (kept out of the food list, which loads on every page). */
+export const useRecipes = () =>
+  useQuery({ queryKey: ["foods", "recipes"], queryFn: async () =>
+    n(must(await supabase.from("foods").select("id, name, kcal, protein, carbs, fat, barcode, source, unit, servings, favorite, estimate, note, recipe, steps, makes, minutes, photo").not("recipe", "is", null).order("name")) as Food[], ["kcal", "protein", "carbs", "fat"])
       .map((f) => ({ ...f, servings: (f.servings ?? []).map((s) => ({ name: s.name, g: Number(s.g) })) })) });
 
 export const useMeals = () =>
@@ -72,7 +79,8 @@ export function useBodyActions() {
     async unlog(id: string) { must(await supabase.from("food_log").delete().eq("id", id)); refresh("foodlog"); },
     async saveFood(f: Partial<Food>): Promise<Food> {
       const row = { name: f.name?.trim(), kcal: f.kcal ?? 0, protein: f.protein ?? 0, carbs: f.carbs ?? 0, fat: f.fat ?? 0, barcode: f.barcode || null, source: f.source ?? "mine",
-        unit: f.unit ?? "g", servings: (f.servings ?? []).filter((s) => s.name.trim() && s.g > 0), favorite: f.favorite ?? false, estimate: f.estimate ?? false, note: f.note ?? "", recipe: f.recipe?.length ? f.recipe : null };
+        unit: f.unit ?? "g", servings: (f.servings ?? []).filter((s) => s.name.trim() && s.g > 0), favorite: f.favorite ?? false, estimate: f.estimate ?? false, note: f.note ?? "", recipe: f.recipe?.length ? f.recipe : null,
+        ...(f.steps !== undefined ? { steps: f.steps } : {}), ...(f.makes !== undefined ? { makes: f.makes || null } : {}), ...(f.minutes !== undefined ? { minutes: f.minutes || null } : {}), ...(f.photo !== undefined ? { photo: f.photo } : {}) };
       const q = f.id ? supabase.from("foods").update(row).eq("id", f.id) : supabase.from("foods").insert(row);
       const res = await q.select().single();
       if (res.error?.code === "23505") throw new Error(res.error.message.includes("barcode") ? "A food with this barcode is already in your library." : "A food with this name is already in your library.");

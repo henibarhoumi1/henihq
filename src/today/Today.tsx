@@ -8,16 +8,32 @@ import { useRecurringSync } from "@/money/Dashboard";
 import { useBodyActions, useDayBody, useFoodLog, useProfile } from "@/body/api";
 import { sumLog, targets } from "@/body/model";
 import { useBurned } from "@/body/NutritionPage";
-import { Collision } from "@/mind/BrainPage";
+import { Collision } from "@/mind/Collision";
 import { must, supabase } from "@/lib/supabase";
 import { shortDate, useMoney, weekday } from "@/money/useMoney";
 import { useSessions, useWorkouts } from "@/training/api";
 import { useExercises } from "@/training/library";
 import { nextWorkout } from "@/training/model";
 import { useStart } from "@/training/TrainingPage";
-import { useContacts } from "@/lib/api";
+import { useContacts, useRows } from "@/lib/api";
+import { Icon } from "@/components/Icon";
+import { Thumb } from "@/components/Thumb";
 import { useLeads } from "@/work/api";
 import { dueContacts, dueLeads } from "@/work/model";
+
+const greet = (d: Date) => { const h = Number(d.toLocaleTimeString("en-GB", { hour: "2-digit", hour12: false, timeZone: "Africa/Tunis" })); return h < 5 ? "Late night" : h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening"; };
+
+/** Your daily sites, one tap away. */
+function LinksStrip() {
+  const links = useRows<{ id: string; name: string; url: string; icon: string }>("links", "position", true).data ?? [];
+  if (!links.length) return null;
+  return (
+    <div className="links-strip">
+      {links.map((l) => <a key={l.id} href={l.url} target="_blank" rel="noopener noreferrer" title={l.name} aria-label={l.name}><Thumb name={l.name} icon={l.icon} url={l.url} size={40} /></a>)}
+      <Link to="/tools" className="links-more" aria-label="Edit links"><Icon name="edit" size={16} /></Link>
+    </div>
+  );
+}
 
 function useClock() {
   const [now, setNow] = useState(new Date());
@@ -46,13 +62,21 @@ export function Today() {
 
   return (
     <>
-      <div className="head">
+      <div className="head today-head">
         <div className="t">
-          <div className="label">Tunis · {time}</div>
-          <h1 className="big">{date}</h1>
+          <div className="label">{date}</div>
+          <h1 className="big">{greet(now)}, Heni</h1>
           <p className="lede">{things.length ? `Today: ${things.join(", ")}.` : "Nothing urgent. A good day to make something."}</p>
         </div>
+        <div className="today-clock" aria-label={`Tunis, ${time}`}><span className="num">{time}</span><span className="label">Tunis</span></div>
       </div>
+
+      <div className="quick-row">
+        {([["/brain?capture=1", "bulb", "Thought"], ["/money?add=out", "arrowUp", "Expense"], ["/money?add=in", "arrowDown", "Income"], ["/nutrition", "food", "Food"], ["/tools#focus", "timer", "Focus"], ["/tools#calc", "calc", "Calculator"], ["/money/plan", "target", "Forecast"]] as const).map(([to, icon, name]) => (
+          <Link key={to} to={to} className="quick"><Icon name={icon} size={20} /><span>{name}</span></Link>
+        ))}
+      </div>
+      <LinksStrip />
 
       <section className="stats stack" style={{ ["--cols" as string]: 3 }}>
         <div>
@@ -69,7 +93,7 @@ export function Today() {
       <BrainToday />
 
       {(follow.length > 0 || touch.length > 0) && (
-        <section>
+        <section className="panel">
           <div className="sec-head"><h2 className="sec">Follow-ups</h2><Link to={follow.length ? "/leads/session" : "/contacts"} className="small">{follow.length ? "Start outreach" : "Contacts"}</Link></div>
           {follow.slice(0, 4).map((l) => (
             <Link key={l.id} to="/leads" className="row"><div className="r-main"><div className="r-title">{l.company || l.name}</div><div className="r-sub">{l.next_action || "Reach out"} · {l.source}</div></div><span className="tag" style={l.next_on && l.next_on < m.today ? { background: "var(--danger-soft)", color: "var(--danger)" } : undefined}>{l.next_on && l.next_on < m.today ? "LATE" : l.stage === "new" ? "NEW" : "TODAY"}</span></Link>
@@ -81,7 +105,7 @@ export function Today() {
       )}
 
       <section className="two">
-        <div>
+        <div className="panel">
           <div className="sec-head"><h2 className="sec">Money due to you</h2><Link to="/invoices" className="small">Invoices</Link></div>
           {due.length === 0 && <p className="empty">No invoices waiting.</p>}
           {due.slice(0, 4).map((i) => (
@@ -91,7 +115,7 @@ export function Today() {
             </Link>
           ))}
         </div>
-        <div>
+        <div className="panel">
           <div className="sec-head"><h2 className="sec">Bills coming</h2><Link to="/money/entries" className="small">Entries</Link></div>
           {bills.length === 0 && <p className="empty">Nothing planned to pay.</p>}
           {bills.map((e) => (

@@ -54,10 +54,10 @@ do $$ declare n1 text; n2 text; q text; inv uuid; e1 uuid; e2 uuid; tok text; be
 end $$;
 reset role;
 
--- 5. Once a factor is enrolled, aal1 sessions see nothing.
+-- 5. The authenticator app no longer gates anything (the 6-digit code and question do, check 14).
 insert into auth.mfa_factors (user_id, status) values ('00000000-0000-0000-0000-00000000000a', 'verified');
 select pg_temp.as_user('00000000-0000-0000-0000-00000000000a', 'aal1');
-do $$ begin if (select count(*) from public.accounts) <> 0 then raise exception 'aal1 reads after enrolment'; end if; end $$;
+do $$ begin if (select count(*) from public.accounts) <> 2 then raise exception 'aal1 blocked'; end if; end $$;
 reset role;
 select pg_temp.as_user('00000000-0000-0000-0000-00000000000a', 'aal2');
 do $$ begin if (select count(*) from public.accounts) <> 2 then raise exception 'aal2 blocked'; end if; end $$;
@@ -222,4 +222,62 @@ end $$;
 reset role;
 select pg_temp.as_user('00000000-0000-0000-0000-00000000000b', 'aal2');
 do $$ begin if (select count(*) from public.recurring) <> 0 then raise exception 'stranger reads subscriptions'; end if; end $$;
+reset role;
+
+-- 14. The 6-digit code and the question. Before they're set, the signed-in owner works as before. Once
+--     set, only a device holding a token gets rows; wrong answers count, five lock it.
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000b', 'aal1');
+do $$ begin
+  begin perform public.set_lock('123456', 'Where?', 'x', 'stranger'); raise exception 'stranger set the lock';
+  exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a', 'aal1');
+create temp table tok (t text);
+grant all on tok to authenticated;
+do $$ declare t text; begin
+  t := public.set_lock('482913', 'Where did I study my 2ème primaire year?', 'École Ibn Khaldoun', 'MacBook');
+  if t is null or length(t) <> 64 then raise exception 'no device token'; end if;
+  insert into tok values (t);
+end $$;
+-- No header: nothing.
+do $$ begin
+  perform set_config('request.headers', '{}', false);
+  if (select count(*) from public.accounts) <> 0 then raise exception 'untrusted device reads rows'; end if;
+  if (select (public.lock_status() ->> 'trusted')::boolean) then raise exception 'untrusted reported trusted'; end if;
+  begin insert into public.links (name, url) values ('x', 'https://x.tn'); raise exception 'untrusted device wrote';
+  exception when insufficient_privilege then null; end;
+end $$;
+-- With the token: rows come back.
+do $$ begin
+  perform set_config('request.headers', json_build_object('x-hq-device', (select t from tok))::text, false);
+  if (select count(*) from public.accounts) = 0 then raise exception 'trusted device sees nothing'; end if;
+  if (select count(*) from public.links) <> 8 then raise exception 'links not seeded'; end if;
+  if (select count(*) from public.my_devices()) <> 1 then raise exception 'device list'; end if;
+end $$;
+-- A new device: wrong code, wrong answer, then right (answer spelled differently).
+do $$ declare t text; begin
+  perform set_config('request.headers', '{}', false);
+  if public.unlock_device('000000', 'École Ibn Khaldoun', 'Phone') is not null then raise exception 'wrong pin accepted'; end if;
+  if public.unlock_device('482913', 'somewhere else', 'Phone') is not null then raise exception 'wrong answer accepted'; end if;
+  t := public.unlock_device('482913', '  ecole ibn-khaldoun ', 'Phone');
+  if t is null then raise exception 'right answer refused'; end if;
+  perform set_config('request.headers', json_build_object('x-hq-device', t)::text, false);
+  if (select count(*) from public.accounts) = 0 then raise exception 'new device sees nothing'; end if;
+end $$;
+-- Five wrong tries lock it, even for the right code.
+do $$ begin
+  perform set_config('request.headers', '{}', false);
+  for i in 1..5 loop perform public.unlock_device('111111', 'x', 'Thief'); end loop;
+  begin perform public.unlock_device('482913', 'Ecole Ibn Khaldoun', 'Thief'); raise exception 'not locked';
+  exception when others then if sqlerrm not like 'locked_until%' then raise; end if; end;
+end $$;
+-- Wafacash is a payment method now; icons fit.
+do $$ begin
+  perform set_config('request.headers', json_build_object('x-hq-device', (select t from tok))::text, false);
+  insert into public.entries (kind, title, amount, done_on, method) values ('in', 'Wafacash from Paris', 300, current_date, 'wafacash');
+  insert into public.ventures (name, answers) values ('Rental studio', '{"problem": "No good small studio in Tunis"}');
+  insert into public.wishes (title, price) values ('Lens', 2400);
+  insert into public.media (kind, title) values ('movie', 'Stalker');
+end $$;
 reset role;

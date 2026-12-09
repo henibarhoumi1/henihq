@@ -4,10 +4,10 @@ import { useAccounts, useCategories, useContacts, useRemove, useSave, useSetting
 import { HATS, iso, rateOf, type Entry, type Hat } from "@/lib/money";
 import { supabase } from "@/lib/supabase";
 
-const METHODS = [["", "—"], ["transfer", "Bank transfer"], ["cash", "Cash"], ["card", "Card"], ["d17", "D17"], ["flouci", "Flouci"], ["konnect", "Konnect"], ["cheque", "Cheque"], ["other", "Other"]];
+const METHODS = [["", "—"], ["transfer", "Bank transfer"], ["cash", "Cash"], ["card", "Card"], ["wafacash", "Wafacash"], ["d17", "D17"], ["flouci", "Flouci"], ["konnect", "Konnect"], ["western_union", "Western Union"], ["paypal", "PayPal"], ["cheque", "Cheque"], ["other", "Other"]];
 
 /** Add or change one entry: in, out or a move between accounts. Planned or done. Receipt photos. */
-export function EntrySheet({ entry, kind: startKind = "out", account: startAccount, onClose }: { entry?: Entry | null; kind?: Entry["kind"]; account?: string; onClose: () => void }) {
+export function EntrySheet({ entry, kind: startKind = "out", account: startAccount, planned = false, onClose }: { entry?: Entry | null; kind?: Entry["kind"]; account?: string; planned?: boolean; onClose: () => void }) {
   const accounts = useAccounts().data ?? [];
   const cats = useCategories().data ?? [];
   const contacts = useContacts().data ?? [];
@@ -15,10 +15,10 @@ export function EntrySheet({ entry, kind: startKind = "out", account: startAccou
   const save = useSave("entries");
   const remove = useRemove("entries");
   const [e, setE] = useState<Partial<Entry>>(entry ?? {
-    kind: startKind, status: "done", title: startKind === "transfer" ? "Transfer" : "", amount: 0,
+    kind: startKind, status: planned ? "planned" : "done", due_on: planned ? iso(new Date(Date.now() + 7 * 864e5)) : null, title: startKind === "transfer" ? "Transfer" : "", amount: 0,
     currency: (accounts.find((a) => a.id === startAccount) ?? accounts[0])?.currency ?? "TND",
     account_id: startAccount ?? accounts[0]?.id ?? null, hat: startKind === "in" ? "freelance" : "personal",
-    done_on: iso(new Date()), method: "", note: "", receipts: [],
+    done_on: planned ? null : iso(new Date()), method: "", note: "", receipts: [],
   });
   const [files, setFiles] = useState<File[]>([]);
   const [err, setErr] = useState("");

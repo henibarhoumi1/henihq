@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Confirm, Field, Seg, Sheet } from "@/components/Sheet";
+import { IconPicker } from "@/components/Thumb";
 import { useBodyActions, useFoods, type Food } from "./api";
 import { forAmount, normName, per100FromServing, recipeValues, similar, type Ingredient, type Serving } from "./foods";
 
@@ -10,11 +11,11 @@ const r1 = (x: number) => Math.round(x * 10) / 10;
  * Create or change a food. Numbers go in per 100 g, or for one portion (worked back to per 100 g);
  * a dish can instead be built from its ingredients, and the numbers follow them.
  */
-export function FoodSheet({ food, onClose, onSaved }: { food: Partial<Food>; onClose: () => void; onSaved?: (f: Food) => void }) {
+export function FoodSheet({ food, onClose, onSaved, asRecipe = false }: { food: Partial<Food>; onClose: () => void; onSaved?: (f: Food) => void; asRecipe?: boolean }) {
   const foods = useFoods().data ?? [];
   const act = useBodyActions();
   const [f, setF] = useState<Partial<Food>>({ unit: "g", servings: [], ...food, name: food.name ?? "" });
-  const [mode, setMode] = useState<"per100" | "serving" | "recipe">(food.recipe?.length ? "recipe" : "per100");
+  const [mode, setMode] = useState<"per100" | "serving" | "recipe">(food.recipe?.length || asRecipe ? "recipe" : "per100");
   const [portion, setPortion] = useState({ kcal: "", protein: "", carbs: "", fat: "", g: String(food.servings?.[0]?.g ?? "") });
   const [ings, setIngs] = useState<Ingredient[]>(food.recipe ?? []);
   const [cooked, setCooked] = useState("");
@@ -41,7 +42,11 @@ export function FoodSheet({ food, onClose, onSaved }: { food: Partial<Food>; onC
     try {
       let sv = servings;
       if (mode === "serving" && !sv.some((s) => s.g === num(portion.g))) sv = [{ name: "1 portion", g: num(portion.g) }, ...sv];
-      if (mode === "recipe" && rec.weight > 0 && !sv.length) sv = [{ name: "Whole recipe", g: Math.round(rec.weight) }];
+      if (mode === "recipe" && rec.weight > 0) {
+        const makes = Number(f.makes) || 0;
+        sv = sv.filter((s) => s.name !== "1 serving" && s.name !== "Whole recipe");
+        sv = [...(makes > 1 ? [{ name: "1 serving", g: Math.round(rec.weight / makes) }] : []), { name: "Whole recipe", g: Math.round(rec.weight) }, ...sv];
+      }
       const out = await act.saveFood({
         ...f, ...values, servings: sv, id: copy ? undefined : f.id, name: copy ? `${f.name} (copy)` : f.name,
         recipe: mode === "recipe" ? ings : null, source: copy || f.source === "starter" || !f.source ? "mine" : f.source,
@@ -97,7 +102,13 @@ export function FoodSheet({ food, onClose, onSaved }: { food: Partial<Food>; onC
           <input className="input" placeholder="Add an ingredient: eggs, cheese, oil…" value={pick} onChange={(e) => setPick(e.target.value)} aria-label="Find an ingredient" />
           {matches.length > 0 && <div className="chips">{matches.map((m) => <button key={m.id} type="button" className="chip" onClick={() => { setIngs([...ings, { food_id: m.id, name: m.name, grams: m.servings[0]?.g ?? 100 }]); setPick(""); }}>+ {m.name}</button>)}</div>}
           <Field label={`Weight after cooking (${u}), if you know it`}><input className="input num" inputMode="decimal" value={cooked} onChange={(e) => setCooked(e.target.value)} placeholder={`Raw total ${Math.round(ings.reduce((t, x) => t + x.grams, 0))} ${u}`} /></Field>
-          <p className="small num">Whole dish {rec.totals.kcal} kcal · {rec.totals.protein} g protein, {Math.round(rec.weight)} {u} → {rec.per100.kcal} kcal per 100 {u}</p>
+          <p className="small num">Whole dish {rec.totals.kcal} kcal · {rec.totals.protein} g protein, {Math.round(rec.weight)} {u} → {rec.per100.kcal} kcal per 100 {u}{Number(f.makes) > 1 ? ` · one serving ${Math.round(rec.totals.kcal / Number(f.makes))} kcal, ${Math.round((rec.totals.protein / Number(f.makes)) * 10) / 10} g protein` : ""}</p>
+          <div className="grid2">
+            <Field label="Makes (servings)"><input className="input num" inputMode="numeric" value={f.makes ?? ""} onChange={(e) => setF({ ...f, makes: Number(e.target.value) || null })} /></Field>
+            <Field label="Time (minutes)"><input className="input num" inputMode="numeric" value={f.minutes ?? ""} onChange={(e) => setF({ ...f, minutes: Number(e.target.value) || null })} /></Field>
+          </div>
+          <Field label="How you make it (one step per line)"><textarea className="input" rows={6} value={f.steps ?? ""} onChange={(e) => setF({ ...f, steps: e.target.value })} placeholder={"Beat the eggs with salt\nCook the salami 2 minutes\nPour, cover, 4 minutes on low"} /></Field>
+          <IconPicker value={f.photo ?? ""} name={f.name ?? ""} onChange={(photo) => setF({ ...f, photo })} label="Photo" photo />
         </div>
       )}
 

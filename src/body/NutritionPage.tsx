@@ -1,6 +1,6 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useCheckins } from "@/mind/api";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { Confirm, Field, Seg, Sheet } from "@/components/Sheet";
 import { iso } from "@/lib/money";
 import { useSessions } from "@/training/api";
@@ -47,6 +47,8 @@ export function NutritionPage() {
   const eaten = sumLog(log);
   const burn = useBurned(day, profile?.weight_kg ?? null);
   const [adding, setAdding] = useState<LogRow["meal"] | "any" | null>(null);
+  const [params, setParams] = useSearchParams();
+  useEffect(() => { if (params.get("add")) { setAdding("any"); setParams({}, { replace: true }); } }, [params, setParams]);
   const [editing, setEditing] = useState<LogRow | null>(null);
   const [calc, setCalc] = useState(false);
   const [foods, setFoods] = useState(false);
@@ -58,6 +60,7 @@ export function NutritionPage() {
       <div className="head">
         <div className="t"><div className="label">Body</div><h1 className="big">Nutrition</h1></div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <Link to="/nutrition/recipes" className="btn">Recipes</Link>
           <button type="button" className="btn" onClick={() => setFoods(true)}>My foods</button>
           <button type="button" className="btn" onClick={() => setCalc(true)}>Calorie calculator</button>
           <button type="button" className="btn dark" onClick={() => setAdding("any")}>Add food</button>

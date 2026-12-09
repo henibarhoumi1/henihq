@@ -1,215 +1,174 @@
-import { useEffect, useMemo, useRef, useState, type PointerEvent as RPE } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { forceCenter, forceCollide, forceLink, forceManyBody, forceSimulation, forceX, forceY, type SimulationNodeDatum } from "d3-force";
+import { Icon } from "@/components/Icon";
 import { useContacts } from "@/lib/api";
-import { useCollision, useLinks, useNoteActions, useNotes, useSuggestions } from "./api";
+import { useLinks, useNoteActions, useNotes, useSuggestions } from "./api";
+import { BrainCanvas, KIND_COLOR, type BrainHandle } from "./BrainCanvas";
+import { Collision } from "./Collision";
+import { build, insights, layout, timeline } from "./graph";
 import { KINDS, label, type Kind, type Note } from "./model";
 import { NoteSheet } from "./NoteSheet";
 
-interface Node extends SimulationNodeDatum { id: string; text: string; kind: Kind | "person"; deg: number }
-interface Edge { s: string; t: string; kind: "link" | "person" }
+const SINCE = [["all", "All time"], ["365", "Year"], ["90", "90 days"], ["30", "30 days"]] as const;
 
-const W = 1000, H = 720;
-const seed = (id: string, salt: number) => { let h = salt; for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0; return (h % 1000) / 1000; };
-
+/** Your notes as a living map: themes as islands, links as threads, the patterns worth a look on the side. */
 export function BrainPage() {
-  const notes = useNotes().data ?? [];
+  const notesQ = useNotes();
+  const notes = useMemo(() => notesQ.data ?? [], [notesQ.data]);
   const links = useLinks().data ?? [];
   const contacts = useContacts().data ?? [];
   const act = useNoteActions();
   const [params, setParams] = useSearchParams();
   const [sel, setSel] = useState<string | null>(null);
+  const [hover, setHover] = useState<string | null>(null);
   const [kinds, setKinds] = useState<Kind[]>([]);
   const [people, setPeople] = useState(true);
+  const [halos, setHalos] = useState(true);
+  const [mode, setMode] = useState<"map" | "time">("map");
+  const [since, setSince] = useState<(typeof SINCE)[number][0]>("all");
   const [q, setQ] = useState("");
   const [edit, setEdit] = useState<Note | null | "new">(null);
-  const [view, setView] = useState({ x: 0, y: 0, k: 1 });
+  const [full, setFull] = useState(false);
+  const [hint, setHint] = useState(() => { try { return !localStorage.getItem("hq.brain.hint"); } catch { return true; } });
+  const canvas = useRef<BrainHandle>(null);
+  const search = useRef<HTMLInputElement>(null);
   const sugg = useSuggestions(sel && !sel.startsWith("p:") ? sel : null).data ?? [];
 
   useEffect(() => { if (params.get("capture")) { setEdit("new"); setParams({}, { replace: true }); } }, [params, setParams]);
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      if (t.tagName === "INPUT" || t.tagName === "TEXTAREA") return;
+      if (e.key === "/") { e.preventDefault(); search.current?.focus(); }
+      if (e.key === "n" && !e.metaKey && !e.ctrlKey) { e.preventDefault(); setEdit("new"); }
+    };
+    window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k);
+  }, []);
+  useEffect(() => { document.body.style.overflow = full ? "hidden" : ""; return () => { document.body.style.overflow = ""; }; }, [full]);
 
   const byId = useMemo(() => Object.fromEntries(notes.map((n) => [n.id, n])), [notes]);
   const linked = useMemo(() => links.filter((l) => l.state === "linked"), [links]);
+  const shown = useMemo(() => {
+    const cut = since === "all" ? 0 : Date.now() - Number(since) * 864e5;
+    return notes.filter((n) => (!kinds.length || kinds.includes(n.kind)) && Date.parse(n.created_at) >= cut);
+  }, [notes, kinds, since]);
+  const g = useMemo(() => build(shown, linked, contacts, people), [shown, linked, contacts, people]);
+  const mapPos = useMemo(() => layout(g.nodes, g.edges), [g]);
+  const time = useMemo(() => (g.nodes.length ? timeline(g.nodes) : null), [g]);
+  const pos = mode === "time" && time ? time.pos : mapPos;
+  const ins = useMemo(() => insights(shown, g.nodes, g.edges, mapPos), [shown, g, mapPos]);
 
-  // The layout: worked out once per change of notes and links, the same every time for the same data.
-  const graph = useMemo(() => {
-    const shown = notes.filter((n) => !kinds.length || kinds.includes(n.kind));
-    const ids = new Set(shown.map((n) => n.id));
-    const edges: Edge[] = linked.filter((l) => ids.has(l.a) && ids.has(l.b)).map((l) => ({ s: l.a, t: l.b, kind: "link" }));
-    const nodes: Node[] = shown.map((n) => ({ id: n.id, text: label(n), kind: n.kind, deg: 0 }));
-    if (people) {
-      const ppl = new Set(shown.flatMap((n) => n.people));
-      for (const p of ppl) { const c = contacts.find((x) => x.id === p); if (c) nodes.push({ id: "p:" + p, text: c.name, kind: "person", deg: 0 }); }
-      for (const n of shown) for (const p of n.people) if (ppl.has(p) && contacts.some((c) => c.id === p)) edges.push({ s: n.id, t: "p:" + p, kind: "person" });
-    }
-    const deg: Record<string, number> = {};
-    for (const e of edges) { deg[e.s] = (deg[e.s] ?? 0) + 1; deg[e.t] = (deg[e.t] ?? 0) + 1; }
-    for (const n of nodes) { n.deg = deg[n.id] ?? 0; n.x = W / 2 + (seed(n.id, 7) - 0.5) * W * 0.8; n.y = H / 2 + (seed(n.id, 13) - 0.5) * H * 0.8; }
-    const sim = forceSimulation(nodes)
-      .force("link", forceLink<Node, { source: string; target: string }>(edges.map((e) => ({ source: e.s, target: e.t }))).id((d) => d.id).distance(110).strength(0.5))
-      .force("charge", forceManyBody().strength(-420))
-      .force("collide", forceCollide(44))
-      .force("x", forceX(W / 2).strength(0.04)).force("y", forceY(H / 2).strength(0.05))
-      .force("center", forceCenter(W / 2, H / 2)).stop();
-    for (let i = 0; i < 260; i++) sim.tick();
-    // Fill the frame: stretch the finished layout to the canvas, keeping its proportions, with room for labels.
-    const xs = nodes.map((n) => n.x ?? 0), ys = nodes.map((n) => n.y ?? 0);
-    const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-    const pad = 90, k = Math.min((W - pad * 2) / Math.max(x1 - x0, 1), (H - pad * 2) / Math.max(y1 - y0, 1), 2.2);
-    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
-    const pos = Object.fromEntries(nodes.map((n) => [n.id, { x: W / 2 + ((n.x ?? 0) - cx) * k, y: H / 2 + ((n.y ?? 0) - cy) * k }]));
-    return { nodes, edges, pos };
-  }, [notes, linked, contacts, kinds, people]);
-
-  const near = useMemo(() => {
-    if (!sel) return null;
-    const s = new Set([sel]);
-    for (const e of graph.edges) { if (e.s === sel) s.add(e.t); if (e.t === sel) s.add(e.s); }
-    for (const g of sugg) s.add(g.id);
-    return s;
-  }, [sel, graph.edges, sugg]);
   const match = q.trim().toLowerCase();
-
-  // Pan by dragging the background, zoom with the wheel or the buttons.
-  const drag = useRef<{ x: number; y: number; vx: number; vy: number } | null>(null);
-  const svg = useRef<SVGSVGElement>(null);
-  const down = (e: RPE<SVGSVGElement>) => { if ((e.target as Element).closest("[data-node]")) return; drag.current = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y }; e.currentTarget.setPointerCapture(e.pointerId); };
-  const move = (e: RPE<SVGSVGElement>) => {
-    if (!drag.current || !svg.current) return;
-    const scale = W / svg.current.clientWidth / view.k;
-    setView({ ...view, x: drag.current.vx + (e.clientX - drag.current.x) * scale, y: drag.current.vy + (e.clientY - drag.current.y) * scale });
-  };
-  const zoom = (f: number) => setView((v) => ({ ...v, k: Math.min(3, Math.max(0.4, v.k * f)) }));
+  const hits = useMemo(() => (match ? g.nodes.filter((n) => n.text.toLowerCase().includes(match) || (byId[n.id] && !byId[n.id].sealed && byId[n.id].body.toLowerCase().includes(match))).slice(0, 8) : []), [match, g.nodes, byId]);
+  const hitSet = useMemo(() => new Set(hits.map((h) => h.id)), [hits]);
+  const dim = useCallback((id: string) => !!match && !hitSet.has(id), [match, hitSet]);
+  const select = useCallback((id: string | null) => { setSel(id); if (hint) { setHint(false); try { localStorage.setItem("hq.brain.hint", "1"); } catch { /* */ } } }, [hint]);
+  const go = (id: string) => { setSel(id); canvas.current?.flyTo(id); };
 
   const selNote = sel && !sel.startsWith("p:") ? byId[sel] : null;
   const selPerson = sel?.startsWith("p:") ? contacts.find((c) => "p:" + c.id === sel) : null;
   const myLinks = selNote ? linked.filter((l) => l.a === sel || l.b === sel).map((l) => byId[l.a === sel ? l.b : l.a]).filter(Boolean) : [];
+  const theme = sel ? ins.themes.find((t) => t.id === g.nodes.find((n) => n.id === sel)?.cluster) : null;
+  const hov = hover ? g.nodes.find((n) => n.id === hover) : null;
 
   return (
     <>
       <div className="head">
-        <div className="t"><div className="label">Mind</div><h1 className="big">Brain</h1></div>
-        <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-          <Link to="/journal" className="btn">Journal</Link>
-          <button type="button" className="btn dark" onClick={() => setEdit("new")}>Capture</button>
+        <div className="t"><div className="label">Mind</div><h1 className="big">Brain</h1>
+          <span className="small">{notes.length} notes · {ins.themes.length} themes · {linked.length} links{ins.loose.length ? ` · ${ins.loose.length} loose` : ""}</span>
+        </div>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <Link to="/journal" className="btn"><Icon name="journal" size={16} />Journal</Link>
+          <button type="button" className="btn dark" onClick={() => setEdit("new")}><Icon name="plus" size={16} />Capture</button>
         </div>
       </div>
 
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-        <div className="chips">
-          <button type="button" className={"chip" + (!kinds.length ? " on" : "")} onClick={() => setKinds([])}>All</button>
-          {KINDS.map((k) => <button type="button" key={k.id} className={"chip" + (kinds.includes(k.id) ? " on" : "")} onClick={() => setKinds(kinds.includes(k.id) ? kinds.filter((x) => x !== k.id) : [...kinds, k.id])}>{k.name}</button>)}
-          <button type="button" className={"chip" + (people ? " on" : "")} onClick={() => setPeople(!people)}>People</button>
+      <div className="brain-tools">
+        <div className="seg" role="group" aria-label="View"><button type="button" className={mode === "map" ? "on" : ""} onClick={() => setMode("map")}>Map</button><button type="button" className={mode === "time" ? "on" : ""} onClick={() => setMode("time")}>Timeline</button></div>
+        <div className="chips scroll-x" style={{ flex: "1 1 300px" }}>
+          {KINDS.map((k) => <button type="button" key={k.id} className={"chip" + (kinds.includes(k.id) ? " on" : "")} onClick={() => setKinds(kinds.includes(k.id) ? kinds.filter((x) => x !== k.id) : [...kinds, k.id])}><i className="kdot" style={{ background: KIND_COLOR[k.id] }} />{k.name}</button>)}
+          <button type="button" className={"chip" + (people ? " on" : "")} onClick={() => setPeople(!people)}><i className="kdot" style={{ background: KIND_COLOR.person, borderRadius: 3 }} />People</button>
         </div>
-        <input className="input" placeholder="Find a note" value={q} onChange={(e) => setQ(e.target.value)} style={{ maxWidth: 220, marginLeft: "auto" }} aria-label="Find a note" />
+        <select className="input" style={{ width: "auto", minHeight: 38 }} value={since} onChange={(e) => setSince(e.target.value as typeof since)} aria-label="Since">{SINCE.map(([v, n]) => <option key={v} value={v}>{n}</option>)}</select>
+        <div className="search-field brain-search">
+          <Icon name="search" size={16} />
+          <input ref={search} placeholder="Find (press /)" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && hits[0]) { go(hits[0].id); } if (e.key === "Escape") { setQ(""); (e.target as HTMLInputElement).blur(); } }} aria-label="Find a note" />
+          {hits.length > 0 && (
+            <div className="search-pop">{hits.map((h) => <button key={h.id} type="button" onClick={() => { go(h.id); }}><i className="kdot" style={{ background: KIND_COLOR[h.kind] }} />{h.text}</button>)}</div>
+          )}
+        </div>
       </div>
 
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 28, alignItems: "flex-start" }}>
-        <section aria-label="Graph" style={{ flex: "999 1 520px", minWidth: 0, position: "relative", border: "1px solid var(--hair)", borderRadius: 12, overflow: "hidden" }}>
-          {notes.length === 0 ? (
-            <div style={{ padding: 48, display: "flex", flexDirection: "column", gap: 12, alignItems: "flex-start", minHeight: 360 }}>
+      <div className="brain-layout">
+        <section className={"brain-stage" + (full ? " full" : "")} aria-label="Map of your notes">
+          {notesQ.isLoading && !notes.length ? <div className="skeleton" style={{ position: "absolute", inset: 0 }} /> : notes.length === 0 ? (
+            <div style={{ padding: 40, display: "flex", flexDirection: "column", gap: 12, alignItems: "flex-start" }}>
               <h2 className="sec">Empty for now</h2>
-              <p style={{ margin: 0, maxWidth: 420 }}>Dump ideas, thoughts, decisions and dreams here. Each one becomes a point; the ones that belong together find each other, even when they're written months apart.</p>
+              <p style={{ margin: 0, maxWidth: 440 }}>Dump ideas, thoughts, decisions and dreams here. Each becomes a point; linked ones form themes, and HQ points out what keeps coming back.</p>
               <button type="button" className="btn dark" onClick={() => setEdit("new")}>Write the first one</button>
             </div>
           ) : (
-            <svg ref={svg} viewBox={`0 0 ${W} ${H}`} width="100%" style={{ display: "block", touchAction: "none", cursor: drag.current ? "grabbing" : "grab", background: "transparent" }}
-              onPointerDown={down} onPointerMove={move} onPointerUp={() => (drag.current = null)} onWheel={(e) => zoom(e.deltaY < 0 ? 1.1 : 0.9)}
-              role="group" aria-label="Notes and how they connect">
-              <g transform={`translate(${W / 2 + view.x} ${H / 2 + view.y}) scale(${view.k}) translate(${-W / 2} ${-H / 2})`}>
-                {graph.edges.map((e, i) => {
-                  const a = graph.pos[e.s], b = graph.pos[e.t]; if (!a || !b) return null;
-                  const hot = sel && (e.s === sel || e.t === sel);
-                  return <line key={i} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={hot ? "#ffffff" : e.kind === "person" ? "rgba(203,190,246,0.4)" : "rgba(255,255,255,0.2)"} strokeWidth={hot ? 1.5 : 1} />;
-                })}
-                {sel && graph.pos[sel] && sugg.map((g) => graph.pos[g.id] && (
-                  <line key={"s" + g.id} x1={graph.pos[sel].x} y1={graph.pos[sel].y} x2={graph.pos[g.id].x} y2={graph.pos[g.id].y} stroke="#a996f7" strokeWidth={1.5} strokeDasharray="5 4" />
-                ))}
-                {graph.nodes.map((n) => {
-                  const p = graph.pos[n.id]; const on = n.id === sel;
-                  const dim = (near && !near.has(n.id)) || (match && !n.text.toLowerCase().includes(match));
-                  const r = 7 + Math.min(n.deg, 8) * 2;
-                  const fill = on ? "#a996f7" : n.kind === "idea" ? "#ffffff" : n.kind === "person" ? "#cbbef6" : n.kind === "decision" ? "#ffffff" : n.kind === "journal" ? "rgba(255,255,255,0.55)" : "#07060a";
-                  const stroke = on ? "#a996f7" : n.kind === "dream" ? "#a996f7" : n.kind === "person" ? "#cbbef6" : n.kind === "journal" ? "rgba(255,255,255,0.55)" : "#ffffff";
-                  return (
-                    <g key={n.id} data-node transform={`translate(${p.x} ${p.y})`} opacity={dim ? 0.25 : 1} style={{ cursor: "pointer" }}
-                      role="button" tabIndex={0} aria-label={`${n.kind}: ${n.text}`} aria-pressed={on}
-                      onClick={() => setSel(on ? null : n.id)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setSel(on ? null : n.id); } }}>
-                      {n.kind === "decision" || n.kind === "person"
-                        ? <rect x={-r} y={-r} width={r * 2} height={r * 2} rx={2} fill={fill} stroke={stroke} strokeWidth={1.5} />
-                        : <circle r={r} fill={fill} stroke={stroke} strokeWidth={1.5} />}
-                      <text y={r + 16} textAnchor="middle" fontSize={14} fontWeight={on ? 700 : 400} fill="#ffffff" style={{ paintOrder: "stroke", stroke: "#07060a", strokeWidth: 4, fontFamily: "var(--sans)" }}>
-                        {n.text.length > 28 ? n.text.slice(0, 27) + "…" : n.text}
-                      </text>
-                    </g>
-                  );
-                })}
-              </g>
-            </svg>
-          )}
-          {notes.length > 0 && (
-            <div style={{ padding: "10px 14px", borderTop: "1px solid var(--hair)", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-              <span className="label">● idea · ○ thought, goal · ■ decision · lilac ■ person · lilac ○ dream · dashed = might connect</span>
-              <span style={{ display: "flex", gap: 6 }}>
-                <button type="button" className="btn small" onClick={() => zoom(1.25)} aria-label="Zoom in">+</button>
-                <button type="button" className="btn small" onClick={() => zoom(0.8)} aria-label="Zoom out">−</button>
-                <button type="button" className="btn small" onClick={() => setView({ x: 0, y: 0, k: 1 })}>Fit</button>
-              </span>
-            </div>
+            <>
+              <BrainCanvas ref={canvas} nodes={g.nodes} edges={g.edges} pos={pos} clusters={ins.themes} selected={sel} suggestions={sugg.map((x) => x.id)} dim={dim} onSelect={select} onHover={setHover} showHalos={halos}
+                lanes={mode === "time" && time ? { t0: time.t0, t1: time.t1, W: time.W, laneH: time.laneH, count: time.lanes.length } : null} />
+              <div className="brain-float tl">
+                <button type="button" className={"chip" + (halos ? " on" : "")} onClick={() => setHalos(!halos)}>Themes</button>
+              </div>
+              <div className="brain-float tr">
+                <button type="button" className="icon-btn" onClick={() => canvas.current?.zoomBy(1.4)} aria-label="Zoom in"><Icon name="plus" size={16} /></button>
+                <button type="button" className="icon-btn" onClick={() => canvas.current?.zoomBy(1 / 1.4)} aria-label="Zoom out"><Icon name="minus" size={16} /></button>
+                <button type="button" className="icon-btn" onClick={() => canvas.current?.fit()} aria-label="See everything"><Icon name="grid" size={16} /></button>
+                <button type="button" className="icon-btn" onClick={() => setFull(!full)} aria-label={full ? "Leave full screen" : "Full screen"}><Icon name={full ? "close" : "external"} size={16} /></button>
+              </div>
+              {hov && hov.id !== sel && <div className="brain-hover"><i className="kdot" style={{ background: KIND_COLOR[hov.kind] }} />{hov.text}<span className="small"> · {hov.deg} link{hov.deg === 1 ? "" : "s"}</span></div>}
+              {hint && <div className="brain-hint">Two fingers to move · pinch to zoom · double-click to dive in · <b>/</b> to search</div>}
+              {full && selNote && <div className="brain-card"><b>{label(selNote)}</b>{!selNote.sealed && selNote.body && <p className="small" style={{ margin: 0 }}>{selNote.body.slice(0, 220)}</p>}<button type="button" className="btn small" onClick={() => setEdit(selNote)}>Open</button></div>}
+            </>
           )}
         </section>
 
-        <aside style={{ flex: "1 1 320px", maxWidth: 440, display: "flex", flexDirection: "column", gap: 22 }}>
+        <aside className="brain-side">
           {selNote ? (
-            <>
-              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                <div className="label violet">{KINDS.find((k) => k.id === selNote.kind)?.one} · {new Date(selNote.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</div>
-                <h2 style={{ margin: 0, fontSize: 26, lineHeight: 1.15, letterSpacing: "-0.02em" }}>{label(selNote)}</h2>
-                {selNote.sealed ? <p className="small" style={{ margin: 0 }}>Sealed. Open it to read, with the Vault open.</p>
-                  : selNote.body && <p style={{ margin: 0, whiteSpace: "pre-line", lineHeight: 1.55 }}>{selNote.body.length > 600 ? selNote.body.slice(0, 600) + "…" : selNote.body}</p>}
-                <div><button type="button" className="btn small" onClick={() => setEdit(selNote)}>Edit</button></div>
+            <div className="panel">
+              <div style={{ display: "flex", gap: 8, alignItems: "center", justifyContent: "space-between" }}>
+                <span className="label" style={{ display: "flex", gap: 6, alignItems: "center" }}><i className="kdot" style={{ background: KIND_COLOR[selNote.kind] }} />{KINDS.find((k) => k.id === selNote.kind)?.one} · {new Date(selNote.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</span>
+                <button type="button" className="icon-btn sm" onClick={() => setSel(null)} aria-label="Close"><Icon name="close" size={14} /></button>
               </div>
-              <div>
-                <div className="label" style={{ paddingBottom: 8, borderBottom: "1px solid var(--line)" }}>Linked</div>
-                {myLinks.length === 0 && <p className="small" style={{ padding: "12px 0" }}>Nothing linked yet.</p>}
-                {myLinks.map((m) => (
-                  <div key={m.id} className="row" style={{ padding: "11px 0" }}>
-                    <button type="button" onClick={() => setSel(m.id)} style={{ border: 0, background: "none", padding: 0, textAlign: "left", fontSize: 14 }}>{label(m)}</button>
-                    <button type="button" className="small" style={{ border: 0, background: "none" }} onClick={() => act.unlink(selNote.id, m.id)} aria-label={`Unlink ${label(m)}`}>Unlink</button>
-                  </div>
-                ))}
-              </div>
-              <div className="card soft" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+              <h2 style={{ margin: 0, fontSize: 24, lineHeight: 1.2, letterSpacing: "-0.02em" }}>{label(selNote)}</h2>
+              {theme && <button type="button" className="tag" style={{ alignSelf: "flex-start", border: 0 }} onClick={() => canvas.current?.flyToPoint(theme, 1)}>Theme: {theme.name}</button>}
+              {selNote.sealed ? <p className="small" style={{ margin: 0 }}>Sealed. Open it with the Vault unlocked.</p>
+                : selNote.body && <p style={{ margin: 0, whiteSpace: "pre-line", lineHeight: 1.55 }}>{selNote.body.length > 700 ? selNote.body.slice(0, 700) + "…" : selNote.body}</p>}
+              {selNote.tags.length > 0 && <div className="chips">{selNote.tags.map((t) => <button key={t} type="button" className="chip small-chip" onClick={() => setQ(t)}>#{t}</button>)}</div>}
+              <div style={{ display: "flex", gap: 8 }}><button type="button" className="btn small" onClick={() => setEdit(selNote)}><Icon name="edit" size={14} />Edit</button><button type="button" className="btn small" onClick={() => canvas.current?.flyTo(selNote.id)}>Focus</button></div>
+              <div className="label" style={{ marginTop: 6 }}>Linked · {myLinks.length}</div>
+              {myLinks.length === 0 && <p className="small" style={{ margin: 0 }}>Nothing linked yet.</p>}
+              {myLinks.map((m) => (
+                <div key={m.id} className="row" style={{ padding: "9px 0" }}>
+                  <button type="button" onClick={() => go(m.id)} style={{ border: 0, background: "none", padding: 0, textAlign: "left", fontSize: 14, display: "flex", gap: 8, alignItems: "center" }}><i className="kdot" style={{ background: KIND_COLOR[m.kind] }} />{label(m)}</button>
+                  <button type="button" className="small" style={{ border: 0, background: "none" }} onClick={() => act.unlink(selNote.id, m.id)} aria-label={`Unlink ${label(m)}`}>Unlink</button>
+                </div>
+              ))}
+              <div className="card soft" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                 <div className="label violet">Might connect</div>
-                {sugg.length === 0 && <p className="small" style={{ margin: 0 }}>Nothing yet. Suggestions appear as you write more, and a new note takes a few seconds to be read.</p>}
-                {sugg.map((g) => (
-                  <div key={g.id} style={{ display: "flex", flexDirection: "column", gap: 6, paddingBottom: 10, borderBottom: "1px solid var(--hair)" }}>
-                    <button type="button" onClick={() => setSel(g.id)} style={{ border: 0, background: "none", padding: 0, textAlign: "left", fontWeight: 700 }}>{g.title}</button>
-                    <span className="small">{g.reason || "related"}</span>
-                    <div style={{ display: "flex", gap: 8 }}>
-                      <button type="button" className="btn small dark" onClick={() => act.link(selNote.id, g.id)}>Link</button>
-                      <button type="button" className="btn small" onClick={() => act.link(selNote.id, g.id, "dismissed")}>Not related</button>
-                    </div>
+                {sugg.length === 0 && <p className="small" style={{ margin: 0 }}>Nothing yet. Suggestions come from what notes mean, shared tags and people.</p>}
+                {sugg.map((s) => (
+                  <div key={s.id} style={{ display: "flex", flexDirection: "column", gap: 6, paddingBottom: 8, borderBottom: "1px solid var(--hair)" }}>
+                    <button type="button" onClick={() => go(s.id)} style={{ border: 0, background: "none", padding: 0, textAlign: "left", fontWeight: 650 }}>{s.title}</button>
+                    <span className="small">{s.reason || "related"}</span>
+                    <div style={{ display: "flex", gap: 8 }}><button type="button" className="btn small dark" onClick={() => act.link(selNote.id, s.id)}>Link</button><button type="button" className="btn small" onClick={() => act.link(selNote.id, s.id, "dismissed")}>Not related</button></div>
                   </div>
                 ))}
-                <p className="small" style={{ margin: 0, color: "var(--violet-ink)" }}>From what notes mean, the tags and people they share, and how far apart they were written. Nothing links without you.</p>
               </div>
-            </>
+            </div>
           ) : selPerson ? (
-            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            <div className="panel">
               <div className="label violet">Person</div>
-              <h2 style={{ margin: 0, fontSize: 26 }}>{selPerson.name}</h2>
-              {notes.filter((n) => n.people.includes(selPerson.id)).map((n) => <button key={n.id} type="button" className="row click" onClick={() => setSel(n.id)}><span className="r-title">{label(n)}</span><span className="label">{n.kind}</span></button>)}
+              <h2 style={{ margin: 0, fontSize: 24 }}>{selPerson.name}</h2>
+              {notes.filter((n) => n.people.includes(selPerson.id)).map((n) => <button key={n.id} type="button" className="row click" onClick={() => go(n.id)}><span className="r-title" style={{ fontSize: 14 }}>{label(n)}</span><span className="label">{n.kind}</span></button>)}
               <Link to="/contacts" className="small">Open in Contacts</Link>
             </div>
           ) : (
-            <>
-              <Collision byId={byId} onOpen={setSel} />
-              <div>
-                <div className="label" style={{ paddingBottom: 8, borderBottom: "1px solid var(--line)" }}>Latest</div>
-                {notes.slice(0, 8).map((n) => <button key={n.id} type="button" className="row click" onClick={() => setSel(n.id)}><span className="r-title" style={{ fontSize: 14 }}>{label(n)}</span><span className="label">{n.kind}</span></button>)}
-              </div>
-            </>
+            <Insights ins={ins} byId={byId} go={go} canvas={canvas} onTheme={(t) => canvas.current?.flyToPoint(t, Math.min(1.6, 260 / t.r))} />
           )}
         </aside>
       </div>
@@ -218,31 +177,56 @@ export function BrainPage() {
   );
 }
 
-export function Collision({ byId, onOpen }: { byId: Record<string, Note>; onOpen?: (id: string) => void }) {
-  const c = useCollision().data;
-  const act = useNoteActions();
-  const a = c ? byId[c.a] : null, b = c ? byId[c.b] : null;
-  if (!a || !b) return (
-    <div className="card soft" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-      <div className="label violet">Today's collision</div>
-      <p style={{ margin: 0, fontSize: 14 }}>Once you have notes written a couple of months apart, two of them that belong together show up here each day.</p>
-    </div>
-  );
-  const when = (n: Note) => new Date(n.created_at).toLocaleDateString("en-GB", { month: "long", year: "numeric" }).toUpperCase();
+function Insights({ ins, byId, go, onTheme }: { ins: ReturnType<typeof insights>; byId: Record<string, Note>; go: (id: string) => void; canvas: React.RefObject<BrainHandle | null>; onTheme: (t: ReturnType<typeof insights>["themes"][number]) => void }) {
   return (
-    <div className="card soft" style={{ display: "flex", flexDirection: "column", gap: 12, padding: 22 }}>
-      <div className="label violet">Today's collision</div>
-      {[a, b].map((n) => (
-        <button key={n.id} type="button" onClick={() => onOpen?.(n.id)} style={{ border: 0, background: "none", padding: 0, textAlign: "left", display: "flex", flexDirection: "column", gap: 4 }}>
-          <span style={{ fontSize: 18, lineHeight: 1.35 }}>“{label(n)}”</span>
-          <span className="label violet">{when(n)} · {n.kind}</span>
-        </button>
-      ))}
-      <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-        <b style={{ fontSize: 14, marginRight: "auto" }}>Written far apart. Link them?</b>
-        <button type="button" className="btn small dark" onClick={() => act.link(a.id, b.id)}>Link</button>
-        <button type="button" className="btn small" onClick={() => act.link(a.id, b.id, "dismissed")}>Not related</button>
-      </div>
-    </div>
+    <>
+      <Collision byId={byId} onOpen={go} />
+      {ins.themes.length > 0 && (
+        <div className="panel">
+          <div className="pill-head"><h2>Themes</h2><span className="small">groups your links made</span></div>
+          {ins.themes.slice(0, 7).map((t) => (
+            <button key={t.id} type="button" className="theme-row" onClick={() => onTheme(t)}>
+              <i style={{ background: ["#cbbef6", "#b5dcff", "#b9f2cf", "#ffd8b0", "#f3d1ff", "#fff1a8"][t.id % 6] }} />
+              <span style={{ flex: 1, minWidth: 0 }}><b style={{ textTransform: "capitalize" }}>{t.name}</b><span className="small" style={{ display: "block" }}>{t.size} notes{t.recent ? ` · ${t.recent} this month` : ""}</span></span>
+              <Icon name="chevron" size={15} />
+            </button>
+          ))}
+        </div>
+      )}
+      {(ins.rising.length > 0 || ins.hubs.length > 0) && (
+        <div className="panel">
+          {ins.rising.length > 0 && <>
+            <div className="pill-head"><h2>On your mind lately</h2></div>
+            <div className="chips">{ins.rising.map((r) => <span key={r.word} className="tag up">{r.word} · {r.now}×</span>)}</div>
+            <p className="small" style={{ margin: 0 }}>Words in your last 30 days of notes that weren't there much before.</p>
+          </>}
+          {ins.hubs.length > 0 && <>
+            <div className="pill-head" style={{ marginTop: 6 }}><h2>Hubs</h2><span className="small">most connected</span></div>
+            {ins.hubs.map((h) => <button key={h.id} type="button" className="row click" onClick={() => go(h.id)} style={{ padding: "8px 0" }}><span className="r-title" style={{ fontSize: 14, display: "flex", gap: 8, alignItems: "center" }}><i className="kdot" style={{ background: KIND_COLOR[h.kind] }} />{h.text}</span><span className="small">{h.deg}</span></button>)}
+          </>}
+          {ins.bridges.length > 0 && <>
+            <div className="pill-head" style={{ marginTop: 6 }}><h2>Bridges</h2><span className="small">join two themes</span></div>
+            {ins.bridges.map((h) => <button key={h.id} type="button" className="row click" onClick={() => go(h.id)} style={{ padding: "8px 0" }}><span className="r-title" style={{ fontSize: 14 }}>{h.text}</span></button>)}
+          </>}
+        </div>
+      )}
+      {(ins.openDecisions.length > 0 || ins.dormant.length > 0 || ins.loose.length > 0) && (
+        <div className="panel">
+          {ins.openDecisions.length > 0 && <>
+            <div className="pill-head"><h2>Decisions to close</h2></div>
+            {ins.openDecisions.map((n) => <button key={n.id} type="button" className="row click" onClick={() => go(n.id)} style={{ padding: "8px 0" }}><span className="r-title" style={{ fontSize: 14 }}>{label(n)}</span><span className="small">{n.review_on ? "review due" : "no outcome"}</span></button>)}
+          </>}
+          {ins.dormant.length > 0 && <>
+            <div className="pill-head" style={{ marginTop: 6 }}><h2>Worth reviving</h2><span className="small">untouched 3+ months</span></div>
+            {ins.dormant.map((n) => <button key={n.id} type="button" className="row click" onClick={() => go(n.id)} style={{ padding: "8px 0" }}><span className="r-title" style={{ fontSize: 14 }}>{label(n)}</span><span className="small">{new Date(n.updated_at).toLocaleDateString("en-GB", { month: "short", year: "2-digit" })}</span></button>)}
+          </>}
+          {ins.loose.length > 0 && <>
+            <div className="pill-head" style={{ marginTop: 6 }}><h2>Loose ends · {ins.loose.length}</h2></div>
+            <p className="small" style={{ margin: 0 }}>Notes with no links. Open one: HQ suggests where it belongs.</p>
+            {ins.loose.slice(0, 4).map((n) => <button key={n.id} type="button" className="row click" onClick={() => go(n.id)} style={{ padding: "8px 0" }}><span className="r-title" style={{ fontSize: 14 }}>{n.text}</span></button>)}
+          </>}
+        </div>
+      )}
+    </>
   );
 }

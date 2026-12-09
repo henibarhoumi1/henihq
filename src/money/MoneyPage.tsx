@@ -5,7 +5,8 @@ import { useCategories, useSave, useYearEntries, type Scenario } from "@/lib/api
 import { fmt, fmtExact, goalPace, HATS, rebalance, toTnd, type Account, type Bucket, type Entry } from "@/lib/money";
 import { must, supabase } from "@/lib/supabase";
 import { AccountSheet } from "./AccountSheet";
-import { BudgetVsActual, MoneySettings, Upcoming, useRecurringSync } from "./Dashboard";
+import { BudgetVsActual, MoneySettings, useRecurringSync } from "./Dashboard";
+import { ForecastMini } from "./PlanPage";
 import { MoneyTop, RecentTransactions, RevenueFlow, SpendingSplit, Subscriptions, Wallet } from "./Overview";
 import { EntrySheet } from "./EntrySheet";
 import { shortDate, useMoney } from "./useMoney";
@@ -33,6 +34,7 @@ export function MoneyPage() {
       <div className="head">
         <div className="t"><div className="label">{monthName}</div><h1 className="big">Money</h1></div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <Link to="/money/plan" className="btn">Plan & forecast</Link>
           <Link to="/money/stats" className="btn">Statistics</Link>
           <Link to="/invoices" className="btn">Invoices</Link>
           <button type="button" className="btn" onClick={() => setSettings(true)}>Settings</button>
@@ -56,7 +58,7 @@ export function MoneyPage() {
       </div>
 
       <div className="m-pair">
-        <div className="panel"><Upcoming list={m.list} onOpen={(e) => setEntry(e)} /></div>
+        <ForecastMini />
         <div className="panel"><BudgetVsActual list={m.list} from={m.from} /></div>
       </div>
 

@@ -40,6 +40,7 @@ export interface Account {
   opening_balance: number;
   archived: boolean;
   position: number;
+  icon?: string;
 }
 
 export interface Bucket {

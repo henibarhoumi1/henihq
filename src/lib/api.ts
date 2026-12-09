@@ -1,9 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { must, supabase } from "./supabase";
+import { toast } from "@/components/Toast";
 import type { Account, Bucket, Entry } from "./money";
 
 export interface Category { id: string; name: string; kind: "in" | "out"; position: number }
-export interface Settings { base_currency: string; fx: Record<string, number>; safe_buffer: number; habits: { key: string; name: string; unit: string; sealed?: boolean }[] }
+export interface Settings { base_currency: string; fx: Record<string, number>; safe_buffer: number; habits: { key: string; name: string; unit: string; sealed?: boolean }[]; tax_pct: number; emergency_months: number }
 export interface Goal { id: string; title: string; target: number; target_on: string | null; auto_pct: number; note: string; archived: boolean; position: number }
 export interface GoalMove { id: string; goal_id: string; amount: number; on_date: string; note: string }
 export interface Scenario { id: string; name: string; income: number; buckets: Bucket[]; position: number }
@@ -15,7 +16,7 @@ export interface Contact {
 export interface Recurring {
   id: string; title: string; kind: "in" | "out"; amount: number; currency: string; account_id: string | null;
   category_id: string | null; hat: Entry["hat"]; every: "week" | "month" | "year"; next_on: string; active: boolean;
-  subscription: boolean; cancel_by: string | null; note: string;
+  subscription: boolean; cancel_by: string | null; note: string; icon?: string;
 }
 
 const num = <T extends object>(rows: T[], keys: (keyof T)[]) =>
@@ -23,8 +24,8 @@ const num = <T extends object>(rows: T[], keys: (keyof T)[]) =>
 
 export const useSettings = () =>
   useQuery({ queryKey: ["settings"], queryFn: async () => {
-    const s = must(await supabase.from("settings").select("base_currency, fx, safe_buffer, habits").single()) as Settings;
-    return { ...s, safe_buffer: Number(s.safe_buffer) };
+    const s = must(await supabase.from("settings").select("*").single()) as Settings;
+    return { ...s, safe_buffer: Number(s.safe_buffer), tax_pct: Number(s.tax_pct ?? 20), emergency_months: Number(s.emergency_months ?? 6) };
   } });
 
 export const useAccounts = () =>
@@ -71,8 +72,8 @@ export const useRecurring = () =>
   useQuery({ queryKey: ["recurring"], queryFn: async () =>
     num(must(await supabase.from("recurring").select("*").eq("active", true).order("next_on")) as Recurring[], ["amount"]) });
 
-/** Save (insert or update) a row; refreshes everything money-related. */
-export function useSave(table: string) {
+/** Save (insert or update) a row. Money tables refresh everything money-related; others just themselves. */
+export function useSave(table: string, keys?: string[]) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (row: Record<string, unknown>) => {
@@ -80,14 +81,21 @@ export function useSave(table: string) {
                        : supabase.from(table).insert(row).select().single();
       return must(await q) as Record<string, unknown>;
     },
-    onSuccess: () => qc.invalidateQueries(),
+    onSuccess: () => { if (keys) keys.forEach((k) => qc.invalidateQueries({ queryKey: [k] })); else qc.invalidateQueries(); toast("Saved"); },
+    onError: (e) => toast((e as Error).message, "err"),
   });
 }
 
-export function useRemove(table: string) {
+export function useRemove(table: string, keys?: string[]) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (id: string) => { must(await supabase.from(table).delete().eq("id", id)); },
-    onSuccess: () => qc.invalidateQueries(),
+    onSuccess: () => { if (keys) keys.forEach((k) => qc.invalidateQueries({ queryKey: [k] })); else qc.invalidateQueries(); toast("Deleted"); },
+    onError: (e) => toast((e as Error).message, "err"),
   });
+}
+
+/** Every row of a simple table, newest first unless told otherwise. */
+export function useRows<T>(table: string, order = "created_at", ascending = false) {
+  return useQuery({ queryKey: [table], queryFn: async () => must(await supabase.from(table).select("*").order(order, { ascending }).limit(2000)) as T[] });
 }

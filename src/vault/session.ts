@@ -11,13 +11,16 @@ const subs = new Set<() => void>();
 const tell = () => subs.forEach((f) => f());
 
 export function lock() { key = null; window.clearTimeout(idle); tell(); }
-function touch() { if (!key) return; window.clearTimeout(idle); idle = window.setTimeout(lock, 5 * 60e3); }
+/** Minutes without use before the vault locks itself: 1, 5, 15 or 60. */
+export function lockMinutes(): number { try { return Number(localStorage.getItem("hq.vault.minutes")) || 5; } catch { return 5; } }
+export function setLockMinutes(m: number) { try { localStorage.setItem("hq.vault.minutes", String(m)); } catch { /* */ } touch(); }
+function touch() { if (!key) return; window.clearTimeout(idle); idle = window.setTimeout(lock, lockMinutes() * 60e3); }
 
 if (typeof window !== "undefined") {
   ["pointerdown", "keydown", "scroll"].forEach((e) => window.addEventListener(e, touch, { passive: true }));
   document.addEventListener("visibilitychange", () => {
     window.clearTimeout(hidden);
-    if (document.hidden && key) hidden = window.setTimeout(lock, 60e3);
+    if (document.hidden && key) hidden = window.setTimeout(lock, Math.min(lockMinutes(), 2) * 60e3);
   });
   supabase.auth.onAuthStateChange((e) => { if (e === "SIGNED_OUT") lock(); });
 }

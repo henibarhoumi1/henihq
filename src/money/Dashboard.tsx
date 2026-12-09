@@ -5,6 +5,7 @@ import { useAccounts, useCategories, useEntries, useRecurring, useSettings, type
 import { fmt, fmtExact, HATS, iso, lastMonths, monthlySeries, nextDate, rateOf, toTnd, type Entry, type Hat } from "@/lib/money";
 import { must, supabase } from "@/lib/supabase";
 import { shortDate } from "./useMoney";
+import { IconPicker } from "@/components/Thumb";
 
 /** Twelve months of in and out, bars side by side, the net written under each month. */
 export function MonthChart() {
@@ -184,7 +185,7 @@ export function RecurringSheet({ r, sub = false, onClose }: { r: Recurring | nul
   async function save() {
     if (!v.title?.trim() || !(Number(v.amount) > 0)) return setErr("A name and an amount.");
     const row = { title: v.title.trim(), kind: v.kind, amount: Number(v.amount), currency: v.currency, every: v.every, next_on: v.next_on, hat: v.hat, account_id: v.account_id || null, category_id: v.category_id || null, active: true,
-      subscription: v.kind === "out" && !!v.subscription, cancel_by: v.subscription ? v.cancel_by || null : null, note: v.note ?? "" };
+      subscription: v.kind === "out" && !!v.subscription, cancel_by: v.subscription ? v.cancel_by || null : null, note: v.note ?? "", icon: v.icon ?? "" };
     must(r ? await supabase.from("recurring").update(row).eq("id", r.id) : await supabase.from("recurring").insert(row));
     qc.invalidateQueries(); onClose();
   }
@@ -218,6 +219,7 @@ export function RecurringSheet({ r, sub = false, onClose }: { r: Recurring | nul
           <Field label="Note"><input className="input" value={v.note ?? ""} onChange={(e) => set({ note: e.target.value })} placeholder="Trial ends, shared with…" /></Field>
         </div>
       )}
+      <IconPicker value={v.icon ?? ""} name={v.title ?? ""} onChange={(icon) => set({ icon })} label="Logo" />
       {err && <p className="err">{err}</p>}
     </Sheet>
   );
@@ -231,11 +233,13 @@ export function MoneySettings({ onClose }: { onClose: () => void }) {
   const [eur, setEur] = useState(String(s?.fx.EUR ?? 3.4));
   const [usd, setUsd] = useState(String(s?.fx.USD ?? 3.1));
   const [buffer, setBuffer] = useState(String(s?.safe_buffer ?? 300));
+  const [tax, setTax] = useState(String(s?.tax_pct ?? 20));
+  const [months, setMonths] = useState(String(s?.emergency_months ?? 6));
   const [name, setName] = useState("");
   const [kind, setKind] = useState<"in" | "out">("out");
   const [msg, setMsg] = useState("");
   async function save() {
-    must(await supabase.from("settings").update({ fx: { ...(s?.fx ?? {}), EUR: Number(eur.replace(",", ".")) || 3.4, USD: Number(usd.replace(",", ".")) || 3.1 }, safe_buffer: Number(buffer) || 0 }).eq("id", true));
+    must(await supabase.from("settings").update({ fx: { ...(s?.fx ?? {}), EUR: Number(eur.replace(",", ".")) || 3.4, USD: Number(usd.replace(",", ".")) || 3.1 }, safe_buffer: Number(buffer) || 0, tax_pct: Math.min(60, Math.max(0, Number(tax.replace(",", ".")) || 0)), emergency_months: Math.min(24, Math.max(1, Number(months) || 6)) }).eq("id", true));
     qc.invalidateQueries(); setMsg("Saved.");
   }
   async function addCat() { if (!name.trim()) return; must(await supabase.from("categories").insert({ name: name.trim(), kind, position: 99 })); setName(""); qc.invalidateQueries({ queryKey: ["categories"] }); }
@@ -248,6 +252,10 @@ export function MoneySettings({ onClose }: { onClose: () => void }) {
         <Field label="1 EUR in TND"><input className="input num" inputMode="decimal" value={eur} onChange={(e) => setEur(e.target.value)} /></Field>
         <Field label="1 USD in TND"><input className="input num" inputMode="decimal" value={usd} onChange={(e) => setUsd(e.target.value)} /></Field>
         <Field label="Cushion (TND)"><input className="input num" inputMode="numeric" value={buffer} onChange={(e) => setBuffer(e.target.value)} /></Field>
+      </div>
+      <div className="grid2">
+        <Field label="Put aside for taxes (% of income)"><input className="input num" inputMode="decimal" value={tax} onChange={(e) => setTax(e.target.value)} /></Field>
+        <Field label="Emergency fund (months of spending)"><input className="input num" inputMode="numeric" value={months} onChange={(e) => setMonths(e.target.value)} /></Field>
       </div>
       <p className="small">Rates count today's value of your EUR and USD. Each entry keeps the rate of its own day. The cushion is never counted as safe to spend.</p>
       {msg && <p className="small" role="status">{msg}</p>}

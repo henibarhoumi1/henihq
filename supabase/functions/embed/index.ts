@@ -7,14 +7,14 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 const model = new Supabase.ai.Session("gte-small");
 const cors = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-hq-device",
 };
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   const auth = req.headers.get("Authorization") ?? "";
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
-    global: { headers: { Authorization: auth } },
+    global: { headers: { Authorization: auth, "x-hq-device": req.headers.get("x-hq-device") ?? "" } },
   });
   const { data: notes, error } = await db.from("notes").select("id, title, body, tags").is("embedding", null).eq("sealed", false).limit(25);
   if (error) return Response.json({ error: error.message }, { status: 400, headers: cors });

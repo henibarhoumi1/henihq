@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useCategories, useEntries, useRecurring, type Recurring } from "@/lib/api";
 import { fmt, fmtExact, HATS, iso, lastMonths, monthlySeries, sym, type Account, type Entry } from "@/lib/money";
 import { RecurringSheet } from "./Dashboard";
+import { Thumb } from "@/components/Thumb";
 import { change, daysUntil, groupBy, perMonth, periodOf, totals } from "./stats";
 import { shortDate, useMoney } from "./useMoney";
 
@@ -91,7 +92,7 @@ export function Wallet({ onAccount, onTransfer, onAdd }: { onAccount: (a: Accoun
               <div key={a.id} className={"wcard" + (isFront ? "" : " peek")} style={{ background: CARD_BG[i % CARD_BG.length], cursor: isFront ? "default" : "pointer" }}
                 onClick={isFront ? undefined : () => setFront(a.id)} role={isFront ? undefined : "button"} tabIndex={isFront ? undefined : 0} aria-label={isFront ? undefined : `Show ${a.name}`}
                 onKeyDown={(e) => { if (!isFront && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); setFront(a.id); } }}>
-                <div className="wrow"><span>{a.name}</span><span style={{ textTransform: "capitalize" }}>{a.detail || a.kind}</span></div>
+                <div className="wrow"><span style={{ display: "flex", gap: 8, alignItems: "center" }}>{a.icon && <img src={a.icon} alt="" width={22} height={22} style={{ borderRadius: 6, objectFit: "cover" }} />}{a.name}</span><span style={{ textTransform: "capitalize" }}>{a.detail || a.kind}</span></div>
                 {isFront && <>
                   <div className="wnum" style={{ marginTop: 16 }}>{fmtExact(a.balance, a.currency)} <span style={{ fontSize: 14 }}>{a.currency === "TND" ? "TND" : sym(a.currency)}</span></div>
                   <div className="wrow"><span>{a.currency !== "TND" ? `≈ ${fmt(a.tnd)} TND` : `${Math.round((a.tnd / (m.totalTnd || 1)) * 100)}% of your money`}</span></div>
@@ -128,7 +129,7 @@ export function Subscriptions() {
       </div>
       {subs.length > 0 && (
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
-          <div className="avatars">{subs.slice(0, 6).map((s) => <span key={s.id} className="avatar" style={{ background: pastelFor(s.title) }} title={s.title}>{initials(s.title)[0]}</span>)}</div>
+          <div className="avatars">{subs.slice(0, 6).map((s) => <span key={s.id} className="avatar" style={{ background: s.icon ? `center / cover url(${s.icon})` : pastelFor(s.title) }} title={s.title}>{s.icon ? "" : initials(s.title)[0]}</span>)}</div>
           <div style={{ textAlign: "right" }}><div className="num" style={{ fontWeight: 700, fontSize: 18 }}>{fmt(monthly)} TND</div><div className="small">a month · {fmt(monthly * 12)} a year</div></div>
         </div>
       )}
@@ -139,7 +140,7 @@ export function Subscriptions() {
           const decide = s.cancel_by ? daysUntil(s.cancel_by, m.today) : null;
           return (
             <button key={s.id} type="button" className="subrow" onClick={() => setOpen(s)}>
-              <span className="sq" style={{ background: pastelFor(s.title) }}>{initials(s.title)}</span>
+              {s.icon ? <Thumb name={s.title} icon={s.icon} size={38} /> : <span className="sq" style={{ background: pastelFor(s.title) }}>{initials(s.title)}</span>}
               <span style={{ minWidth: 0 }}>
                 <span style={{ display: "block", fontWeight: 600, fontSize: 14 }}>{s.title}</span>
                 <span className="small" style={{ display: "block", color: d <= 3 ? "var(--lilac)" : undefined }}>{d === 0 ? "Renews today" : d === 1 ? "Renews tomorrow" : `Next ${shortDate(s.next_on)}`}</span>
