@@ -85,7 +85,7 @@ export function BrainPage() {
 
       <div className="brain-tools">
         <div className="seg" role="group" aria-label="View"><button type="button" className={mode === "map" ? "on" : ""} onClick={() => setMode("map")}>Map</button><button type="button" className={mode === "time" ? "on" : ""} onClick={() => setMode("time")}>Timeline</button></div>
-        <div className="chips scroll-x" style={{ flex: "1 1 300px" }}>
+        <div className="chips brain-kinds">
           {KINDS.map((k) => <button type="button" key={k.id} className={"chip" + (kinds.includes(k.id) ? " on" : "")} onClick={() => setKinds(kinds.includes(k.id) ? kinds.filter((x) => x !== k.id) : [...kinds, k.id])}><i className="kdot" style={{ background: KIND_COLOR[k.id] }} />{k.name}</button>)}
           <button type="button" className={"chip" + (people ? " on" : "")} onClick={() => setPeople(!people)}><i className="kdot" style={{ background: KIND_COLOR.person, borderRadius: 3 }} />People</button>
         </div>

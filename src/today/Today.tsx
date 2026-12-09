@@ -28,10 +28,10 @@ function LinksStrip() {
   const links = useRows<{ id: string; name: string; url: string; icon: string }>("links", "position", true).data ?? [];
   if (!links.length) return null;
   return (
-    <div className="links-strip">
-      {links.map((l) => <a key={l.id} href={l.url} target="_blank" rel="noopener noreferrer" title={l.name} aria-label={l.name}><Thumb name={l.name} icon={l.icon} url={l.url} size={40} /></a>)}
-      <Link to="/tools" className="links-more" aria-label="Edit links"><Icon name="edit" size={16} /></Link>
-    </div>
+    <nav className="dock" aria-label="Your daily sites">
+      {links.map((l) => <a key={l.id} href={l.url} target="_blank" rel="noopener noreferrer"><Thumb name={l.name} icon={l.icon} url={l.url} size={48} /><span>{l.name}</span></a>)}
+      <Link to="/tools" className="dock-edit" aria-label="Edit links"><i><Icon name="edit" size={16} /></i><span>Edit</span></Link>
+    </nav>
   );
 }
 

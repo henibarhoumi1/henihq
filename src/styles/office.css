@@ -520,3 +520,31 @@ a.libcard:hover, .libcard:hover { background: rgba(255, 255, 255, 0.06); color: 
   .board .excalidraw .App-menu_top { padding-left: 64px; }
   .board .excalidraw .zoom-actions { display: none; }
 }
+
+/* App-style icons: the site's own icon centred on a white tile, like a home screen; your own picture fills it. */
+.thumb { flex-shrink: 0; overflow: hidden; display: grid; place-items: center; }
+.thumb.site { background: #fff; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06), 0 4px 14px rgba(0, 0, 0, 0.35); }
+.thumb.site img { width: 64%; height: 64%; object-fit: contain; image-rendering: -webkit-optimize-contrast; }
+.thumb.own img { width: 100%; height: 100%; object-fit: cover; }
+/* The links dock on Today. */
+.dock { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 10px; margin: -6px 0 0; border-radius: 22px; background: var(--surface); border: 1px solid var(--hair); }
+.dock::-webkit-scrollbar { display: none; }
+.dock a { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 6px; width: 72px; padding: 6px 2px; border-radius: 14px; font-size: 11.5px; font-weight: 600; text-align: center; transition: background 0.12s, transform 0.12s; }
+.dock a:hover { background: var(--surface-2); color: var(--ink); transform: translateY(-2px); }
+.dock a span { max-width: 68px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dock .dock-edit { justify-content: center; }
+.dock .dock-edit i { width: 48px; height: 48px; border-radius: 13px; border: 1px dashed var(--line); display: grid; place-items: center; font-style: normal; }
+.linkgrid { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 10px; }
+/* Brain tools: view, period and search on one line; kinds wrap underneath. */
+.brain-tools { display: grid; grid-template-columns: auto auto minmax(180px, 320px); justify-content: start; gap: 10px; align-items: center; }
+.brain-tools .brain-kinds { grid-column: 1 / -1; grid-row: 2; }
+.brain-tools .chips.brain-kinds { flex-wrap: wrap; overflow: visible; margin: 0; padding: 0; }
+@media (max-width: 760px) {
+  .brain-tools { grid-template-columns: auto minmax(0, 1fr); }
+  .brain-tools .brain-search { grid-column: 1 / -1; max-width: none; }
+  .brain-tools .chips.brain-kinds { flex-wrap: nowrap; overflow-x: auto; -webkit-mask-image: linear-gradient(to right, #000 85%, transparent); mask-image: linear-gradient(to right, #000 85%, transparent); }
+  /* Page actions: one swipeable row instead of a pile of buttons. */
+  .head > div:last-child:not(.t):not(.today-clock) { flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; max-width: 100%; margin: 0 -16px; padding: 2px 16px; }
+  .head > div:last-child:not(.t)::-webkit-scrollbar { display: none; }
+  .head > div:last-child:not(.t) > * { flex-shrink: 0; }
+}

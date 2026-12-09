@@ -7,18 +7,24 @@ export const pastel = (s: string) => PASTELS[hash(s || "·") % PASTELS.length];
 export const initials = (s: string) => s.trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? "").join("") || "·";
 
 /** The site's own small icon, for links without a picture of their own. */
-export function favicon(url: string): string {
-  try { const h = new URL(url).hostname; return h ? `https://www.google.com/s2/favicons?domain=${h}&sz=128` : ""; } catch { return ""; }
+export function favicon(url: string, alt = false): string {
+  try {
+    const h = new URL(url).hostname; if (!h) return "";
+    return alt ? `https://icons.duckduckgo.com/ip3/${h}.ico` : `https://www.google.com/s2/favicons?domain=${h}&sz=256`;
+  } catch { return ""; }
 }
 
 /** A picture for a thing: its own image, else its website's icon, else its initials on a pastel. */
 export function Thumb({ name, icon, url, size = 40, round = false }: { name: string; icon?: string; url?: string; size?: number; round?: boolean }) {
-  const [broken, setBroken] = useState(false);
-  const src = icon || (url ? favicon(url) : "");
-  const r = round ? "50%" : Math.round(size * 0.28);
-  if (src && !broken) return (
-    <span style={{ width: size, height: size, borderRadius: r, overflow: "hidden", flexShrink: 0, display: "grid", placeItems: "center", background: icon ? "transparent" : "#fff" }}>
-      <img src={src} alt="" width={icon ? size : size * 0.62} height={icon ? size : size * 0.62} loading="lazy" decoding="async" onError={() => setBroken(true)} style={{ objectFit: "cover", width: icon ? "100%" : "62%", height: icon ? "100%" : "62%" }} />
+  // Own picture first; then the site's icon (two sources); then initials.
+  const [tries, setTries] = useState(0);
+  const src = icon ? (tries === 0 ? icon : "") : url ? (tries === 0 ? favicon(url) : tries === 1 ? favicon(url, true) : "") : "";
+  const r = round ? "50%" : Math.round(size * 0.26);
+  if (src) return (
+    <span className={icon ? "thumb own" : "thumb site"} style={{ width: size, height: size, borderRadius: r }}>
+      <img src={src} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer"
+        onLoad={(e) => { const im = e.currentTarget; if (!icon && im.naturalWidth > 0 && im.naturalWidth <= 16) setTries((t) => t + 1); }}
+        onError={() => setTries((t) => t + 1)} />
     </span>
   );
   return <span style={{ width: size, height: size, borderRadius: r, background: pastel(name), color: "#0b0a10", display: "grid", placeItems: "center", fontWeight: 750, fontSize: size * 0.36, flexShrink: 0 }}>{initials(name)}</span>;

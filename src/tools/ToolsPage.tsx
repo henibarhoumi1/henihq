@@ -109,7 +109,7 @@ function QuickLinks() {
             </div>
           ) : (
             <a key={l.id} className="linktile" href={l.url} target="_blank" rel="noopener noreferrer">
-              <Thumb name={l.name} icon={l.icon} url={l.url} size={44} />
+              <Thumb name={l.name} icon={l.icon} url={l.url} size={52} />
               <span>{l.name}</span>
             </a>
           ))}

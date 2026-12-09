@@ -6,30 +6,32 @@ import { Confirm } from "@/components/Sheet";
 import { Clock } from "@/tools/Clock";
 
 interface Item { to: string; name: string; icon: string; group?: string }
+// Ordered by how often you open them: the day, money, food and training, your head, then work, the studio
+// and the rest.
 export const NAV: Item[] = [
   { to: "/", name: "Today", icon: "today" },
+  { to: "/tools", name: "Tools", icon: "tools" },
   { to: "/money", name: "Overview", icon: "money", group: "Money" },
-  { to: "/money/plan", name: "Plan & forecast", icon: "target", group: "Money" },
-  { to: "/money/stats", name: "Statistics", icon: "chart", group: "Money" },
   { to: "/money/entries", name: "Entries", icon: "list", group: "Money" },
-  { to: "/money/goals", name: "Goals", icon: "star", group: "Money" },
+  { to: "/money/plan", name: "Plan & forecast", icon: "target", group: "Money" },
   { to: "/invoices", name: "Invoices", icon: "invoice", group: "Money" },
-  { to: "/ventures", name: "Business machine", icon: "venture", group: "Work" },
+  { to: "/money/goals", name: "Goals", icon: "star", group: "Money" },
+  { to: "/money/stats", name: "Statistics", icon: "chart", group: "Money" },
+  { to: "/nutrition", name: "Nutrition", icon: "food", group: "Body" },
+  { to: "/training", name: "Training", icon: "training", group: "Body" },
+  { to: "/nutrition/recipes", name: "Recipes", icon: "recipe", group: "Body" },
+  { to: "/journal", name: "Journal", icon: "journal", group: "Mind" },
+  { to: "/brain", name: "Brain", icon: "brain", group: "Mind" },
   { to: "/leads", name: "Leads", icon: "leads", group: "Work" },
   { to: "/contacts", name: "Contacts", icon: "contacts", group: "Work" },
   { to: "/productions", name: "Productions", icon: "film", group: "Work" },
-  { to: "/brain", name: "Brain", icon: "brain", group: "Mind" },
-  { to: "/journal", name: "Journal", icon: "journal", group: "Mind" },
-  { to: "/training", name: "Training", icon: "training", group: "Body" },
-  { to: "/nutrition", name: "Nutrition", icon: "food", group: "Body" },
-  { to: "/nutrition/recipes", name: "Recipes", icon: "recipe", group: "Body" },
+  { to: "/ventures", name: "Business machine", icon: "venture", group: "Work" },
+  { to: "/whiteboards", name: "Whiteboards", icon: "board", group: "Studio" },
   { to: "/library", name: "Creative library", icon: "library", group: "Studio" },
   { to: "/pages", name: "Pages", icon: "pages", group: "Studio" },
-  { to: "/whiteboards", name: "Whiteboards", icon: "board", group: "Studio" },
   { to: "/gallery", name: "Gallery", icon: "gallery", group: "Studio" },
-  { to: "/tools", name: "Tools", icon: "tools", group: "Life" },
-  { to: "/lists", name: "Films & music", icon: "media", group: "Life" },
   { to: "/wishlist", name: "Wishlist", icon: "wish", group: "Life" },
+  { to: "/lists", name: "Films & music", icon: "media", group: "Life" },
   { to: "/vault", name: "Vault", icon: "vault", group: "Life" },
   { to: "/settings", name: "Settings", icon: "settings", group: "Life" },
 ];
@@ -37,8 +39,8 @@ export const NAV: Item[] = [
 const TABS = [
   { to: "/", name: "Today", icon: "today", end: true },
   { to: "/money", name: "Money", icon: "money", end: false },
+  { to: "/nutrition", name: "Food", icon: "food", end: true },
   { to: "/tools", name: "Tools", icon: "tools", end: false },
-  { to: "/brain", name: "Brain", icon: "brain", end: false },
 ];
 
 export function Shell() {
