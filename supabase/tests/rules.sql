@@ -194,3 +194,21 @@ do $$ begin
   if (select count(*) from public.vault_items) + (select count(*) from public.vault_meta) + (select count(*) from public.food_log) <> 0 then raise exception 'stranger reads vault or food'; end if;
 end $$;
 reset role;
+
+-- 12. My foods: no fruit or vegetables left, Tunisian meals in three sizes, a near-duplicate name is
+--     refused, saved meals are the owner's alone.
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a', 'aal2');
+do $$ begin
+  if exists (select 1 from public.foods where name in ('Banana', 'Apple', 'Tomato', 'Cucumber', 'Salade mechouia', 'Mloukhia')) then raise exception 'fruit or veg left'; end if;
+  if (select count(*) from public.foods where name like 'Makloub,%' or name like 'Malfouf,%' or name like 'Chapati,%') <> 9 then raise exception 'meal sizes missing'; end if;
+  if not exists (select 1 from public.foods where name = 'Tomato sauce') or not exists (select 1 from public.foods where name = 'Potatoes, boiled') then raise exception 'exceptions missing'; end if;
+  if (select servings -> 0 ->> 'g' from public.foods where name = 'Tuna in oil, drained')::numeric <> 112 then raise exception 'tuna can missing'; end if;
+  begin insert into public.foods (name, kcal) values ('makloub ,  REGULAR', 1); raise exception 'duplicate allowed';
+  exception when unique_violation then null; end;
+  insert into public.meals (name, items) values ('Usual breakfast', '[{"name":"Oats","grams":50}]');
+  if (select birth_year from public.nutrition_profile) <> 2004 or (select rate_kg_week from public.nutrition_profile) <> -0.5 then raise exception 'baseline not set'; end if;
+end $$;
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000b', 'aal2');
+do $$ begin if (select count(*) from public.meals) <> 0 then raise exception 'stranger reads meals'; end if; end $$;
+reset role;

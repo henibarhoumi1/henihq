@@ -5,8 +5,10 @@ import { Confirm, Field, Seg, Sheet } from "@/components/Sheet";
 import { iso } from "@/lib/money";
 import { useSessions } from "@/training/api";
 import { minutesBetween } from "@/training/model";
-import { AddFood, MEALS } from "./AddFood";
+import { AddFood, Amount, MEALS } from "./AddFood";
 import { useBodyActions, useCardio, useDayBody, useFoodLog, useFoods, useProfile, useWeights, type Food, type LogRow } from "./api";
+import { FoodSheet } from "./FoodSheet";
+import { amountLabel } from "./foods";
 import { cardioName } from "./CardioSheet";
 import { ACTIVITY, forGrams, liftingKcal, sumLog, targets, type Profile } from "./model";
 
@@ -99,22 +101,7 @@ export function NutritionPage() {
       <WaterCreatine day={day} body={body} water={t?.water ?? 2500} creatineGoal={profile?.creatine_goal_g ?? 5} />
 
       <section className="two">
-        {MEALS.map((m) => {
-          const rows = log.filter((r) => r.meal === m.id);
-          const s = sumLog(rows);
-          return (
-            <div key={m.id}>
-              <div className="sec-head"><h2 className="sec">{m.name}</h2><span className="num small">{Math.round(s.kcal)} kcal · {Math.round(s.protein)} g protein</span></div>
-              {rows.map((r) => (
-                <button key={r.id} type="button" className="row click" onClick={() => setEditing(r)}>
-                  <div className="r-main"><div className="r-title" style={{ fontSize: 14 }}>{r.name}</div><div className="r-sub">{r.grams} g · {r.protein} g protein</div></div>
-                  <span className="num" style={{ fontWeight: 700 }}>{Math.round(r.kcal)}</span>
-                </button>
-              ))}
-              <button type="button" className="btn small" style={{ marginTop: 10 }} onClick={() => setAdding(m.id)}>+ Add to {m.name.toLowerCase()}</button>
-            </div>
-          );
-        })}
+        {MEALS.map((m) => <MealBlock key={m.id} meal={m} day={day} rows={log.filter((r) => r.meal === m.id)} onAdd={() => setAdding(m.id)} onEdit={setEditing} />)}
       </section>
 
       <Weight />
@@ -177,17 +164,55 @@ function EditLog({ row, onClose }: { row: LogRow; onClose: () => void }) {
   const act = useBodyActions();
   const foods = useFoods().data ?? [];
   const food = foods.find((f) => f.id === row.food_id);
-  const [grams, setGrams] = useState(row.grams);
+  const [grams, setGrams] = useState(Number(row.grams));
   const [meal, setMeal] = useState(row.meal);
-  const [kcal, setKcal] = useState(row.kcal);
+  const [kcal, setKcal] = useState(Number(row.kcal));
   const nut = food ? forGrams(food, grams) : { kcal, protein: row.protein, carbs: row.carbs, fat: row.fat };
   return (
     <Sheet title={row.name} onClose={onClose} foot={<><Confirm onConfirm={async () => { await act.unlog(row.id); onClose(); }} /><button type="button" className="btn dark" onClick={async () => { await act.updateLog(row.id, { grams, meal, ...nut }); onClose(); }}>Save</button></>}>
       <Seg label="Meal" value={meal} onChange={setMeal} options={MEALS} />
-      {food ? <Field label="How much (g)"><input className="input num" inputMode="decimal" value={grams || ""} onChange={(e) => setGrams(Number(e.target.value) || 0)} /></Field>
-        : <Field label="Calories"><input className="input num" inputMode="numeric" value={kcal || ""} onChange={(e) => setKcal(Number(e.target.value) || 0)} /></Field>}
+      {food ? <Amount item={{ food, grams }} n={nut.kcal} onGrams={setGrams} />
+        : <><p className="small">This food was deleted from your library, so only the calories can change.</p><Field label="Calories"><input className="input num" inputMode="numeric" value={kcal || ""} onChange={(e) => setKcal(Number(e.target.value) || 0)} /></Field></>}
       <p className="num">{nut.kcal} kcal · {nut.protein} g protein · {nut.carbs} g carbs · {nut.fat} g fat</p>
     </Sheet>
+  );
+}
+
+/** One meal of the day: what's in it, its totals, and ways to fill it fast. */
+function MealBlock({ meal, day, rows, onAdd, onEdit }: { meal: (typeof MEALS)[number]; day: string; rows: LogRow[]; onAdd: () => void; onEdit: (r: LogRow) => void }) {
+  const act = useBodyActions();
+  const foods = useFoods().data ?? [];
+  const yesterday = useFoodLog(shift(day, -1)).data ?? [];
+  const before = yesterday.filter((r) => r.meal === meal.id);
+  const [naming, setNaming] = useState(false);
+  const [name, setName] = useState("");
+  const [saved, setSaved] = useState(false);
+  const s = sumLog(rows);
+  const byId = Object.fromEntries(foods.map((f) => [f.id, f]));
+  return (
+    <div>
+      <div className="sec-head"><h2 className="sec">{meal.name}</h2><span className="num small">{Math.round(s.kcal)} kcal · {Math.round(s.protein)} P · {Math.round(s.carbs)} C · {Math.round(s.fat)} F</span></div>
+      {rows.map((r) => (
+        <button key={r.id} type="button" className="row click" onClick={() => onEdit(r)}>
+          <div className="r-main"><div className="r-title" style={{ fontSize: 14 }}>{r.name}{byId[r.food_id ?? ""]?.estimate && <span className="label" style={{ marginLeft: 8 }}>EST.</span>}</div><div className="r-sub">{byId[r.food_id ?? ""] ? amountLabel(byId[r.food_id!], Number(r.grams)) : `${r.grams} g`} · {r.protein} g protein</div></div>
+          <span className="num" style={{ fontWeight: 700 }}>{Math.round(r.kcal)}</span>
+        </button>
+      ))}
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 10 }}>
+        <button type="button" className="btn small" onClick={onAdd}>+ Add to {meal.name.toLowerCase()}</button>
+        {rows.length === 0 && before.length > 0 && (
+          <button type="button" className="btn small" onClick={() => act.logMany(before.map((r) => ({ day, meal: r.meal, food_id: r.food_id, name: r.name, grams: r.grams, kcal: r.kcal, protein: r.protein, carbs: r.carbs, fat: r.fat })))}>Same as yesterday · {Math.round(sumLog(before).kcal)} kcal</button>
+        )}
+        {rows.length > 1 && rows.every((r) => r.food_id) && !naming && <button type="button" className="btn small" onClick={() => { setNaming(true); setSaved(false); }}>{saved ? "Saved as a meal" : "Save as meal"}</button>}
+      </div>
+      {naming && (
+        <form style={{ display: "flex", gap: 8, marginTop: 8 }} onSubmit={async (e) => { e.preventDefault(); if (!name.trim()) return; await act.saveMeal({ name, items: rows.map((r) => ({ food_id: r.food_id, name: r.name, grams: Number(r.grams) })) }); setNaming(false); setName(""); setSaved(true); }}>
+          <input className="input" autoFocus placeholder={`Usual ${meal.name.toLowerCase()}`} value={name} onChange={(e) => setName(e.target.value)} aria-label="Meal name" />
+          <button className="btn dark">Save</button>
+          <button type="button" className="btn" onClick={() => setNaming(false)}>Cancel</button>
+        </form>
+      )}
+    </div>
   );
 }
 
@@ -268,30 +293,27 @@ function MyFoods({ onClose }: { onClose: () => void }) {
   const foods = useFoods().data ?? [];
   const act = useBodyActions();
   const [q, setQ] = useState("");
+  const [only, setOnly] = useState<"all" | "fav" | "est" | "mine">("all");
   const [edit, setEdit] = useState<Partial<Food> | null>(null);
-  const list = foods.filter((f) => !q || f.name.toLowerCase().includes(q.toLowerCase()));
-  if (edit) return (
-    <Sheet title={edit.id ? edit.name ?? "Food" : "New food"} onClose={() => setEdit(null)}
-      foot={<>{edit.id && <Confirm onConfirm={async () => { await act.removeFood(edit.id!); setEdit(null); }} />}<button type="button" className="btn dark" disabled={!edit.name?.trim()} onClick={async () => { await act.saveFood({ ...edit, source: edit.source === "starter" ? "mine" : edit.source }); setEdit(null); }}>Save</button></>}>
-      <Field label="Name"><input className="input" value={edit.name ?? ""} onChange={(e) => setEdit({ ...edit, name: e.target.value })} /></Field>
-      <p className="small">Per 100 g:</p>
-      <div className="grid2">
-        {(["kcal", "protein", "carbs", "fat"] as const).map((k) => <Field key={k} label={k === "kcal" ? "Calories" : `${k[0].toUpperCase() + k.slice(1)} (g)`}><input className="input num" inputMode="decimal" value={edit[k] ?? ""} onChange={(e) => setEdit({ ...edit, [k]: Number(e.target.value.replace(",", ".")) || 0 })} /></Field>)}
-      </div>
-      <div className="grid2">
-        <Field label="One serving (g)"><input className="input num" inputMode="decimal" value={edit.serving_g ?? ""} onChange={(e) => setEdit({ ...edit, serving_g: e.target.value ? Number(e.target.value) : null })} /></Field>
-        <Field label="Called"><input className="input" value={edit.serving_name ?? ""} onChange={(e) => setEdit({ ...edit, serving_name: e.target.value })} placeholder="1 bowl" /></Field>
-      </div>
-    </Sheet>
-  );
+  const list = foods.filter((f) => (!q || q.toLowerCase().split(/\s+/).every((w) => f.name.toLowerCase().includes(w)))
+    && (only === "all" || (only === "fav" && f.favorite) || (only === "est" && f.estimate) || (only === "mine" && f.source !== "starter")));
+  if (edit) return <FoodSheet food={edit} onClose={() => setEdit(null)} onSaved={() => setEdit(null)} />;
   return (
-    <Sheet title="My foods" onClose={onClose} foot={<button type="button" className="btn dark" onClick={() => setEdit({ name: "", kcal: 0, protein: 0, carbs: 0, fat: 0 })}>New food</button>}>
+    <Sheet title="My foods" onClose={onClose} foot={<button type="button" className="btn dark" onClick={() => setEdit({ name: q, kcal: 0, protein: 0, carbs: 0, fat: 0, unit: "g", servings: [] })}>New food</button>}>
       <input className="input" placeholder={`Search ${foods.length} foods`} value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search foods" />
+      <div className="chips">
+        {([["all", "All"], ["fav", "Favourites"], ["est", "Estimates to check"], ["mine", "Added by me"]] as const).map(([k, n]) => <button key={k} type="button" className={"chip" + (only === k ? " on" : "")} onClick={() => setOnly(k)}>{n}</button>)}
+      </div>
+      {list.length === 0 && <p className="small">Nothing here.</p>}
       {list.map((f) => (
-        <button key={f.id} type="button" className="row click" onClick={() => setEdit(f)}>
-          <div className="r-main"><div className="r-title" style={{ fontSize: 14 }}>{f.name}</div><div className="r-sub">{f.kcal} kcal · {f.protein} P · {f.carbs} C · {f.fat} F per 100 g</div></div>
-          <span className="label">{f.source === "starter" ? "STARTER" : f.source === "openfoodfacts" ? "SCANNED" : "YOURS"}</span>
-        </button>
+        <div key={f.id} className="row" style={{ padding: "10px 0" }}>
+          <button type="button" className="r-main" onClick={() => setEdit(f)} style={{ border: 0, background: "none", padding: 0, textAlign: "left" }}>
+            <div className="r-title" style={{ fontSize: 14 }}>{f.name}{f.estimate && <span className="label" style={{ marginLeft: 8 }}>EST.</span>}{f.recipe && <span className="label" style={{ marginLeft: 8 }}>RECIPE</span>}</div>
+            <div className="r-sub">{f.kcal} kcal · {f.protein} P · {f.carbs} C · {f.fat} F per 100 {f.unit}{f.servings.length ? ` · ${f.servings.map((s) => s.name).join(", ")}` : ""}</div>
+          </button>
+          <button type="button" aria-label={f.favorite ? "Remove from favourites" : "Add to favourites"} aria-pressed={f.favorite} onClick={() => act.favorite(f.id, !f.favorite)}
+            style={{ border: 0, background: "none", fontSize: 18, color: f.favorite ? "var(--violet)" : "#c8c8c8", padding: 6 }}>★</button>
+        </div>
       ))}
     </Sheet>
   );
