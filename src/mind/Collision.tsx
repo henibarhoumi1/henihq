@@ -35,7 +35,7 @@ export function Collision({ byId, onOpen }: { byId: Record<string, Note>; onOpen
             gap: 4,
           }}
         >
-          <span style={{ fontSize: 18, lineHeight: 1.35 }}>“{label(n)}”</span>
+          <span style={{ fontSize: 20, lineHeight: 1.35 }}>“{label(n)}”</span>
           <span className="label violet">
             {when(n)} · {n.kind}
           </span>

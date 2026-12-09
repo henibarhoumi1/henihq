@@ -94,7 +94,7 @@ function Setup() {
           />
         </Field>
         {p && (
-          <span className="small" style={{ color: s.ok ? "var(--violet-ink)" : "var(--danger)" }}>
+          <span className="small" style={{ color: s.ok ? "var(--label)" : "var(--danger)" }}>
             {s.label}
           </span>
         )}

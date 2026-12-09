@@ -1,3 +1,4 @@
+import { Empty } from "@/components/Empty";
 import { lazy, Suspense, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -50,8 +51,13 @@ export function BoardsPage() {
           New board
         </button>
       </div>
-      <section>
-        {boards.length === 0 && <p className="empty">No boards yet.</p>}
+      <section className="layout-list">
+        {boards.length === 0 && (
+          <Empty icon="board" title="No boards yet">
+            A free white space for moodboards, storyboards and shoot plans. Start one and share it with a client to look at
+            or draw on together.
+          </Empty>
+        )}
         {boards.map((b) => (
           <Link key={b.id} to={`/whiteboards/${b.id}`} className="row">
             <div className="r-title">{b.title}</div>
@@ -150,7 +156,7 @@ export function BoardScreen() {
         </div>
       </div>
       <div style={{ position: "relative", flex: 1 }}>
-        <Suspense fallback={<p style={{ padding: 80, color: "#555" }}>Opening the board…</p>}>
+        <Suspense fallback={<p style={{ padding: 80, color: "var(--paper-ink-2)" }}>Opening the board…</p>}>
           <BoardCanvas source={source} onStatus={setStatus} />
         </Suspense>
       </div>

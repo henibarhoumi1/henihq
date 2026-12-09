@@ -1,3 +1,4 @@
+import { Empty } from "@/components/Empty";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -76,8 +77,12 @@ export function PagesPage() {
           aria-label="Search pages"
         />
       </div>
-      <section>
-        {list.length === 0 && <p className="empty">No pages yet.</p>}
+      <section className="layout-list">
+        {list.length === 0 && (
+          <Empty icon="pages" title="No pages yet">
+            Briefs, treatments, meeting notes, call sheets. Pick a template above or start blank.
+          </Empty>
+        )}
         {list.map((p) => (
           <Link key={p.id} to={`/pages/${p.id}`} className="row">
             <div className="r-main">
@@ -176,7 +181,7 @@ export function PageScreen() {
             border: 0,
             outline: "none",
             resize: "none",
-            fontSize: "clamp(36px,5vw,48px)",
+            fontSize: "var(--t-title)",
             fontWeight: 700,
             letterSpacing: "-0.035em",
             lineHeight: 1.05,

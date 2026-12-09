@@ -6,10 +6,10 @@ export function InvoiceDoc({ doc, seller }: { doc: Doc; seller: Seller }) {
   const t = totals(doc.lines, doc.taxes);
   const lbl = {
     fontFamily: "var(--mono)",
-    fontSize: 10,
+    fontSize: 12,
     letterSpacing: "0.08em",
     textTransform: "uppercase" as const,
-    color: "#555",
+    color: "var(--paper-ink-2)",
   };
   const cell = { padding: "10px 0", borderBottom: "1px solid #e8e8e8", verticalAlign: "top" as const };
   return (
@@ -17,9 +17,9 @@ export function InvoiceDoc({ doc, seller }: { doc: Doc; seller: Seller }) {
       className="invoice-doc"
       style={{
         background: "#fff",
-        color: "#0a0a0a",
+        color: "var(--paper-ink)",
         padding: "56px 56px 48px",
-        fontSize: 13,
+        fontSize: 14,
         lineHeight: 1.5,
         display: "flex",
         flexDirection: "column",
@@ -29,7 +29,7 @@ export function InvoiceDoc({ doc, seller }: { doc: Doc; seller: Seller }) {
     >
       <header style={{ display: "flex", justifyContent: "space-between", gap: 24, alignItems: "flex-start" }}>
         <div>
-          <div style={{ fontSize: 22, fontWeight: 700, letterSpacing: "-0.02em" }}>{seller.legal_name}</div>
+          <div style={{ fontSize: 20, fontWeight: 700, letterSpacing: "-0.02em" }}>{seller.legal_name}</div>
           <div>{seller.trade_line}</div>
           <div style={{ whiteSpace: "pre-line", marginTop: 6 }}>{seller.address}</div>
           <div>
@@ -43,7 +43,7 @@ export function InvoiceDoc({ doc, seller }: { doc: Doc; seller: Seller }) {
           )}
         </div>
         <div style={{ textAlign: "right" }}>
-          <div style={{ fontSize: 34, fontWeight: 700, letterSpacing: "-0.03em", lineHeight: 1 }}>
+          <div style={{ fontSize: "var(--t-title)", fontWeight: 700, letterSpacing: "-0.03em", lineHeight: 1 }}>
             {doc.kind === "quote" ? w.quote : w.invoice}
           </div>
           <div style={{ ...lbl, marginTop: 10 }}>{doc.number}</div>
@@ -54,10 +54,10 @@ export function InvoiceDoc({ doc, seller }: { doc: Doc; seller: Seller }) {
                 display: "inline-block",
                 padding: "4px 10px",
                 borderRadius: 999,
-                background: "#eeeafd",
-                color: "#4b3a9e",
+                background: "var(--lilac-hi)",
+                color: "var(--accent-on-light)",
                 fontFamily: "var(--mono)",
-                fontSize: 11,
+                fontSize: 12,
               }}
             >
               {w.paid.toUpperCase()} {doc.paid_on ? longDate(doc.paid_on, doc.lang) : ""}
@@ -98,7 +98,7 @@ export function InvoiceDoc({ doc, seller }: { doc: Doc; seller: Seller }) {
         </div>
       </section>
 
-      {doc.title && <div style={{ fontSize: 18, fontWeight: 700, letterSpacing: "-0.01em" }}>{doc.title}</div>}
+      {doc.title && <div style={{ fontSize: 20, fontWeight: 700, letterSpacing: "-0.01em" }}>{doc.title}</div>}
 
       <table style={{ width: "100%", borderCollapse: "collapse" }}>
         <thead>
@@ -161,8 +161,8 @@ export function InvoiceDoc({ doc, seller }: { doc: Doc; seller: Seller }) {
               <Pair key={"w" + i} a={x.label} b={"−" + money(x.amount ?? 0, doc.currency, doc.lang)} />
             ))}
           <span style={{ gridColumn: "1 / -1", borderTop: "1px solid #0a0a0a", marginTop: 4 }} />
-          <span style={{ fontSize: 18, fontWeight: 700 }}>{t.withholds ? w.net : w.total}</span>
-          <span className="num" style={{ fontSize: 18, fontWeight: 700, textAlign: "right" }}>
+          <span style={{ fontSize: 20, fontWeight: 700 }}>{t.withholds ? w.net : w.total}</span>
+          <span className="num" style={{ fontSize: 20, fontWeight: 700, textAlign: "right" }}>
             {money(t.total, doc.currency, doc.lang)}
           </span>
         </div>

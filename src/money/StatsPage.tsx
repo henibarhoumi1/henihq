@@ -184,7 +184,7 @@ export function StatsPage() {
                   width: 10,
                   height: 10,
                   borderRadius: 3,
-                  background: "#b9f2cf",
+                  background: "var(--mint)",
                   marginRight: 6,
                 }}
               />
@@ -197,7 +197,7 @@ export function StatsPage() {
                   width: 10,
                   height: 10,
                   borderRadius: 3,
-                  background: "#cbbef6",
+                  background: "var(--lilac)",
                   marginRight: 6,
                 }}
               />
@@ -227,7 +227,7 @@ export function StatsPage() {
                   flex: 1,
                   height: `${(x.inn / max) * 100}%`,
                   minHeight: x.inn ? 3 : 0,
-                  background: "#b9f2cf",
+                  background: "var(--mint)",
                   borderRadius: 6,
                 }}
               />
@@ -236,7 +236,7 @@ export function StatsPage() {
                   flex: 1,
                   height: `${(x.out / max) * 100}%`,
                   minHeight: x.out ? 3 : 0,
-                  background: "#cbbef6",
+                  background: "var(--lilac)",
                   borderRadius: 6,
                 }}
               />
@@ -342,7 +342,7 @@ export function StatsPage() {
             <div className="grid2">
               <div className="card soft">
                 <div className="label">Best month</div>
-                <div className="stat" style={{ fontSize: 24 }}>
+                <div className="stat" style={{ fontSize: 28 }}>
                   {monthName(bw.best.month, true)}
                 </div>
                 <div className="small">
@@ -352,7 +352,7 @@ export function StatsPage() {
               </div>
               <div className="card">
                 <div className="label">Hardest month</div>
-                <div className="stat" style={{ fontSize: 24 }}>
+                <div className="stat" style={{ fontSize: 28 }}>
                   {monthName(bw.worst.month, true)}
                 </div>
                 <div className="small">
@@ -362,7 +362,7 @@ export function StatsPage() {
               </div>
               <div className="card">
                 <div className="label">Average income</div>
-                <div className="stat" style={{ fontSize: 24 }}>
+                <div className="stat" style={{ fontSize: 28 }}>
                   {fmt(bw.avgIn)}
                 </div>
                 <div className="small">
@@ -371,7 +371,7 @@ export function StatsPage() {
               </div>
               <div className="card">
                 <div className="label">Average spending</div>
-                <div className="stat" style={{ fontSize: 24 }}>
+                <div className="stat" style={{ fontSize: 28 }}>
                   {fmt(bw.avgOut)}
                 </div>
                 <div className="small">

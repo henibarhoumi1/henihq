@@ -80,7 +80,7 @@ export function NutritionPage() {
     <>
       <div className="head">
         <div className="t">
-          <div className="label">Body</div>
+          <div className="label">Food</div>
           <h1 className="big">Nutrition</h1>
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -651,21 +651,21 @@ function Calculator({ profile, onClose }: { profile: Profile; onClose: () => voi
       <section className="stats" style={{ ["--cols" as string]: 3 }}>
         <div>
           <span className="label">At rest</span>
-          <span className="stat" style={{ fontSize: 24 }}>
+          <span className="stat" style={{ fontSize: 28 }}>
             {t.bmr}
           </span>
           <span className="small">kcal</span>
         </div>
         <div>
           <span className="label">Maintain</span>
-          <span className="stat" style={{ fontSize: 24 }}>
+          <span className="stat" style={{ fontSize: 28 }}>
             {t.maintain}
           </span>
           <span className="small">kcal a day</span>
         </div>
         <div>
           <span className="label violet">Your target</span>
-          <span className="stat" style={{ fontSize: 24, color: "var(--violet-ink)" }}>
+          <span className="stat" style={{ fontSize: 28, color: "var(--label)" }}>
             {t.target}
           </span>
           <span className="small">
@@ -772,7 +772,7 @@ function Weight() {
             role="img"
             aria-label={`Weight from ${first?.kg.toFixed(1)} to ${last?.kg.toFixed(1)} kg`}
           >
-            <path d={d} fill="none" stroke="#a996f7" strokeWidth={2} />
+            <path d={d} fill="none" stroke="var(--violet)" strokeWidth={2} />
           </svg>
         )}
       </div>
@@ -895,8 +895,8 @@ function MyFoods({ onClose }: { onClose: () => void }) {
             style={{
               border: 0,
               background: "none",
-              fontSize: 18,
-              color: f.favorite ? "var(--violet)" : "rgba(255,255,255,0.3)",
+              fontSize: 20,
+              color: f.favorite ? "var(--violet)" : "var(--label)",
               padding: 6,
             }}
           >

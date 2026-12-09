@@ -1,20 +1,8 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Icon } from "./Icon";
+import { pastelFor } from "@/lib/palette";
 
-const PASTELS = [
-  "#cbbef6",
-  "#b9f2cf",
-  "#ffd8b0",
-  "#b5dcff",
-  "#ffc2d4",
-  "#fff1a8",
-  "#d9ccff",
-  "#c6f5ea",
-  "#f3d1ff",
-  "#e3e8ff",
-];
-const hash = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
-export const pastel = (s: string) => PASTELS[hash(s || "·") % PASTELS.length];
+export const pastel = pastelFor;
 export const initials = (s: string) =>
   s
     .trim()
@@ -23,7 +11,42 @@ export const initials = (s: string) =>
     .map((w) => w[0]?.toUpperCase() ?? "")
     .join("") || "·";
 
-/** The site's own small icon, for links without a picture of their own. */
+type Brand = { t: string; h: string; p: string };
+// Brand icons load once, after the first screen (they're ~15 KB and not needed to start).
+let brands: Promise<typeof import("./brands")> | null = null;
+function brandFor(url: string | undefined): Promise<Brand | null> {
+  if (!url) return Promise.resolve(null);
+  let host = "";
+  try {
+    host = new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return Promise.resolve(null); // not a web address: no brand
+  }
+  brands ??= import("./brands");
+  return brands.then(({ BRANDS, BRAND_DOMAINS }) => {
+    // The most specific match wins: mail.google.com before google.com.
+    const parts = host.split(".");
+    for (let i = 0; i < parts.length - 1; i++) {
+      const key = BRAND_DOMAINS[parts.slice(i).join(".")];
+      if (key) return BRANDS[key];
+    }
+    return null;
+  });
+}
+function useBrand(url: string | undefined, skip: boolean) {
+  const [b, setB] = useState<Brand | null | undefined>(skip || !url ? null : undefined);
+  useEffect(() => {
+    if (skip || !url) return;
+    let live = true;
+    void brandFor(url).then((x) => live && setB(x));
+    return () => {
+      live = false;
+    };
+  }, [url, skip]);
+  return b;
+}
+
+/** The site's own small icon, for links HQ has no brand icon for. */
 export function favicon(url: string, alt = false): string {
   try {
     const h = new URL(url).hostname;
@@ -48,8 +71,9 @@ export function Thumb({
   size?: number;
   round?: boolean;
 }) {
-  // Own picture first; then the site's icon (two sources); then initials.
+  // Own picture first; then a brand icon stored in HQ; then the site's icon (two sources); then initials.
   const [tries, setTries] = useState(0);
+  const brand = useBrand(url, !!icon);
   const src = icon
     ? tries === 0
       ? icon
@@ -62,6 +86,15 @@ export function Thumb({
           : ""
       : "";
   const r = round ? "50%" : Math.round(size * 0.26);
+  if (!icon && url && brand === undefined) return <span className="thumb site" style={{ width: size, height: size, borderRadius: r }} />;
+  if (brand)
+    return (
+      <span className="thumb site" style={{ width: size, height: size, borderRadius: r }} title={brand.t}>
+        <svg viewBox="0 0 24 24" width={size * 0.56} height={size * 0.56} aria-hidden="true">
+          <path d={brand.p} fill={"#" + brand.h} />
+        </svg>
+      </span>
+    );
   if (src)
     return (
       <span className={icon ? "thumb own" : "thumb site"} style={{ width: size, height: size, borderRadius: r }}>
@@ -86,10 +119,10 @@ export function Thumb({
         height: size,
         borderRadius: r,
         background: pastel(name),
-        color: "#0b0a10",
+        color: "var(--on-light)",
         display: "grid",
         placeItems: "center",
-        fontWeight: 750,
+        fontWeight: 700,
         fontSize: size * 0.36,
         flexShrink: 0,
       }}

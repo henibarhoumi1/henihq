@@ -533,7 +533,7 @@ export function InvoiceEditor() {
             style={{
               display: "flex",
               justifyContent: "space-between",
-              fontSize: 18,
+              fontSize: 20,
               fontWeight: 700,
               paddingTop: 12,
               borderTop: "1px solid var(--line)",

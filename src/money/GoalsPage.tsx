@@ -57,14 +57,14 @@ export function GoalsPage() {
                     border: 0,
                     background: "none",
                     padding: 0,
-                    fontSize: 22,
+                    fontSize: 20,
                     fontWeight: 700,
                     letterSpacing: "-0.02em",
                   }}
                 >
                   {g.title}
                 </button>
-                <span className="num" style={{ fontSize: 18 }}>
+                <span className="num" style={{ fontSize: 20 }}>
                   <b>{fmt(saved)}</b> / {fmt(g.target)} TND · {pct}%
                 </span>
               </div>

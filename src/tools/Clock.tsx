@@ -78,8 +78,8 @@ export function ClockFace({ size = 180 }: { size?: number }) {
       })}
       {hand(h * 30, 24, 3, "#fff")}
       {hand(m * 6, 35, 2, "#fff")}
-      {hand(s * 6, 39, 0.8, "#cbbef6")}
-      <circle cx="50" cy="50" r="2.2" fill="#cbbef6" />
+      {hand(s * 6, 39, 0.8, "var(--lilac)")}
+      <circle cx="50" cy="50" r="2.2" fill="var(--lilac)" />
     </svg>
   );
 }

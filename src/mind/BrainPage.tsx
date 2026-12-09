@@ -1,3 +1,4 @@
+import { PASTEL } from "@/lib/palette";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Icon } from "@/components/Icon";
@@ -136,7 +137,7 @@ export function BrainPage() {
     <>
       <div className="head">
         <div className="t">
-          <div className="label">Mind</div>
+          <div className="label">Brain</div>
           <h1 className="big">Brain</h1>
           <span className="small">
             {notes.length} notes · {ins.themes.length} themes · {linked.length} links
@@ -350,7 +351,7 @@ export function BrainPage() {
                   <Icon name="close" size={14} />
                 </button>
               </div>
-              <h2 style={{ margin: 0, fontSize: 24, lineHeight: 1.2, letterSpacing: "-0.02em" }}>{label(selNote)}</h2>
+              <h2 style={{ margin: 0, fontSize: 28, lineHeight: 1.2, letterSpacing: "-0.02em" }}>{label(selNote)}</h2>
               {theme && (
                 <button
                   type="button"
@@ -449,7 +450,7 @@ export function BrainPage() {
                     <button
                       type="button"
                       onClick={() => go(s.id)}
-                      style={{ border: 0, background: "none", padding: 0, textAlign: "left", fontWeight: 650 }}
+                      style={{ border: 0, background: "none", padding: 0, textAlign: "left", fontWeight: 600 }}
                     >
                       {s.title}
                     </button>
@@ -473,7 +474,7 @@ export function BrainPage() {
           ) : selPerson ? (
             <div className="panel">
               <div className="label violet">Person</div>
-              <h2 style={{ margin: 0, fontSize: 24 }}>{selPerson.name}</h2>
+              <h2 style={{ margin: 0, fontSize: 28 }}>{selPerson.name}</h2>
               {notes
                 .filter((n) => n.people.includes(selPerson.id))
                 .map((n) => (
@@ -529,7 +530,7 @@ function Insights({
           </div>
           {ins.themes.slice(0, 7).map((t) => (
             <button key={t.id} type="button" className="theme-row" onClick={() => onTheme(t)}>
-              <i style={{ background: ["#cbbef6", "#b5dcff", "#b9f2cf", "#ffd8b0", "#f3d1ff", "#fff1a8"][t.id % 6] }} />
+              <i style={{ background: PASTEL[t.id % PASTEL.length] }} />
               <span style={{ flex: 1, minWidth: 0 }}>
                 <b style={{ textTransform: "capitalize" }}>{t.name}</b>
                 <span className="small" style={{ display: "block" }}>

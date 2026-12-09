@@ -311,8 +311,8 @@ function ForecastChart({ points, buffer }: { points: Point[]; buffer: number }) 
       >
         <defs>
           <linearGradient id="fc" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#cbbef6" stopOpacity="0.35" />
-            <stop offset="1" stopColor="#cbbef6" stopOpacity="0" />
+            <stop offset="0" stopColor="var(--lilac)" stopOpacity="0.35" />
+            <stop offset="1" stopColor="var(--lilac)" stopOpacity="0" />
           </linearGradient>
         </defs>
         {buffer > 0 && (
@@ -346,7 +346,7 @@ function ForecastChart({ points, buffer }: { points: Point[]; buffer: number }) 
         <path
           d={line}
           fill="none"
-          stroke="#cbbef6"
+          stroke="var(--lilac)"
           strokeWidth="2.2"
           vectorEffect="non-scaling-stroke"
           strokeLinejoin="round"
@@ -358,7 +358,7 @@ function ForecastChart({ points, buffer }: { points: Point[]; buffer: number }) 
               cx={x(i)}
               cy={y(p.balance)}
               r={p.inn > p.out ? 3.5 : 2.5}
-              fill={p.inn > p.out ? "#b9f2cf" : "#fff"}
+              fill={p.inn > p.out ? "var(--mint)" : "#fff"}
             />
           ) : null,
         )}
@@ -432,7 +432,7 @@ function BalanceOn({ points }: { points: Point[] }) {
         />
       </label>
       <div style={{ display: "flex", flexDirection: "column" }}>
-        <span className="num" style={{ fontSize: 30, fontWeight: 700, letterSpacing: "-0.03em" }}>
+        <span className="num" style={{ fontSize: 28, fontWeight: 700, letterSpacing: "-0.03em" }}>
           {fmt(p.balance)} TND
         </span>
         <span className="small">
@@ -525,7 +525,7 @@ function Upcoming({
             </button>
             <span style={{ display: "flex", gap: 8, alignItems: "center" }}>
               <span className="num" style={{ fontWeight: 700 }}>
-                {fmtExact(e.amount, e.currency).replace(/\.000$/, "")} <span className="small">{e.currency}</span>
+                {fmtExact(e.amount, e.currency)} <span className="small">{e.currency}</span>
               </span>
               <button
                 type="button"

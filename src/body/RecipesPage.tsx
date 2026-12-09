@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import { Seg, Sheet } from "@/components/Sheet";
 import { Icon } from "@/components/Icon";
 import { Thumb } from "@/components/Thumb";
@@ -21,10 +20,7 @@ export function RecipesPage() {
     <>
       <div className="head">
         <div className="t">
-          <Link to="/nutrition" className="label" style={{ display: "flex", gap: 4, alignItems: "center" }}>
-            <Icon name="back" size={14} />
-            Nutrition
-          </Link>
+          <div className="label">Food</div>
           <h1 className="big">Recipes</h1>
         </div>
         <button
@@ -152,21 +148,21 @@ function RecipeView({ r, onClose, onEdit }: { r: Food; onClose: () => void; onEd
       <div className="stats" style={{ ["--cols" as string]: 3 }}>
         <div>
           <span className="label">A serving</span>
-          <span className="stat" style={{ fontSize: 22 }}>
+          <span className="stat" style={{ fontSize: 20 }}>
             {forAmount(r, one).kcal}
           </span>
           <span className="small">kcal</span>
         </div>
         <div>
           <span className="label">Protein</span>
-          <span className="stat" style={{ fontSize: 22 }}>
+          <span className="stat" style={{ fontSize: 20 }}>
             {forAmount(r, one).protein}
           </span>
           <span className="small">g a serving</span>
         </div>
         <div>
           <span className="label">Time</span>
-          <span className="stat" style={{ fontSize: 22 }}>
+          <span className="stat" style={{ fontSize: 20 }}>
             {r.minutes ?? "—"}
           </span>
           <span className="small">minutes</span>

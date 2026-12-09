@@ -81,7 +81,7 @@ export function WorkoutBuilder() {
             style={{
               border: 0,
               padding: 0,
-              fontSize: "clamp(36px,5vw,52px)",
+              fontSize: "var(--t-title)",
               fontWeight: 700,
               letterSpacing: "-0.035em",
               outline: "none",
@@ -144,11 +144,11 @@ export function WorkoutBuilder() {
                   <span className="label" style={{ width: 22 }}>
                     {String(i + 1).padStart(2, "0")}
                   </span>
-                  <span style={{ color: "var(--violet-ink)" }}>
+                  <span style={{ color: "var(--label)" }}>
                     <EquipIcon name={e?.equipment ?? "other"} />
                   </span>
                   <div style={{ minWidth: 0 }}>
-                    <div style={{ fontSize: 17, fontWeight: 700 }}>{e?.name ?? it.ex}</div>
+                    <div style={{ fontSize: 16, fontWeight: 700 }}>{e?.name ?? it.ex}</div>
                     <div className="small">{e ? e.muscles.map(title).join(", ") : ""}</div>
                   </div>
                 </div>

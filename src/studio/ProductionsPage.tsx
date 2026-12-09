@@ -60,16 +60,7 @@ export function ProductionsPage() {
           New production
         </button>
       </div>
-      <div
-        style={{
-          display: "grid",
-          gridAutoFlow: "column",
-          gridAutoColumns: "minmax(230px, 1fr)",
-          gap: 14,
-          overflowX: "auto",
-          paddingBottom: 8,
-        }}
-      >
+      <div className="board-cols">
         {PHASES.map((ph) => {
           const col = list.filter((p) => p.phase === ph.id);
           return (
@@ -251,7 +242,7 @@ export function ProductionScreen() {
               border: 0,
               outline: "none",
               padding: 0,
-              fontSize: "clamp(32px,4.5vw,48px)",
+              fontSize: "var(--t-title)",
               fontWeight: 700,
               letterSpacing: "-0.035em",
               background: "none",
@@ -327,7 +318,7 @@ export function ProductionScreen() {
         </div>
         <div>
           <span className="label">Crew cost</span>
-          <span className="stat" style={{ fontSize: 24 }}>
+          <span className="stat" style={{ fontSize: 28 }}>
             {fmt(cost)}
           </span>
           <span className="small">{p.fee ? `${fmt(p.fee - cost)} left from the fee` : p.currency}</span>
@@ -579,7 +570,7 @@ function Items({
             <input
               value={x.text}
               onChange={(e) => onChange(items.map((y, j) => (j === i ? { ...y, text: e.target.value } : y)))}
-              style={{ border: 0, outline: "none", flex: 1, background: "none", fontSize: 15 }}
+              style={{ border: 0, outline: "none", flex: 1, background: "none", fontSize: 16 }}
               aria-label={`${title} ${i + 1}`}
             />
           </label>
@@ -644,7 +635,7 @@ function Schedule({ p, change }: { p: Production; change: (x: Partial<Production
       </div>
       {p.schedule.map((s, i) => (
         <div key={i} className="row" style={{ padding: "10px 0" }}>
-          <span className="num" style={{ width: 56, fontFamily: "var(--mono)", fontSize: 13 }}>
+          <span className="num" style={{ width: 56, fontFamily: "var(--mono)", fontSize: 14 }}>
             {s.time}
           </span>
           <span style={{ flex: 1 }}>{s.text}</span>
@@ -874,7 +865,7 @@ function CallSheet({ p, client }: { p: Production; client: string }) {
         }}
       >
         <div>
-          <div style={{ fontSize: 22, fontWeight: 700 }}>{p.title}</div>
+          <div style={{ fontSize: 20, fontWeight: 700 }}>{p.title}</div>
           <div>{client}</div>
         </div>
         <div style={{ textAlign: "right" }}>

@@ -115,7 +115,7 @@ function Clocks() {
       <ClockFace size={150} />
       <div style={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 0, flex: 1 }}>
         <span className="label">Tunis</span>
-        <span className="num" style={{ fontSize: 46, fontWeight: 700, letterSpacing: "-0.04em", lineHeight: 1 }}>
+        <span className="num" style={{ fontSize: 44, fontWeight: 700, letterSpacing: "-0.04em", lineHeight: 1 }}>
           {timeIn(now)}
           <span style={{ fontSize: 20, marginLeft: 4 }}>{String(now.getSeconds()).padStart(2, "0")}</span>
         </span>
@@ -334,7 +334,7 @@ function Calculator() {
           >
             {x || " "}
           </div>
-          <div className="num" style={{ fontSize: 34, fontWeight: 700, letterSpacing: "-0.03em", textAlign: "right" }}>
+          <div className="num" style={{ fontSize: "var(--t-title)", fontWeight: 700, letterSpacing: "-0.03em", textAlign: "right" }}>
             {result != null ? fmtNum(result) : x ? "…" : "0"}
           </div>
         </div>
@@ -474,7 +474,7 @@ function Focus() {
             cy="60"
             r={R}
             fill="none"
-            stroke={st.mode === "focus" ? "#cbbef6" : "#b9f2cf"}
+            stroke={st.mode === "focus" ? "var(--lilac)" : "var(--mint)"}
             strokeWidth="8"
             strokeLinecap="round"
             strokeDasharray={`${C * pct} ${C}`}
@@ -546,7 +546,7 @@ function Converter() {
           value={amt}
           onChange={(e) => setAmt(e.target.value)}
           aria-label="Amount"
-          style={{ fontSize: 22, fontWeight: 700, flex: 1, minWidth: 0 }}
+          style={{ fontSize: 20, fontWeight: 700, flex: 1, minWidth: 0 }}
         />
         <div className="seg" role="group" aria-label="From">
           {["TND", "EUR", "USD"].map((c) => (
@@ -559,7 +559,7 @@ function Converter() {
       {["TND", "EUR", "USD"]
         .filter((c) => c !== from)
         .map((c) => (
-          <div key={c} style={{ display: "flex", justifyContent: "space-between", fontSize: 18 }}>
+          <div key={c} style={{ display: "flex", justifyContent: "space-between", fontSize: 20 }}>
             <span>{c}</span>
             <b className="num">{fmtNum(Math.round((tnd / rate(c)) * 1000) / 1000)}</b>
           </div>
@@ -699,7 +699,7 @@ function DayRate() {
       </div>
       <div style={{ display: "flex", gap: 20, alignItems: "baseline", flexWrap: "wrap" }}>
         <span>
-          <span className="num" style={{ fontSize: 30, fontWeight: 700 }}>
+          <span className="num" style={{ fontSize: 28, fontWeight: 700 }}>
             {fmtNum(r.day)}
           </span>{" "}
           <span className="small">TND a day</span>
@@ -753,7 +753,7 @@ function Split() {
       </div>
       <div className="kv">
         <span>Each</span>
-        <b className="num" style={{ fontSize: 24 }}>
+        <b className="num" style={{ fontSize: 28 }}>
           {fmtNum(Math.ceil((t / people) * 10) / 10)}
         </b>
       </div>
@@ -829,7 +829,7 @@ function Stopwatch() {
     `${String(Math.floor(t / 60000)).padStart(2, "0")}:${String(Math.floor(t / 1000) % 60).padStart(2, "0")}.${String(Math.floor(t / 10) % 100).padStart(2, "0")}`;
   return (
     <Card title="Stopwatch" icon="clock">
-      <span className="num" style={{ fontSize: 40, fontWeight: 700, letterSpacing: "-0.03em" }}>
+      <span className="num" style={{ fontSize: "var(--t-title)", fontWeight: 700, letterSpacing: "-0.03em" }}>
         {show(ms)}
       </span>
       <div style={{ display: "flex", gap: 8 }}>

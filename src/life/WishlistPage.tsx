@@ -41,7 +41,7 @@ export function WishlistPage() {
     <>
       <div className="head">
         <div className="t">
-          <div className="label">Life</div>
+          <div className="label">Money</div>
           <h1 className="big">Wishlist</h1>
         </div>
         <button
@@ -105,7 +105,7 @@ export function WishlistPage() {
                 <button type="button" className="libmain" onClick={() => setEdit(w)}>
                   <Thumb name={w.title} icon={w.icon} url={w.url} size={52} />
                   <span style={{ minWidth: 0 }}>
-                    <span style={{ display: "block", fontWeight: 650 }}>{w.title}</span>
+                    <span style={{ display: "block", fontWeight: 600 }}>{w.title}</span>
                     <span className="small">
                       {w.price != null ? `${fmt(w.price)} ${w.currency}` : "No price yet"}
                       {w.category ? ` · ${w.category}` : ""}

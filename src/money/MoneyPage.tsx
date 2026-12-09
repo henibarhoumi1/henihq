@@ -222,7 +222,7 @@ function Split({ income, scenarios }: { income: number; scenarios: Scenario[] })
             onPointerUp={keep}
             onKeyUp={keep}
           />
-          <div className="num" style={{ fontFamily: "var(--mono)", fontSize: 13, textAlign: "right" }}>
+          <div className="num" style={{ fontFamily: "var(--mono)", fontSize: 14, textAlign: "right" }}>
             {b.pct}%
           </div>
           <div className="num" style={{ fontSize: 14, fontWeight: 700, textAlign: "right" }}>
@@ -319,7 +319,7 @@ function Hats() {
       ...h,
       v: t[h.id],
       w: (t[h.id] / max) * 100,
-      c: ["#cbbef6", "#b9f2cf", "#ffd8b0", "#b5dcff"][i],
+      c: ["var(--lilac)", "var(--mint)", "#ffd8b0", "#b5dcff"][i],
     }));
   }, [list, year]);
   return (

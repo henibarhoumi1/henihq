@@ -131,7 +131,7 @@ function Thumb({ e }: { e: Exercise }) {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        color: "var(--violet-ink)",
+        color: "var(--label)",
       }}
     >
       {src ? (
@@ -281,7 +281,7 @@ function Spark({ points }: { points: number[] }) {
       role="img"
       aria-label={`Estimated max went from ${Math.round(points[0])} to ${Math.round(points[points.length - 1])} kg`}
     >
-      <path d={d} fill="none" stroke="#a996f7" strokeWidth={2} />
+      <path d={d} fill="none" stroke="var(--violet)" strokeWidth={2} />
     </svg>
   );
 }

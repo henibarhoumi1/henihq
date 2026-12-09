@@ -270,7 +270,7 @@ export function AddFood({
                       style={{
                         border: 0,
                         background: "none",
-                        fontSize: 18,
+                        fontSize: 20,
                         color: f.favorite ? "var(--violet)" : "rgba(255,255,255,0.3)",
                         padding: 6,
                       }}

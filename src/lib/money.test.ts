@@ -114,3 +114,16 @@ describe("dashboard", () => {
     expect(nextDate("2024-02-29", "year")).toBe("2025-02-28");
   });
 });
+
+import { fmtExact, fmtFull } from "./money";
+describe("amounts", () => {
+  it("shows decimals only when they mean something", () => {
+    expect(fmtExact(12480, "TND")).toBe("12,480");
+    expect(fmtExact(210.5, "TND")).toBe("210.500");
+    expect(fmtExact(12.99, "EUR")).toBe("12.99");
+    expect(fmtExact(95, "EUR")).toBe("95");
+  });
+  it("keeps every decimal on documents", () => {
+    expect(fmtFull(12480, "TND")).toBe("12,480.000");
+  });
+});

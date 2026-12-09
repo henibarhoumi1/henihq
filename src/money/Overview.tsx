@@ -6,29 +6,18 @@ import { RecurringSheet } from "./Dashboard";
 import { Thumb } from "@/components/Thumb";
 import { change, daysUntil, groupBy, perMonth, periodOf, totals } from "./stats";
 import { shortDate, useMoney } from "./useMoney";
+import { PASTEL, pastelFor } from "@/lib/palette";
 
-// Soft pastels that read on near-black, with near-black text on top of them.
-export const PASTELS = [
-  "#cbbef6",
-  "#b9f2cf",
-  "#ffd8b0",
-  "#b5dcff",
-  "#ffc2d4",
-  "#fff1a8",
-  "#d9ccff",
-  "#c6f5ea",
-  "#f3d1ff",
-  "#e3e8ff",
-];
+// The pastel set (src/lib/palette.ts): chart series and account identity.
+export const PASTELS = PASTEL;
+// Account cards: the four identity pastels, each lit from its top corner.
 const CARD_BG = [
-  "linear-gradient(135deg, #f4f0ff 0%, #cbbef6 100%)",
-  "linear-gradient(135deg, #effff5 0%, #b9f2cf 100%)",
-  "linear-gradient(135deg, #fff6ec 0%, #ffd8b0 100%)",
-  "linear-gradient(135deg, #f0f8ff 0%, #b5dcff 100%)",
-  "linear-gradient(135deg, #fff1f5 0%, #ffc2d4 100%)",
+  "linear-gradient(135deg, var(--lilac-hi) 0%, var(--p1) 100%)",
+  "linear-gradient(135deg, var(--lilac-hi) 0%, var(--p2) 100%)",
+  "linear-gradient(135deg, var(--lilac-hi) 0%, var(--p3) 100%)",
+  "linear-gradient(135deg, var(--lilac-hi) 0%, var(--p4) 100%)",
 ];
-const hash = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
-export const pastelFor = (s: string) => PASTELS[hash(s) % PASTELS.length];
+export { pastelFor };
 const initials = (s: string) =>
   s
     .trim()
@@ -283,7 +272,7 @@ export function Subscriptions() {
             ))}
           </div>
           <div style={{ textAlign: "right" }}>
-            <div className="num" style={{ fontWeight: 700, fontSize: 18 }}>
+            <div className="num" style={{ fontWeight: 700, fontSize: 20 }}>
               {fmt(monthly)} TND
             </div>
             <div className="small">a month · {fmt(monthly * 12)} a year</div>
@@ -320,7 +309,7 @@ export function Subscriptions() {
                 )}
               </span>
               <span className="price">
-                {fmtExact(Number(s.amount), s.currency).replace(/\.000$/, "")}
+                {fmtExact(Number(s.amount), s.currency)}
                 <small>
                   {" "}
                   {s.currency === "TND" ? "TND" : sym(s.currency)}/
@@ -429,7 +418,7 @@ export function RevenueFlow() {
       <div
         style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 10, flexWrap: "wrap" }}
       >
-        <span className="num" style={{ fontSize: 24, fontWeight: 700, letterSpacing: "-0.03em" }}>
+        <span className="num" style={{ fontSize: 28, fontWeight: 700, letterSpacing: "-0.03em" }}>
           {vals[at] < 0 ? "−" : ""}
           {fmt(Math.abs(vals[at] ?? 0))} TND
         </span>
@@ -475,12 +464,12 @@ export function RevenueFlow() {
                 justifyContent: "center",
                 paddingBottom: 8,
                 background: on
-                  ? "linear-gradient(180deg, #e3dbff, #a996f7)"
+                  ? "linear-gradient(180deg, var(--lilac-hi), var(--violet))"
                   : v < 0
                     ? "rgba(255,176,168,0.22)"
                     : "rgba(255,255,255,0.10)",
-                color: on ? "#0b0a10" : "#fff",
-                fontSize: 11,
+                color: on ? "var(--on-light)" : "#fff",
+                fontSize: 12,
                 fontWeight: 700,
                 transition: "height .3s",
               }}
@@ -588,7 +577,7 @@ export function SpendingSplit() {
               x="90"
               y="84"
               textAnchor="middle"
-              fill="#d8cffd"
+              fill="var(--label)"
               fontSize="12"
               fontWeight="600"
               style={{ fontFamily: "var(--sans)" }}
@@ -623,7 +612,7 @@ export function SpendingSplit() {
                 <div style={{ display: "flex", alignItems: "center", gap: 6, fontWeight: 700 }}>
                   <i style={{ width: 3, height: 14, borderRadius: 2, background: PASTELS[i % PASTELS.length] }} />
                   {Math.round(g.share)}%
-                  <span className="small" style={{ fontWeight: 500 }}>
+                  <span className="small" style={{ fontWeight: 600 }}>
                     {fmt(g.total)}
                   </span>
                 </div>

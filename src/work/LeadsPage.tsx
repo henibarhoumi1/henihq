@@ -50,7 +50,7 @@ export function LeadsPage() {
         </div>
         <div>
           <span className="label violet">Due today</span>
-          <span className="stat" style={{ color: due.length ? "var(--violet-ink)" : undefined }}>
+          <span className="stat" style={{ color: due.length ? "var(--label)" : undefined }}>
             {due.length}
           </span>
           <span className="small">follow-ups and new ones</span>
@@ -72,16 +72,7 @@ export function LeadsPage() {
       />
 
       {view === "board" ? (
-        <div
-          style={{
-            display: "grid",
-            gridAutoFlow: "column",
-            gridAutoColumns: "minmax(220px, 1fr)",
-            gap: 14,
-            overflowX: "auto",
-            paddingBottom: 8,
-          }}
-        >
+        <div className="board-cols">
           {STAGES.map((s) => {
             const col = leads.filter((l) => l.stage === s.id);
             return (

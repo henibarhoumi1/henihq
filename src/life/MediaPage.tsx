@@ -48,7 +48,7 @@ export function MediaPage() {
     <>
       <div className="head">
         <div className="t">
-          <div className="label">Life</div>
+          <div className="label">Studio</div>
           <h1 className="big">Films & music</h1>
         </div>
       </div>
@@ -60,7 +60,7 @@ export function MediaPage() {
             className={"chip" + (kind === x.id ? " on" : "")}
             onClick={() => setKind(x.id)}
           >
-            {x.name} <span style={{ opacity: 0.7 }}>{(rows ?? []).filter((m) => m.kind === x.id).length}</span>
+            {x.name} <span className="count">{(rows ?? []).filter((m) => m.kind === x.id).length}</span>
           </button>
         ))}
       </div>
@@ -108,7 +108,7 @@ export function MediaPage() {
               <button type="button" className="libmain" onClick={() => setEdit(m)}>
                 <Thumb name={m.title} icon={m.icon} size={kind === "song" || kind === "album" ? 48 : 44} />
                 <span style={{ minWidth: 0 }}>
-                  <span style={{ display: "block", fontWeight: 650 }}>
+                  <span style={{ display: "block", fontWeight: 600 }}>
                     {m.title}
                     {m.year ? <span className="small"> · {m.year}</span> : null}
                   </span>

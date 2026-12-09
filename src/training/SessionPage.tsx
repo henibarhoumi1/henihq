@@ -241,7 +241,7 @@ function Live({ st, setSt }: { st: Local; setSt: (l: Local) => void }) {
   }
 
   const step = e?.equipment === "dumbbell" || e?.equipment === "kettlebell" ? 2 : weight < 10 ? 1 : 2.5;
-  const big = { minHeight: 64, fontSize: 18 };
+  const big = { minHeight: 64, fontSize: 20 };
 
   return (
     <div
@@ -286,7 +286,7 @@ function Live({ st, setSt }: { st: Local; setSt: (l: Local) => void }) {
                 padding: 0,
                 borderRadius: 999,
                 background:
-                  i === st.at ? "#a996f7" : n >= p.sets.length ? "#ffffff" : n ? "#cbbef6" : "rgba(255,255,255,0.12)",
+                  i === st.at ? "var(--violet)" : n >= p.sets.length ? "#ffffff" : n ? "var(--lilac)" : "var(--surface-3)",
               }}
             />
           );
@@ -295,7 +295,7 @@ function Live({ st, setSt }: { st: Local; setSt: (l: Local) => void }) {
 
       {!item ? (
         <div style={{ display: "flex", flexDirection: "column", gap: 14, alignItems: "flex-start" }}>
-          <h1 className="big" style={{ fontSize: 36 }}>
+          <h1 className="big" style={{ fontSize: "var(--t-title)" }}>
             Free session
           </h1>
           <p>Add the exercises as you go.</p>
@@ -310,7 +310,7 @@ function Live({ st, setSt }: { st: Local; setSt: (l: Local) => void }) {
               {String(st.at + 1).padStart(2, "0")} / {String(plan.length).padStart(2, "0")}
             </div>
             <div style={{ display: "flex", gap: 12, alignItems: "flex-start", justifyContent: "space-between" }}>
-              <h1 style={{ margin: 0, fontSize: 30, lineHeight: 1.1, letterSpacing: "-0.03em" }}>
+              <h1 style={{ margin: 0, fontSize: 28, lineHeight: 1.1, letterSpacing: "-0.03em" }}>
                 {e?.name ?? item.ex}
               </h1>
               {e && e.images.length > 0 && (
@@ -341,7 +341,7 @@ function Live({ st, setSt }: { st: Local; setSt: (l: Local) => void }) {
                 padding: "10px 12px",
                 background: "var(--lilac-soft)",
                 borderRadius: 10,
-                color: "var(--violet-ink)",
+                color: "var(--label)",
               }}
             >
               {last.length ? (
@@ -379,7 +379,7 @@ function Live({ st, setSt }: { st: Local; setSt: (l: Local) => void }) {
                         background: "none",
                         flex: 1,
                         textAlign: "left",
-                        fontSize: 18,
+                        fontSize: 20,
                         fontWeight: 700,
                       }}
                       className="num"
@@ -444,7 +444,7 @@ function Live({ st, setSt }: { st: Local; setSt: (l: Local) => void }) {
             left: 0,
             right: 0,
             bottom: 0,
-            background: "rgba(20,18,28,0.96)",
+            background: "var(--glass)",
             backdropFilter: "blur(22px)",
             borderTop: "1px solid var(--line)",
             color: "#fff",
@@ -457,7 +457,7 @@ function Live({ st, setSt }: { st: Local; setSt: (l: Local) => void }) {
         >
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <div>
-              <div className="label" style={{ color: "#cbbef6" }}>
+              <div className="label" style={{ color: "var(--lilac)" }}>
                 Rest
               </div>
               <div className="num" style={{ fontSize: 44, fontWeight: 700, letterSpacing: "-0.03em" }}>
@@ -468,7 +468,7 @@ function Live({ st, setSt }: { st: Local; setSt: (l: Local) => void }) {
               <button
                 type="button"
                 className="btn"
-                style={{ background: "transparent", color: "#fff", borderColor: "rgba(255,255,255,0.25)" }}
+                style={{ background: "transparent", color: "#fff", borderColor: "var(--line)" }}
                 onClick={() => setRestUntil((u) => (u ?? Date.now()) + 30000)}
               >
                 +30s
@@ -478,12 +478,12 @@ function Live({ st, setSt }: { st: Local; setSt: (l: Local) => void }) {
               </button>
             </div>
           </div>
-          <div style={{ height: 4, background: "rgba(255,255,255,0.12)", borderRadius: 999 }}>
+          <div style={{ height: 4, background: "var(--surface-3)", borderRadius: 999 }}>
             <div
               style={{
                 height: 4,
                 width: `${Math.max(0, (left / restTotal) * 100)}%`,
-                background: "#cbbef6",
+                background: "var(--lilac)",
                 borderRadius: 999,
               }}
             />
@@ -581,7 +581,7 @@ function Stepper({
         <button
           type="button"
           className="btn"
-          style={{ minHeight: 48, padding: 0, fontSize: 22 }}
+          style={{ minHeight: 48, padding: 0, fontSize: 20 }}
           aria-label={`Less ${label}`}
           onClick={() => onChange(Math.max(0, Math.round((value - step) * 100) / 100))}
         >
@@ -596,7 +596,7 @@ function Stepper({
           style={{
             border: 0,
             textAlign: "center",
-            fontSize: 30,
+            fontSize: 28,
             fontWeight: 700,
             width: "100%",
             outline: "none",
@@ -606,7 +606,7 @@ function Stepper({
         <button
           type="button"
           className="btn"
-          style={{ minHeight: 48, padding: 0, fontSize: 22 }}
+          style={{ minHeight: 48, padding: 0, fontSize: 20 }}
           aria-label={`More ${label}`}
           onClick={() => onChange(Math.round((value + step) * 100) / 100)}
         >
@@ -710,7 +710,7 @@ function FinishSheet({
               fontWeight: 700,
               border: `1px solid ${feel === n ? "var(--lilac)" : "var(--hair)"}`,
               background: feel === n ? "var(--lilac)" : "var(--surface-2)",
-              color: feel === n ? "#0b0a10" : "var(--ink)",
+              color: feel === n ? "var(--on-light)" : "var(--ink)",
             }}
           >
             {n}

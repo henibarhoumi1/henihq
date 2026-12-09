@@ -40,7 +40,7 @@ function Scale({ label: l, value, onPick }: { label: string; value: number | nul
               fontWeight: 700,
               border: `1px solid ${value === n ? "var(--lilac)" : "var(--hair)"}`,
               background: value === n ? "var(--lilac)" : "var(--surface-2)",
-              color: value === n ? "#0b0a10" : "var(--ink)",
+              color: value === n ? "var(--on-light)" : "var(--ink)",
             }}
           >
             {n}
@@ -135,7 +135,7 @@ export function JournalPage() {
     <>
       <div className="head">
         <div className="t">
-          <div className="label">Mind</div>
+          <div className="label">Brain</div>
           <h1 className="big">Journal</h1>
         </div>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
@@ -251,7 +251,7 @@ export function JournalPage() {
                   title={`${d}: ${m ?? "—"}`}
                   style={{
                     height: m ? `${m * 18}px` : 3,
-                    background: m ? (m >= 4 ? "#a996f7" : m >= 3 ? "#cbbef6" : "#ffffff") : "rgba(255,255,255,0.12)",
+                    background: m ? (m >= 4 ? "#a996f7" : m >= 3 ? "var(--lilac)" : "#ffffff") : "rgba(255,255,255,0.12)",
                     borderRadius: 3,
                   }}
                 />
@@ -272,7 +272,7 @@ export function JournalPage() {
               </p>
             ) : (
               found.map((f) => (
-                <p key={f} style={{ margin: 0, fontSize: 15, lineHeight: 1.45 }}>
+                <p key={f} style={{ margin: 0, fontSize: 16, lineHeight: 1.45 }}>
                   {f}
                 </p>
               ))

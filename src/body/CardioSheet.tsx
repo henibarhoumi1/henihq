@@ -126,7 +126,7 @@ export function CardioSheet({
         style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 10, flexWrap: "wrap" }}
       >
         <span>
-          <span className="stat" style={{ color: "var(--violet-ink)" }}>
+          <span className="stat" style={{ color: "var(--label)" }}>
             {kcal}
           </span>{" "}
           <span className="small">kcal burned</span>

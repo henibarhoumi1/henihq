@@ -20,7 +20,7 @@ for (const path of ROUTES) {
     await expect(page.locator(".toast.err")).toHaveCount(0);
     expect(errors).toEqual([]);
     await page.screenshot({
-      path: `test-results/shots/${info.project.name}${path.replace(/\//g, "_") || "_today"}.png`,
+      path: `test-results/shots/${info.project.name}-${path === "/" ? "today" : path.slice(1).replace(/\//g, "-")}.png`,
     });
   });
 }

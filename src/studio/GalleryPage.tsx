@@ -1,3 +1,4 @@
+import { Empty } from "@/components/Empty";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { must, supabase } from "@/lib/supabase";
@@ -191,9 +192,10 @@ export function GalleryPage() {
         </p>
       )}
       {list.length === 0 ? (
-        <p className="empty">
-          No photographs yet. Add some from your phone or computer; camera, lens and settings are read from each one.
-        </p>
+        <Empty icon="gallery" title="No photographs yet">
+          The pictures you love, full quality and private. Add some from your phone or computer; camera, lens and
+          settings are read from each one.
+        </Empty>
       ) : (
         <div style={{ columnWidth: 260, columnGap: 10 }}>
           {list.map((p, i) => (
@@ -274,7 +276,7 @@ function Viewer({
       style={{
         position: "fixed",
         inset: 0,
-        background: "#07060a",
+        background: "var(--bg)",
         zIndex: 60,
         display: "flex",
         flexDirection: "column",

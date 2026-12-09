@@ -290,7 +290,7 @@ function CheckIn() {
   return (
     <div>
       <span className="label">Check-in</span>
-      <span style={{ fontSize: 18, fontWeight: 700 }}>How are you today?</span>
+      <span style={{ fontSize: 20, fontWeight: 700 }}>How are you today?</span>
       <div style={{ display: "flex", gap: 8 }} role="group" aria-label="Mood">
         {[1, 2, 3, 4, 5].map((n) => (
           <button
@@ -307,7 +307,7 @@ function CheckIn() {
               fontWeight: 700,
               border: `1px solid ${mood === n ? "var(--lilac)" : "var(--hair)"}`,
               background: mood === n ? "var(--lilac)" : "var(--surface-2)",
-              color: mood === n ? "#0b0a10" : "var(--ink)",
+              color: mood === n ? "var(--on-light)" : "var(--ink)",
             }}
           >
             {n}
@@ -403,7 +403,7 @@ function BodyToday() {
           style={{ flexDirection: "column", alignItems: "flex-start", gap: 4, borderBottom: 0, paddingRight: 16 }}
         >
           <span className="label">Calories</span>
-          <span style={{ fontSize: 24, fontWeight: 700 }} className="num">
+          <span style={{ fontSize: 28, fontWeight: 700 }} className="num">
             {t ? `${Math.max(0, Math.round(t.target - eaten.kcal))} left` : `${Math.round(eaten.kcal)} eaten`}
           </span>
           <span className="small">
@@ -417,7 +417,7 @@ function BodyToday() {
           style={{ flexDirection: "column", alignItems: "flex-start", gap: 4, borderBottom: 0, paddingRight: 16 }}
         >
           <span className="label">Burned training</span>
-          <span style={{ fontSize: 24, fontWeight: 700 }} className="num">
+          <span style={{ fontSize: 28, fontWeight: 700 }} className="num">
             {burn.total} kcal
           </span>
           <span className="small">
@@ -431,7 +431,7 @@ function BodyToday() {
           style={{ flexDirection: "column", alignItems: "flex-start", gap: 6, borderBottom: 0, paddingRight: 16 }}
         >
           <span className="label">Water</span>
-          <span style={{ fontSize: 24, fontWeight: 700 }} className="num">
+          <span style={{ fontSize: 28, fontWeight: 700 }} className="num">
             {(ml / 1000).toFixed(2)} L
           </span>
           <button type="button" className="btn small" onClick={() => act.setDay(day, { water_ml: ml + 250 })}>
@@ -440,7 +440,7 @@ function BodyToday() {
         </div>
         <div className="row" style={{ flexDirection: "column", alignItems: "flex-start", gap: 6, borderBottom: 0 }}>
           <span className="label">Creatine</span>
-          <span style={{ fontSize: 24, fontWeight: 700 }} className="num">
+          <span style={{ fontSize: 28, fontWeight: 700 }} className="num">
             {cr} g
           </span>
           <button

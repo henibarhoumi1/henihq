@@ -2,13 +2,13 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type Keyboar
 import { block, numberOf, shortcut, TYPES, type Block, type BlockType } from "./blocks";
 
 const STYLE: Record<BlockType, React.CSSProperties> = {
-  h1: { fontSize: 34, fontWeight: 700, letterSpacing: "-0.03em", lineHeight: 1.15, marginTop: 18 },
-  h2: { fontSize: 24, fontWeight: 700, letterSpacing: "-0.02em", lineHeight: 1.2, marginTop: 22 },
-  h3: { fontSize: 18, fontWeight: 700, lineHeight: 1.3, marginTop: 14 },
-  text: { fontSize: 17, lineHeight: 1.65 },
-  bullet: { fontSize: 17, lineHeight: 1.65 },
-  number: { fontSize: 17, lineHeight: 1.65 },
-  todo: { fontSize: 17, lineHeight: 1.65 },
+  h1: { fontSize: "var(--t-title)", fontWeight: 700, letterSpacing: "-0.03em", lineHeight: 1.15, marginTop: 18 },
+  h2: { fontSize: 28, fontWeight: 700, letterSpacing: "-0.02em", lineHeight: 1.2, marginTop: 22 },
+  h3: { fontSize: 20, fontWeight: 700, lineHeight: 1.3, marginTop: 14 },
+  text: { fontSize: 16, lineHeight: 1.65 },
+  bullet: { fontSize: 16, lineHeight: 1.65 },
+  number: { fontSize: 16, lineHeight: 1.65 },
+  todo: { fontSize: 16, lineHeight: 1.65 },
   quote: { fontSize: 20, lineHeight: 1.5, borderLeft: "2px solid var(--lilac)", paddingLeft: 16 },
   callout: { fontSize: 16, lineHeight: 1.6, background: "var(--lilac-soft)", borderRadius: 10, padding: "12px 14px" },
   code: {
@@ -297,7 +297,7 @@ export function PageEditor({ blocks, onChange }: { blocks: Block[]; onChange: (b
                   zIndex: 5,
                   top: "100%",
                   left: 30,
-                  background: "#1a1824",
+                  background: "var(--glass)",
                   border: "1px solid var(--line)",
                   borderRadius: 10,
                   padding: 6,
@@ -356,7 +356,7 @@ export function PageEditor({ blocks, onChange }: { blocks: Block[]; onChange: (b
       >
         Click to keep writing
       </button>
-      <style>{`.pblock .bmenu { opacity: 0 } .pblock:hover .bmenu, .pblock:focus-within .bmenu { opacity: 1 } @media (hover: none) { .pblock .bmenu { opacity: 0.6 } }`}</style>
+      <style>{`.pblock .bmenu { opacity: 0 } .pblock:hover .bmenu, .pblock:focus-within .bmenu { opacity: 1 } @media (hover: none) { .pblock .bmenu { opacity: 1 } }`}</style>
     </div>
   );
 }
@@ -388,7 +388,7 @@ function BlockMenu({
             zIndex: 6,
             top: 28,
             left: 0,
-            background: "#1a1824",
+            background: "var(--glass)",
             border: "1px solid var(--line)",
             borderRadius: 10,
             padding: 6,

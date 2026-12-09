@@ -1,3 +1,4 @@
+import { BG, PASTEL } from "@/lib/palette";
 import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
 import type { Cluster, GEdge, GNode } from "./graph";
 
@@ -7,13 +8,13 @@ import type { Cluster, GEdge, GNode } from "./graph";
 // to see everything. Keys: arrows move, + and − zoom, F fits, Esc lets go.
 
 export const KIND_COLOR: Record<string, string> = {
-  idea: "#cbbef6",
-  thought: "#b5dcff",
-  decision: "#ffd8b0",
-  goal: "#b9f2cf",
-  dream: "#f3d1ff",
-  journal: "#e3e8ff",
-  person: "#fff1a8",
+  idea: PASTEL[0],
+  thought: PASTEL[3],
+  decision: PASTEL[2],
+  goal: PASTEL[1],
+  dream: PASTEL[4],
+  journal: PASTEL[5],
+  person: "#ffffff",
 };
 type P = { x: number; y: number };
 export interface BrainHandle {
@@ -285,7 +286,7 @@ export const BrainCanvas = forwardRef<BrainHandle, Props>(function BrainCanvas(p
         const sp = screen(cl),
           r = cl.r * cam.k * 1.05;
         if (sp.x + r < 0 || sp.x - r > w || sp.y + r < 0 || sp.y - r > h) continue;
-        const col = ["#cbbef6", "#b5dcff", "#b9f2cf", "#ffd8b0", "#f3d1ff", "#fff1a8"][cl.id % 6];
+        const col = PASTEL[cl.id % PASTEL.length];
         const grd = g.createRadialGradient(sp.x, sp.y, 0, sp.x, sp.y, r);
         grd.addColorStop(0, col + "1c");
         grd.addColorStop(0.7, col + "0d");
@@ -333,7 +334,7 @@ export const BrainCanvas = forwardRef<BrainHandle, Props>(function BrainCanvas(p
     if (P.selected && P.suggestions.length) {
       g.setLineDash([5, 5]);
       g.lineWidth = 1.4;
-      g.strokeStyle = "#a996f7";
+      g.strokeStyle = "#a996f7"; // --violet (the canvas needs the real colour)
       g.beginPath();
       for (const id of P.suggestions) {
         const a = pt(P.selected),
@@ -373,7 +374,7 @@ export const BrainCanvas = forwardRef<BrainHandle, Props>(function BrainCanvas(p
       } else g.arc(sp.x, sp.y, r, 0, Math.PI * 2);
       g.fill();
       if (n.kind === "dream") {
-        g.strokeStyle = "#07060a";
+        g.strokeStyle = BG;
         g.lineWidth = 1.2;
         g.beginPath();
         g.arc(sp.x, sp.y, r * 0.45, 0, Math.PI * 2);
@@ -461,7 +462,7 @@ export const BrainCanvas = forwardRef<BrainHandle, Props>(function BrainCanvas(p
       }
       const tl = m(world(0, 0)),
         br = m(world(w, h));
-      g.strokeStyle = "#cbbef6";
+      g.strokeStyle = PASTEL[0];
       g.lineWidth = 1.2;
       g.strokeRect(
         Math.max(mx, tl.x),

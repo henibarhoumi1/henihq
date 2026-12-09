@@ -21,6 +21,7 @@ type Tool =
   | "frame"
   | "image";
 
+// Sticky-note colours for what you draw on a board (Miro's set). They colour your content, not HQ itself.
 const STICKY = [
   ["#fff9b1", "Yellow"],
   ["#f5d128", "Mustard"],
@@ -389,7 +390,7 @@ function templates(insert: Insert, center: () => { x: number; y: number }) {
         ? {
             label: {
               text: label,
-              fontSize: 18,
+              fontSize: 20,
               fontFamily: FONT,
               textAlign: "left",
               verticalAlign: "top",
@@ -502,7 +503,7 @@ function templates(insert: Insert, center: () => { x: number; y: number }) {
           fillStyle: "solid",
           strokeColor: "transparent",
           roughness: 0,
-          label: { text: "Main idea", fontSize: 24, fontFamily: FONT },
+          label: { text: "Main idea", fontSize: 28, fontFamily: FONT },
         } as ExcalidrawElementSkeleton;
         const pts = [
           [-420, -220],

@@ -47,6 +47,7 @@ const loaders = {
   ventures: () => import("./ventures/VenturesPage"),
   settings: () => import("./shell/SettingsPage"),
   todo: () => import("./todo/TodoPage"),
+  styleguide: () => import("./styleguide/StyleGuide"),
 };
 const MoneyPage = page(loaders.money, "MoneyPage"),
   EntriesPage = page(loaders.entries, "EntriesPage"),
@@ -81,7 +82,8 @@ const ToolsPage = page(loaders.tools, "ToolsPage"),
   CreativeLibrary = page(loaders.creative, "LibraryPage"),
   MediaPage = page(loaders.media, "MediaPage"),
   WishlistPage = page(loaders.wishlist, "WishlistPage");
-const TodoPage = page(loaders.todo, "TodoPage");
+const TodoPage = page(loaders.todo, "TodoPage"),
+  StyleGuide = page(loaders.styleguide, "StyleGuide");
 const VenturesPage = page(loaders.ventures, "VenturesPage"),
   VentureScreen = page(loaders.ventures, "VentureScreen"),
   SettingsPage = page(loaders.settings, "SettingsPage");
@@ -427,6 +429,14 @@ createRoot(document.getElementById("root")!).render(
                       element={
                         <Wrap>
                           <TodoPage />
+                        </Wrap>
+                      }
+                    />
+                    <Route
+                      path="styleguide"
+                      element={
+                        <Wrap>
+                          <StyleGuide />
                         </Wrap>
                       }
                     />

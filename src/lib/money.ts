@@ -68,8 +68,11 @@ const nf2 = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFr
 
 /** Whole numbers for overviews: 12,480. */
 export const fmt = (n: number) => nf0.format(Math.round(n));
-/** Exact amounts: TND with millimes, other currencies with cents. */
-export const fmtExact = (n: number, currency = "TND") => (currency === "TND" ? nf3 : nf2).format(n);
+/** Exact amounts, decimals only when they mean something: 12,480 · 210.500 TND · 12.99 €. */
+export const fmtExact = (n: number, currency = "TND") =>
+  Math.abs(n - Math.round(n)) < 0.0005 ? nf0.format(Math.round(n)) : (currency === "TND" ? nf3 : nf2).format(n);
+/** Exact amounts with every decimal, for documents (invoices, quotes). */
+export const fmtFull = (n: number, currency = "TND") => (currency === "TND" ? nf3 : nf2).format(n);
 export const sym = (c: string) => (c === "EUR" ? "€" : c === "USD" ? "$" : c);
 
 export function monthBounds(d = new Date()): { from: string; to: string } {

@@ -61,7 +61,7 @@ export function MonthChart() {
                 flex: 1,
                 height: `${(s.inn / max) * 100}%`,
                 minHeight: s.inn ? 2 : 0,
-                background: "#0a0a0a",
+                background: "var(--paper-ink)",
                 borderRadius: "3px 3px 0 0",
               }}
             />
@@ -71,7 +71,7 @@ export function MonthChart() {
                 flex: 1,
                 height: `${(s.out / max) * 100}%`,
                 minHeight: s.out ? 2 : 0,
-                background: "#cbbef6",
+                background: "var(--lilac)",
                 borderRadius: "3px 3px 0 0",
               }}
             />
@@ -81,10 +81,10 @@ export function MonthChart() {
       <div style={{ display: "grid", gridTemplateColumns: "repeat(12, minmax(0,1fr))", gap: 8, marginTop: 6 }}>
         {series.map((s) => (
           <div key={s.month} style={{ textAlign: "center" }}>
-            <div className="label" style={{ fontSize: 10 }}>
+            <div className="label" style={{ fontSize: 12 }}>
               {new Date(s.month + "-01").toLocaleDateString("en-GB", { month: "short" }).toUpperCase()}
             </div>
-            <div className="num" style={{ fontSize: 11, color: s.net < 0 ? "var(--danger)" : "var(--ink)" }}>
+            <div className="num" style={{ fontSize: 12, color: s.net < 0 ? "var(--danger)" : "var(--ink)" }}>
               {s.inn || s.out ? `${s.net >= 0 ? "+" : "−"}${fmt(Math.abs(s.net) / 1000)}k` : ""}
             </div>
           </div>
@@ -92,11 +92,11 @@ export function MonthChart() {
       </div>
       <div style={{ display: "flex", gap: 16, marginTop: 10 }} className="small">
         <span>
-          <i style={{ display: "inline-block", width: 10, height: 10, background: "#0a0a0a", marginRight: 6 }} />
+          <i style={{ display: "inline-block", width: 10, height: 10, background: "var(--paper-ink)", marginRight: 6 }} />
           In
         </span>
         <span>
-          <i style={{ display: "inline-block", width: 10, height: 10, background: "#cbbef6", marginRight: 6 }} />
+          <i style={{ display: "inline-block", width: 10, height: 10, background: "var(--lilac)", marginRight: 6 }} />
           Out
         </span>
         <span style={{ color: "var(--label)" }}>Tap a month for its numbers</span>
@@ -188,7 +188,7 @@ export function BudgetVsActual({ list, from }: { list: Entry[]; from: string }) 
               )}
             </div>
             <div className="bar">
-              <i style={{ width: `${pct}%`, background: over ? "var(--danger)" : budget ? undefined : "#d4d4d4" }} />
+              <i style={{ width: `${pct}%`, background: over ? "var(--danger)" : budget ? undefined : "var(--lilac)" }} />
             </div>
           </div>
         );
@@ -609,7 +609,7 @@ export function MoneySettings({ onClose }: { onClose: () => void }) {
               <input
                 defaultValue={c.name}
                 onBlur={(e) => e.target.value !== c.name && renameCat(c.id, e.target.value)}
-                style={{ border: 0, outline: "none", fontSize: 15, flex: 1, background: "none" }}
+                style={{ border: 0, outline: "none", fontSize: 16, flex: 1, background: "none" }}
                 aria-label="Category name"
               />
               <Confirm

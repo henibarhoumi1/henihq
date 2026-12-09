@@ -51,7 +51,7 @@ export function TrainingPage() {
     <>
       <div className="head">
         <div className="t">
-          <div className="label">Body</div>
+          <div className="label">Gym</div>
           <h1 className="big">Training</h1>
         </div>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
@@ -70,7 +70,7 @@ export function TrainingPage() {
       <section className="stats stack" style={{ ["--cols" as string]: 3 }}>
         <div>
           <span className="label">{open ? "In progress" : "Next up"}</span>
-          <span style={{ fontSize: 32, fontWeight: 700, letterSpacing: "-0.02em" }}>
+          <span style={{ fontSize: "var(--t-title)", fontWeight: 700, letterSpacing: "-0.02em" }}>
             {open ? open.name : (next?.name ?? "Build a workout")}
           </span>
           {!open && next && (
@@ -105,7 +105,7 @@ export function TrainingPage() {
         </div>
         <div>
           <span className="label">Last time</span>
-          <span className="stat" style={{ fontSize: 24 }}>
+          <span className="stat" style={{ fontSize: 28 }}>
             {last ? last.name : "—"}
           </span>
           <span className="small">

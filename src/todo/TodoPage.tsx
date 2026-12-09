@@ -86,7 +86,7 @@ export function TaskRow({ t, onOpen }: { t: Task; onOpen: (t: Task) => void }) {
       </button>
       <button type="button" className="task-main" onClick={() => onOpen(t)}>
         <span className="task-title">
-          {t.star && <span style={{ color: "#fff1a8" }}>★ </span>}
+          {t.star && <span style={{ color: "var(--lilac)" }}>★ </span>}
           {t.title}
         </span>
         {(t.at || late || t.remind != null || t.repeat) && (
@@ -125,7 +125,7 @@ export function TodayTasks({ limit = 6, onOpen }: { limit?: number; onOpen?: (t:
         </p>
       )}
       {list.length > limit && (
-        <Link to="/todo" className="small" style={{ fontWeight: 650 }}>
+        <Link to="/todo" className="small" style={{ fontWeight: 600 }}>
           {list.length - limit} more
         </Link>
       )}

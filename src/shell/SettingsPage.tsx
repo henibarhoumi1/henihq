@@ -209,7 +209,7 @@ function Notifications() {
         must(await supabase.from("settings").select("notify").single()) as {
           notify: { tasks?: boolean; money?: boolean; hour?: number };
         }
-      ).notify,
+      ).notify ?? {},
   });
   useEffect(() => {
     void pushState().then(setState);

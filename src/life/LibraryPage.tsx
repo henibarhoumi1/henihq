@@ -103,7 +103,7 @@ export function LibraryPage() {
             className={"chip" + (kind === k.id ? " on" : "")}
             onClick={() => setKind(k.id)}
           >
-            {k.name} <span style={{ opacity: 0.7 }}>{counts[k.id]}</span>
+            {k.name} <span className="count">{counts[k.id]}</span>
           </button>
         ))}
       </div>
@@ -134,7 +134,7 @@ export function LibraryPage() {
               <button type="button" className="libmain" onClick={() => setEdit(i)}>
                 <Thumb name={i.name} icon={i.icon} url={i.url} size={44} />
                 <span style={{ minWidth: 0 }}>
-                  <span style={{ display: "block", fontWeight: 650 }}>{i.name}</span>
+                  <span style={{ display: "block", fontWeight: 600 }}>{i.name}</span>
                   <span className="small">
                     {LIB_KINDS.find((k) => k.id === i.kind)?.name}
                     {i.price ? ` · ${i.price}` : ""}

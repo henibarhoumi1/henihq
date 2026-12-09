@@ -1,3 +1,4 @@
+import { Empty } from "@/components/Empty";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -68,8 +69,8 @@ export function VenturesPage() {
     <>
       <div className="head">
         <div className="t">
-          <div className="label">Work</div>
-          <h1 className="big">Business machine</h1>
+          <div className="label">Brain</div>
+          <h1 className="big">Business ideas</h1>
           <p className="lede">
             Drop an idea in. It asks the questions that make it a business: customers, offer, operations, costs,
             paperwork, profit, and the next step.
@@ -123,20 +124,30 @@ export function VenturesPage() {
         </div>
       ) : (
         <>
-          {list.length === 0 && !open && (
-            <div className="panel">
-              <h2 className="sec">No ideas yet</h2>
-              <p style={{ margin: 0 }}>
-                Next time one hits, put it here before it fades. Five minutes of questions tells you if it's worth a
-                weekend.
-              </p>
+          {list.length === 0 && !open ? (
+            <Empty
+              icon="venture"
+              title="No ideas yet"
+              action={
+                <button type="button" className="btn dark" onClick={() => setOpen(true)}>
+                  New idea
+                </button>
+              }
+            >
+              Next time one hits, put it here before it fades. Five minutes of questions tells you if it's worth a
+              weekend.
+            </Empty>
+          ) : (
+            <div className="cardgrid">
+              {active.map((v) => (
+                <VentureCard key={v.id} v={v} />
+              ))}
+              <button type="button" className="add-tile" onClick={() => setOpen(true)}>
+                + New idea
+                <span>Customers, offer, costs, paperwork, profit: answered one at a time.</span>
+              </button>
             </div>
           )}
-          <div className="cardgrid">
-            {active.map((v) => (
-              <VentureCard key={v.id} v={v} />
-            ))}
-          </div>
           {shelf.length > 0 && (
             <>
               <h2 className="sec">On the shelf</h2>
@@ -161,7 +172,7 @@ function VentureCard({ v }: { v: Venture }) {
       <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
         <Thumb name={v.name} icon={v.icon} size={44} />
         <span style={{ minWidth: 0 }}>
-          <span style={{ display: "block", fontWeight: 650, fontSize: 16 }}>{v.name}</span>
+          <span style={{ display: "block", fontWeight: 600, fontSize: 16 }}>{v.name}</span>
           <span className="small">
             {STAGES.find((s) => s.id === v.stage)?.name} · updated{" "}
             {new Date(v.updated_at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
@@ -480,7 +491,7 @@ export function VentureScreen() {
               <p style={{ margin: 0 }}>{s.intro}</p>
               {s.qs.map((qq) => (
                 <label key={qq.id} className="field qa">
-                  <span style={{ fontSize: 15, color: "var(--ink)", fontWeight: 650 }}>
+                  <span style={{ fontSize: 16, color: "var(--ink)", fontWeight: 600 }}>
                     {qq.q}
                     {qq.key && (
                       <span className="tag" style={{ marginLeft: 8 }}>
@@ -489,7 +500,7 @@ export function VentureScreen() {
                     )}
                   </span>
                   {qq.hint && (
-                    <span className="small" style={{ fontWeight: 500 }}>
+                    <span className="small" style={{ fontWeight: 600 }}>
                       {qq.hint}
                     </span>
                   )}
@@ -675,7 +686,7 @@ function Production({ v, setModel }: { v: Venture; setModel: (p: Partial<Model>)
       </div>
       <div className="kv">
         <span>One {m.unit || "unit"} costs</span>
-        <b className="num" style={{ fontSize: 22 }}>
+        <b className="num" style={{ fontSize: 20 }}>
           {u.total.toLocaleString("en-US", { maximumFractionDigits: 2 })} TND
         </b>
       </div>
@@ -841,7 +852,7 @@ function Numbers({ v, setModel }: { v: Venture; setModel: (p: Partial<Model>) =>
                 {e.scenarios.map((s) => (
                   <th key={s.name}>
                     {s.name}
-                    <span className="small" style={{ display: "block", fontWeight: 500 }}>
+                    <span className="small" style={{ display: "block", fontWeight: 600 }}>
                       {s.units} sold
                     </span>
                   </th>
@@ -913,7 +924,7 @@ function Numbers({ v, setModel }: { v: Venture; setModel: (p: Partial<Model>) =>
               <div
                 style={{
                   height: `${(Math.abs(x.cash) / maxAbs) * 50}%`,
-                  background: x.cash >= 0 ? "#b9f2cf" : "rgba(255,176,168,0.6)",
+                  background: x.cash >= 0 ? "var(--mint)" : "rgba(255,176,168,0.6)",
                   borderRadius: 6,
                   alignSelf: "stretch",
                   marginTop: x.cash >= 0 ? "auto" : "50%",
