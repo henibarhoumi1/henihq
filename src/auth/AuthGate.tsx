@@ -37,6 +37,8 @@ export function AuthGate({ children }: { children: ReactNode }) {
         throw claim.error;
       }
       const { data, error } = await supabase.rpc("lock_status");
+      // Before the database has the new lock (an older database), the password alone opens HQ, as before.
+      if (error && (error.code === "PGRST202" || /lock_status/.test(error.message))) { setStage("in"); return; }
       if (error) throw error;
       const s = data as Status;
       setStatus(s);
