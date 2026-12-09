@@ -1276,21 +1276,16 @@ as $$ update public.trusted_devices set last_seen = now()
 revoke all on function public.lock_status(), public.set_lock(text, text, text, text), public.unlock_device(text, text, text), public.my_devices(), public.forget_device(uuid), public.device_seen(), public.device_ok() from public, anon;
 grant execute on function public.lock_status(), public.set_lock(text, text, text, text), public.unlock_device(text, text, text), public.my_devices(), public.forget_device(uuid), public.device_seen(), public.device_ok() to authenticated;
 
--- Files: the storage service doesn't pass HQ's device header, so photos and receipts stay owner-only.
-drop policy if exists receipts_owner on storage.objects;
-drop policy if exists training_owner on storage.objects;
-drop policy if exists gallery_owner on storage.objects;
-create policy receipts_owner on storage.objects for all to authenticated
+-- Files: the storage service doesn't pass HQ's device header, so photos and receipts stay owner-only
+-- (added alongside the older rules, which they widen).
+create policy receipts_owner_files on storage.objects for all to authenticated
   using (bucket_id = 'receipts' and public.is_owner()) with check (bucket_id = 'receipts' and public.is_owner());
-create policy training_owner on storage.objects for all to authenticated
+create policy training_owner_files on storage.objects for all to authenticated
   using (bucket_id = 'training' and public.is_owner()) with check (bucket_id = 'training' and public.is_owner());
-create policy gallery_owner on storage.objects for all to authenticated
+create policy gallery_owner_files on storage.objects for all to authenticated
   using (bucket_id = 'gallery' and public.is_owner()) with check (bucket_id = 'gallery' and public.is_owner());
 
 -- ── Money ─────────────────────────────────────────────────────────────────────────────────────────
-alter table public.entries drop constraint if exists entries_method_check;
-alter table public.entries add constraint entries_method_check
-  check (method in ('', 'cash', 'transfer', 'card', 'cheque', 'd17', 'flouci', 'konnect', 'wafacash', 'western_union', 'paypal', 'other'));
 
 -- A small picture for things: an uploaded image shrunk on the device (data URL) or a web address.
 alter table public.accounts add column icon text not null default '' check (char_length(icon) <= 150000);
@@ -1437,3 +1432,7 @@ alter table public.foods
   add column photo text not null default '' check (char_length(photo) <= 300000),
   add column makes integer check (makes between 1 and 100),
   add column minutes integer check (minutes between 0 and 2000);
+-- Wafacash, Western Union and PayPal as payment methods.
+alter table public.entries drop constraint if exists entries_method_check;
+alter table public.entries add constraint entries_method_check
+  check (method in ('', 'cash', 'transfer', 'card', 'cheque', 'd17', 'flouci', 'konnect', 'wafacash', 'western_union', 'paypal', 'other'));
