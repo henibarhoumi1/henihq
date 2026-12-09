@@ -548,3 +548,6 @@ a.libcard:hover, .libcard:hover { background: rgba(255, 255, 255, 0.06); color: 
   .head > div:last-child:not(.t)::-webkit-scrollbar { display: none; }
   .head > div:last-child:not(.t) > * { flex-shrink: 0; }
 }
+
+/* Opened from the home screen: keep clear of the notch and clock. */
+@media (max-width: 760px) { .main { padding-top: calc(24px + env(safe-area-inset-top)); } }
