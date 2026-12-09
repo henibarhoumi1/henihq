@@ -106,3 +106,32 @@ do $$ begin
   if (select count(*) from public.leads where source = 'website') <> 3 then raise exception 'website leads wrong'; end if;
   if exists (select 1 from public.leads where name = 'Bot') then raise exception 'bot got in'; end if;
 end $$;
+
+-- 9. Mind: links are stored once per pair; suggestions find close meaning and skip what's linked or
+--    turned down; the collision pairs notes months apart; a stranger sees nothing.
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a', 'aal2');
+do $$ declare n1 uuid; n2 uuid; n3 uuid; n4 uuid; c record; begin
+  insert into public.notes (title, embedding, created_at) values ('Old boxers of Bab Jdid', array[1,0.1,0], now() - interval '9 months') returning id into n1;
+  insert into public.notes (title, embedding) values ('Everyday people, not athletes', array[0.8,0.5,0]) returning id into n2;
+  insert into public.notes (title, embedding, tags) values ('Studio by the sea', array[0,0,1], '{dream}') returning id into n3;
+  insert into public.notes (title, tags) values ('Darkroom', '{dream}') returning id into n4;
+  if (select count(*) from public.link_suggestions(n1)) <> 1 or (select id from public.link_suggestions(n1)) <> n2 then raise exception 'meaning suggestion wrong'; end if;
+  if (select reason from public.link_suggestions(n1)) not like '%months apart%' then raise exception 'reason missing'; end if;
+  if (select id from public.link_suggestions(n4)) <> n3 then raise exception 'tag suggestion wrong'; end if;
+  select * into c from public.collision(current_date);
+  if c.a is null or least(c.a, c.b) <> least(n1, n2) then raise exception 'no collision'; end if;
+  perform public.link_note(n2, n1, 'linked');
+  perform public.link_note(n1, n2, 'linked');
+  if (select count(*) from public.note_links) <> 1 then raise exception 'link stored twice'; end if;
+  if exists (select 1 from public.link_suggestions(n1)) then raise exception 'linked still suggested'; end if;
+  if exists (select 1 from public.collision(current_date)) then raise exception 'linked still collides'; end if;
+  update public.notes set title = 'Old boxers' where id = n1;
+  if (select embedding from public.notes where id = n1) is not null then raise exception 'stale fingerprint kept'; end if;
+  insert into public.checkins (day, mood, habits) values (current_date, 4, '{"s": 1}');
+end $$;
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000b', 'aal2');
+do $$ begin
+  if (select count(*) from public.notes) + (select count(*) from public.checkins) <> 0 then raise exception 'stranger reads mind'; end if;
+end $$;
+reset role;

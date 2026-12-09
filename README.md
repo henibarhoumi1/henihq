@@ -24,7 +24,14 @@ Cloudflare Worker that serves the app.
   sent by WhatsApp, email or Instagram (logged automatically), outreach sessions through everyone due,
   won → client → quote. Inquiries from henibarhoumi.com/contact arrive here.
 
-Next: Mind (Brain graph), Studio, Vault. The plan and designs are on the
+- **Brain**: every idea, thought, decision, goal, dream and journal page as a graph (Obsidian-style), people
+  from Contacts in it too; suggested links between notes close in meaning (Supabase's built-in gte-small
+  model, run inside Supabase by `supabase/functions/embed`), shared tags or people; a daily collision of two
+  notes written months apart.
+- **Journal**: daily check-in (mood, energy, anxiety, sleep, habits you name), decisions you come back to
+  judge, goals and dreams, and plain-sentence patterns (sleep, training, habits, spending against mood).
+
+Next: (Brain graph), Studio, Vault. The plan and designs are on the
 "Heni Office — Design" board.
 
 ## Work on it

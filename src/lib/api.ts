@@ -3,7 +3,7 @@ import { must, supabase } from "./supabase";
 import type { Account, Bucket, Entry } from "./money";
 
 export interface Category { id: string; name: string; kind: "in" | "out"; position: number }
-export interface Settings { base_currency: string; fx: Record<string, number>; safe_buffer: number }
+export interface Settings { base_currency: string; fx: Record<string, number>; safe_buffer: number; habits: { key: string; name: string; unit: string }[] }
 export interface Goal { id: string; title: string; target: number; target_on: string | null; auto_pct: number; note: string; archived: boolean; position: number }
 export interface GoalMove { id: string; goal_id: string; amount: number; on_date: string; note: string }
 export interface Scenario { id: string; name: string; income: number; buckets: Bucket[]; position: number }
@@ -22,7 +22,7 @@ const num = <T extends object>(rows: T[], keys: (keyof T)[]) =>
 
 export const useSettings = () =>
   useQuery({ queryKey: ["settings"], queryFn: async () => {
-    const s = must(await supabase.from("settings").select("base_currency, fx, safe_buffer").single()) as Settings;
+    const s = must(await supabase.from("settings").select("base_currency, fx, safe_buffer, habits").single()) as Settings;
     return { ...s, safe_buffer: Number(s.safe_buffer) };
   } });
 

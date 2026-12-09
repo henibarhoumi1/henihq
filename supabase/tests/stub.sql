@@ -10,3 +10,8 @@ create function auth.jwt() returns jsonb language sql stable as $$ select coales
 create table storage.buckets (id text primary key, name text, public boolean);
 create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text, name text);
 alter table storage.objects enable row level security;
+-- pgvector stand-in: vectors as float8[], cosine distance as the <=> operator.
+create function extensions.cosine_distance(a float8[], b float8[]) returns float8 language sql immutable as $$
+  select 1 - sum(x * y) / (sqrt(sum(x * x)) * sqrt(sum(y * y))) from unnest(a, b) as t(x, y)
+$$;
+create operator extensions.<=> (leftarg = float8[], rightarg = float8[], function = extensions.cosine_distance);

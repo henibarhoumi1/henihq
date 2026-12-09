@@ -80,6 +80,7 @@ function Palette({ onClose }: { onClose: () => void }) {
   const nav = useNavigate();
   const hits = useMemo(() => {
     const actions: Item[] = [
+      { to: "/brain?capture=1", name: "Capture a thought" },
       { to: "/money?add=out", name: "Add an expense" },
       { to: "/money?add=in", name: "Add income" },
       { to: "/invoices/new", name: "New invoice" },

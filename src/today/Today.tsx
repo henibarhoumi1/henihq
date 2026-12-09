@@ -1,7 +1,10 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { fmt, fmtExact } from "@/lib/money";
+import { fmt, fmtExact, iso } from "@/lib/money";
+import { useCheckins, useNotes } from "@/mind/api";
+import { useCheckinSave } from "@/mind/JournalPage";
+import { Collision } from "@/mind/BrainPage";
 import { must, supabase } from "@/lib/supabase";
 import { shortDate, useMoney, weekday } from "@/money/useMoney";
 import { useSessions, useWorkouts } from "@/training/api";
@@ -56,6 +59,8 @@ export function Today() {
         <CheckIn />
       </section>
 
+      <BrainToday />
+
       {(follow.length > 0 || touch.length > 0) && (
         <section>
           <div className="sec-head"><h2 className="sec">Follow-ups</h2><Link to={follow.length ? "/leads/session" : "/contacts"} className="small">{follow.length ? "Start outreach" : "Contacts"}</Link></div>
@@ -94,11 +99,12 @@ export function Today() {
   );
 }
 
-/** Mood for today, kept on this device until the Mind module stores check-ins. */
+/** Today's mood, saved to the journal's check-in. */
 function CheckIn() {
-  const key = `hq.mood.${new Date().toISOString().slice(0, 10)}`;
-  const [mood, setMood] = useState<number | null>(() => { try { return Number(localStorage.getItem(key)) || null; } catch { return null; } });
-  const pick = (n: number) => { setMood(n); try { localStorage.setItem(key, String(n)); } catch { /* storage off */ } };
+  const day = iso(new Date());
+  const mood = useCheckins(3).data?.find((c) => c.day === day)?.mood ?? null;
+  const save = useCheckinSave();
+  const pick = (n: number) => void save(day, { mood: n });
   return (
     <div>
       <span className="label">Check-in</span>
@@ -132,4 +138,12 @@ function TrainingToday() {
         : <Link to="/training" className="btn" style={{ alignSelf: "flex-start", marginTop: 8 }}>Training</Link>}
     </div>
   );
+}
+
+function BrainToday() {
+  const notes = useNotes().data ?? [];
+  const byId = Object.fromEntries(notes.map((n) => [n.id, n]));
+  const nav = useNavigate();
+  if (notes.length < 6) return null;
+  return <Collision byId={byId} onOpen={() => nav("/brain")} />;
 }

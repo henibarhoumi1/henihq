@@ -18,10 +18,12 @@ import { LibraryPage } from "./training/LibraryPage";
 import { WorkoutBuilder } from "./training/WorkoutBuilder";
 import { SessionPage } from "./training/SessionPage";
 import { ContactsPage } from "./work/ContactsPage";
+import { BrainPage } from "./mind/BrainPage";
+import { JournalPage } from "./mind/JournalPage";
 import { LeadsPage, OutreachSession } from "./work/LeadsPage";
 
 const qc = new QueryClient({ defaultOptions: { queries: { staleTime: 30_000, retry: 1 } } });
-const soon = ["productions", "brain", "journal", "nutrition", "pages", "whiteboards", "gallery", "vault"];
+const soon = ["productions", "nutrition", "pages", "whiteboards", "gallery", "vault"];
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
@@ -38,6 +40,8 @@ createRoot(document.getElementById("root")!).render(
                 <Route element={<Shell />}>
                   <Route path="training" element={<TrainingPage />} />
                   <Route path="contacts" element={<ContactsPage />} />
+                  <Route path="brain" element={<BrainPage />} />
+                  <Route path="journal" element={<JournalPage />} />
                   <Route path="leads" element={<LeadsPage />} />
                   <Route path="leads/session" element={<OutreachSession />} />
                   <Route path="training/library" element={<LibraryPage />} />

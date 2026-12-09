@@ -5,6 +5,9 @@ H="-h /tmp/pgd -p 5433 -U postgres -v ON_ERROR_STOP=1 -q"
 D=$(dirname "$0")
 psql $H -c "drop database if exists office_test" -c "create database office_test"
 psql $H -d office_test -f "$D/stub.sql"
-for f in "$D"/../migrations/*.sql; do psql $H -d office_test -f "$f"; done
+# pgvector isn't installed locally: vectors become float8[] (see stub.sql).
+for f in "$D"/../migrations/*.sql; do
+  sed -e '/create extension if not exists vector/d' -e 's/extensions\.vector(384)/float8[]/g' "$f" | psql $H -d office_test -f -
+done
 psql $H -d office_test -f "$D/rules.sql"
 echo "all checks passed"
