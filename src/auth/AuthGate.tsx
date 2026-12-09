@@ -30,7 +30,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
       if (!live) return;
       if (aal?.currentLevel === "aal2") setStage("in");
       else if (aal?.nextLevel === "aal2") setStage("verify");
-      else setStage("enrol");
+      else setStage(laterSet() ? "in" : "enrol");
       } catch { if (live) setStage("claim"); }
     })();
     return () => { live = false; };
@@ -45,6 +45,11 @@ export function AuthGate({ children }: { children: ReactNode }) {
   if (stage === "verify") return <Verify onDone={() => setStage("in")} />;
   return <>{children}</>;
 }
+
+// "Later" for 2-step: remembered on this browser only, until it's turned on.
+const LATER = "hq.mfa.later";
+function laterSet(): boolean { try { return localStorage.getItem(LATER) === "1"; } catch { return false; } }
+export function setLater(on: boolean) { try { on ? localStorage.setItem(LATER, "1") : localStorage.removeItem(LATER); } catch { /* storage off */ } }
 
 function Box({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -119,6 +124,11 @@ function Enrol({ onDone }: { onDone: () => void }) {
         <label className="field"><span>6-digit code</span><input className="input num" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} required /></label>
         {msg && <p className="err" role="alert">{msg}</p>}
         <button className="btn dark" disabled={!factorId || code.length !== 6}>Turn on</button>
+        <button type="button" className="btn" onClick={async () => {
+          if (factorId) await supabase.auth.mfa.unenroll({ factorId });
+          setLater(true); onDone();
+        }}>Skip for now</button>
+        <p className="small">Until it's on, your password alone opens HQ. You can turn it on any time from the menu.</p>
       </form>
     </div>
   );

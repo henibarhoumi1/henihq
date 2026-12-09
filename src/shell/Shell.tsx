@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { supabase } from "@/lib/supabase";
+import { setLater } from "@/auth/AuthGate";
 
 interface Item { to: string; name: string; group?: string }
 export const NAV: Item[] = [
@@ -55,7 +56,10 @@ export function Shell() {
             <NavLink key={g.to} to={g.to} end className={({ isActive }) => (isActive ? "active" : "")}>{g.name}</NavLink>
           ))}
         </nav>
-        <div className="foot"><button type="button" className="btn small" onClick={() => supabase.auth.signOut()}>Sign out</button></div>
+        <div className="foot" style={{ display: "flex", flexDirection: "column", gap: 8, alignItems: "flex-start" }}>
+          <TwoStep />
+          <button type="button" className="btn small" onClick={() => supabase.auth.signOut()}>Sign out</button>
+        </div>
       </aside>
       <main className="main"><Outlet /></main>
       <nav className="tabbar" aria-label="Main">
@@ -108,4 +112,12 @@ function Palette({ onClose }: { onClose: () => void }) {
       </div>
     </>
   );
+}
+
+/** Shown while 2-step is off: one tap brings back the setup screen. */
+function TwoStep() {
+  const [off, setOff] = useState(false);
+  useEffect(() => { supabase.auth.mfa.listFactors().then(({ data }) => setOff(!data?.totp.some((f) => f.status === "verified"))); }, []);
+  if (!off) return null;
+  return <button type="button" className="btn small line" onClick={() => { setLater(false); location.reload(); }}>Turn on 2-step</button>;
 }
