@@ -21,6 +21,34 @@ async function zxing() {
   return new BrowserMultiFormatReader(hints);
 }
 
+/** A fast reader for the live camera on phones without a built-in detector (iPhone): only the strip inside
+ * the frame is read, shrunk to a small size, so an old phone reads several frames a second. */
+async function stripReader() {
+  const [{ HTMLCanvasElementLuminanceSource }, lib] = await Promise.all([import("@zxing/browser"), import("@zxing/library")]);
+  const mk = (hard: boolean) => {
+    const h = new Map(); h.set(lib.DecodeHintType.POSSIBLE_FORMATS, [lib.BarcodeFormat.EAN_13, lib.BarcodeFormat.EAN_8, lib.BarcodeFormat.UPC_A, lib.BarcodeFormat.UPC_E]);
+    if (hard) h.set(lib.DecodeHintType.TRY_HARDER, true);
+    return { r: new lib.MultiFormatOneDReader(h), h };
+  };
+  const fast = mk(false), hard = mk(true);
+  const c = document.createElement("canvas"); const g = c.getContext("2d", { willReadFrequently: true })!;
+  let n = 0;
+  return (v: HTMLVideoElement): string | null => {
+    const vw = v.videoWidth, vh = v.videoHeight; if (!vw || !vh) return null;
+    // The frame on screen, mapped onto the camera picture (the video fills the screen, cropped at the edges).
+    const box = v.getBoundingClientRect(); const k = Math.max(box.width / vw, box.height / vh);
+    const fw = Math.min(box.width * 0.78, 420) * 1.15 / k, fh = Math.min(box.width * 0.42, 220) * 1.3 / k;
+    const sx = Math.max(0, (vw - fw) / 2), sy = Math.max(0, (vh - fh) / 2), sw = Math.min(vw, fw), sh = Math.min(vh, fh);
+    const W = 720, H = Math.round((W * sh) / sw); c.width = W; c.height = H;
+    g.drawImage(v, sx, sy, sw, sh, 0, 0, W, H);
+    const use = ++n % 3 === 0 ? hard : fast;
+    try {
+      const bmp = new lib.BinaryBitmap(new lib.HybridBinarizer(new HTMLCanvasElementLuminanceSource(c)));
+      return use.r.decode(bmp, use.h).getText();
+    } catch { return null; }
+  };
+}
+
 /** Reads a barcode from a photo (for when the live camera isn't allowed). */
 export async function scanPhoto(file: File): Promise<string | null> {
   const bmp = await createImageBitmap(file);
@@ -38,7 +66,7 @@ export function LiveScanner({ onCode, onClose }: { onCode: (code: string) => voi
   const [torch, setTorch] = useState<null | boolean>(null);
   const stream = useRef<MediaStream | null>(null);
   useEffect(() => {
-    let alive = true, raf = 0, last = "", stopZx: (() => void) | null = null;
+    let alive = true, raf = 0, last = "";
     const done = (code: string) => {
       if (!validBarcode(code)) return;
       if (code !== last) { last = code; return; } // seen once: wait for a second read
@@ -46,7 +74,7 @@ export function LiveScanner({ onCode, onClose }: { onCode: (code: string) => voi
     };
     (async () => {
       try {
-        const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 }, advanced: [{ focusMode: "continuous" } as MediaTrackConstraintSet] }, audio: false });
+        const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 }, advanced: [{ focusMode: "continuous" } as MediaTrackConstraintSet] }, audio: false });
         if (!alive) { s.getTracks().forEach((t) => t.stop()); return; }
         stream.current = s;
         const track = s.getVideoTracks()[0];
@@ -63,15 +91,19 @@ export function LiveScanner({ onCode, onClose }: { onCode: (code: string) => voi
           };
           void loop();
         } else {
-          const reader = await zxing();
-          const ctl = await reader.decodeFromVideoElement(v, (res) => { if (res && alive) done(res.getText()); });
-          stopZx = () => ctl.stop();
+          const read = await stripReader();
+          const loop = () => {
+            if (!alive) return;
+            const code = read(v); if (code) done(code);
+            if (alive) raf = window.setTimeout(loop, 60) as unknown as number;
+          };
+          loop();
         }
       } catch (e) {
         setMsg((e as Error).name === "NotAllowedError" ? "Camera access is off. Allow it in the browser settings, or use a photo." : "No camera here. Use a photo of the barcode, or type the numbers.");
       }
     })();
-    return () => { alive = false; clearTimeout(raf); stopZx?.(); stream.current?.getTracks().forEach((t) => t.stop()); };
+    return () => { alive = false; clearTimeout(raf); stream.current?.getTracks().forEach((t) => t.stop()); };
   }, [onCode]);
   async function toggleTorch() {
     const t = stream.current?.getVideoTracks()[0]; if (!t) return;
@@ -79,7 +111,7 @@ export function LiveScanner({ onCode, onClose }: { onCode: (code: string) => voi
   }
   return (
     <div className="scanner" role="dialog" aria-label="Scan a barcode">
-      <video ref={video} playsInline muted />
+      <video ref={video} playsInline muted autoPlay />
       <div className="scan-frame"><span /></div>
       <div className="scan-bar">
         <span>{msg}</span>
