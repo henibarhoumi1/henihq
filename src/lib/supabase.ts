@@ -1,7 +1,8 @@
 import { createClient } from "@supabase/supabase-js";
 
-const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
-const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
+// HQ's own project. Both values are public by design (they ship to every browser); build variables override them.
+const url = (import.meta.env.VITE_SUPABASE_URL as string | undefined) || "https://fbkocnopyalltlluddvv.supabase.co";
+const key = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined) || "sb_publishable_nVkIPEP8Haoei4KHD1YHdQ_MSPKSSN9";
 
 export const configured = Boolean(url && key);
 

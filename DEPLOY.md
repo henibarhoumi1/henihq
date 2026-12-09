@@ -1,6 +1,6 @@
 # Putting HQ online
 
-## 1. Supabase
+## 1. Supabase (done: project heni-hq, Frankfurt, schema applied)
 1. Pause the `gecko-testing` project (Project settings > General > Pause) to free a free-plan slot.
 2. New project `heni-hq`, region Frankfurt. Save the database password in a password manager.
 3. SQL Editor > paste all of `supabase/setup.sql` > Run, once.
@@ -12,8 +12,7 @@
 ## 2. Cloudflare
 1. Workers & Pages > Create > Import a repository > this repo. Build `npm run build`, deploy
    `npx wrangler deploy` (worker `heni-hq`).
-2. Build variables: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`. Also put both in `wrangler.jsonc` vars for
-   the daily keep-alive.
+2. No build variables needed: the project URL and publishable key are already in the code and `wrangler.jsonc`.
 3. Settings > Domains & Routes > custom domain `hq.henibarhoumi.com`.
 
 ## 3. First sign-in
