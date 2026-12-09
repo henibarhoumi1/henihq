@@ -8,6 +8,9 @@ import { useSessions, useWorkouts } from "@/training/api";
 import { useExercises } from "@/training/library";
 import { nextWorkout } from "@/training/model";
 import { useStart } from "@/training/TrainingPage";
+import { useContacts } from "@/lib/api";
+import { useLeads } from "@/work/api";
+import { dueContacts, dueLeads } from "@/work/model";
 
 function useClock() {
   const [now, setNow] = useState(new Date());
@@ -27,7 +30,11 @@ export function Today() {
   const due = invoices.data ?? [];
   const late = due.filter((i) => i.due_on && i.due_on < m.today);
   const bills = m.planned.filter((e) => e.kind === "out").sort((a, b) => ((a.due_on ?? "") < (b.due_on ?? "") ? -1 : 1)).slice(0, 4);
-  const things = [late.length ? `${late.length} late invoice${late.length > 1 ? "s" : ""}` : "", bills.length ? `${bills.length} bill${bills.length > 1 ? "s" : ""} coming` : ""].filter(Boolean);
+  const leads = useLeads().data ?? [];
+  const contacts = useContacts().data ?? [];
+  const follow = dueLeads(leads, m.today);
+  const touch = dueContacts(contacts, m.today);
+  const things = [follow.length ? `${follow.length} follow-up${follow.length > 1 ? "s" : ""}` : "", late.length ? `${late.length} late invoice${late.length > 1 ? "s" : ""}` : "", bills.length ? `${bills.length} bill${bills.length > 1 ? "s" : ""} coming` : ""].filter(Boolean);
 
   return (
     <>
@@ -48,6 +55,18 @@ export function Today() {
         <TrainingToday />
         <CheckIn />
       </section>
+
+      {(follow.length > 0 || touch.length > 0) && (
+        <section>
+          <div className="sec-head"><h2 className="sec">Follow-ups</h2><Link to={follow.length ? "/leads/session" : "/contacts"} className="small">{follow.length ? "Start outreach" : "Contacts"}</Link></div>
+          {follow.slice(0, 4).map((l) => (
+            <Link key={l.id} to="/leads" className="row"><div className="r-main"><div className="r-title">{l.company || l.name}</div><div className="r-sub">{l.next_action || "Reach out"} · {l.source}</div></div><span className="tag">{l.next_on && l.next_on < m.today ? "LATE" : l.stage === "new" ? "NEW" : "TODAY"}</span></Link>
+          ))}
+          {touch.slice(0, 3).map((c) => (
+            <Link key={c.id} to="/contacts" className="row"><div className="r-main"><div className="r-title">{c.name}</div><div className="r-sub">Keep in touch · every {c.keep_in_touch_days} days</div></div><span className="label">CATCH UP</span></Link>
+          ))}
+        </section>
+      )}
 
       <section className="two">
         <div>

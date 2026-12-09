@@ -18,7 +18,13 @@ Cloudflare Worker that serves the app.
   photo; a workout builder; session mode for the phone (last time's numbers, suggested weight, rest timer,
   works without signal, screen stays on); records and progress per exercise.
 
-Next: Work (Leads, Contacts), Mind (Brain graph), Studio, Vault. The plan and designs are on the
+- **Contacts**: everyone in one place with roles, day rates, keep-in-touch rhythm, birthdays; WhatsApp,
+  email and Instagram in one tap.
+- **Leads**: board and list from New to Won, follow-up dates, message templates filled with their name and
+  sent by WhatsApp, email or Instagram (logged automatically), outreach sessions through everyone due,
+  won → client → quote. Inquiries from henibarhoumi.com/contact arrive here.
+
+Next: Mind (Brain graph), Studio, Vault. The plan and designs are on the
 "Heni Office — Design" board.
 
 ## Work on it

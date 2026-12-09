@@ -10,6 +10,7 @@ export interface Scenario { id: string; name: string; income: number; buckets: B
 export interface Contact {
   id: string; name: string; company: string; tags: string[]; role: string; email: string; phone: string;
   instagram: string; city: string; address: string; tax_id: string; notes: string;
+  keep_in_touch_days: number | null; last_contact_on: string | null; birthday: string | null; day_rate: number | null; how_met: string;
 }
 export interface Recurring {
   id: string; title: string; kind: "in" | "out"; amount: number; currency: string; account_id: string | null;

@@ -35,6 +35,12 @@ export function InvoiceEditor() {
     } else if (existing.data) setD(existing.data as Draft);
   }, [id, seller, existing.data, d, params]);
 
+  // Opened from a contact or a won lead: that client, filled in.
+  const wanted = params.get("contact");
+  useEffect(() => {
+    if (d && !d.id && wanted && !d.contact_id) { const c = contacts.find((x) => x.id === wanted); if (c) pickClient(c); }
+  });
+
   if (!d || !seller) return <p className="label">Opening…</p>;
   const t = totals(d.lines, d.taxes);
   const set = (p: Partial<Draft>) => setD({ ...d, ...p });

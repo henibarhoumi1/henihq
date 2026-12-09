@@ -86,3 +86,23 @@ reset role;
 select pg_temp.as_user('00000000-0000-0000-0000-00000000000b', 'aal2');
 do $$ begin if (select count(*) from public.sessions) <> 0 then raise exception 'stranger reads sessions'; end if; end $$;
 reset role;
+
+-- 8. Website form: a signed-out visitor adds one lead, can't read leads, and can't flood it.
+set role anon;
+do $$ begin
+  perform public.submit_inquiry('Amira', 'amira@brand.example', '', 'Campaign', '10k', 'We need a spring film');
+  perform public.submit_inquiry('Bot', 'bot@x.example', '', '', '', 'spam', 'filled');
+  begin perform public.submit_inquiry('X', 'not-an-email', '', '', '', 'hi'); raise exception 'bad email accepted';
+  exception when invalid_parameter_value then null; end;
+  perform public.submit_inquiry('Amira', 'amira@brand.example', '', '', '', 'again');
+  perform public.submit_inquiry('Amira', 'amira@brand.example', '', '', '', 'again');
+  begin perform public.submit_inquiry('Amira', 'amira@brand.example', '', '', '', 'fourth'); raise exception 'flood allowed';
+  exception when program_limit_exceeded then null; end;
+  begin perform count(*) from public.leads; raise exception 'anon reads leads';
+  exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+do $$ begin
+  if (select count(*) from public.leads where source = 'website') <> 3 then raise exception 'website leads wrong'; end if;
+  if exists (select 1 from public.leads where name = 'Bot') then raise exception 'bot got in'; end if;
+end $$;
