@@ -1,0 +1,40 @@
+# HQ
+
+Heni Barhoumi's back office, at hq.henibarhoumi.com. Private: one owner, 2-step sign-in, every row locked
+to that owner in the database itself.
+
+Same building blocks as gecko-ops: React, TypeScript and Vite, Supabase for data and sign-in, and a
+Cloudflare Worker that serves the app.
+
+## Built so far
+- **Today**: safe to spend, money due, bills coming, a check-in.
+- **Money**: accounts in any currency, entries in and out with receipt photos, a split-this-month planner
+  with sliders and saved setups that become budgets, goals with pace and dates, income by hat
+  (Freelance, Gecko, Agency work, Personal).
+- **Invoices and quotes**: English or French, TND with VAT, stamp duty and withholding, or EUR/USD.
+  PDF, a private link for the client, WhatsApp, quote → invoice, paid → income recorded automatically.
+
+Next: Training, Work (Leads, Contacts), Mind (Brain graph), Studio, Vault. The plan and designs are on the
+"Heni Office — Design" board.
+
+## Work on it
+```sh
+cp .env.example .env.local   # project URL and anon key
+npm install
+npm run dev
+npm test                     # money and invoice arithmetic
+npm run test:db              # database rules on a local Postgres 16 (port 5433)
+```
+
+## Where things live
+```
+src/lib/money.ts        every money calculation, tested
+src/invoices/model.ts   invoice totals and the words in EN/FR, tested
+src/auth/AuthGate.tsx   sign in → claim → 2-step
+supabase/migrations/    the database, one file per change; setup.sql = all of them
+supabase/tests/         rules: who can read and write what
+worker/index.ts         serves the app, daily keep-alive
+```
+
+## Putting it online
+See DEPLOY.md.

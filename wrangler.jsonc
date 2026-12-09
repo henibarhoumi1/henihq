@@ -1,0 +1,13 @@
+// Cloudflare Workers: worker/index.ts in front of the built app in dist/.
+// SUPABASE_URL and SUPABASE_ANON_KEY are public values (the same ones the app ships to every browser);
+// they're filled in once the Supabase project exists.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "heni-hq",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./dist", "binding": "ASSETS", "not_found_handling": "single-page-application" },
+  "vars": { "SUPABASE_URL": "", "SUPABASE_ANON_KEY": "" },
+  "triggers": { "crons": ["41 3 * * *"] },
+  "observability": { "enabled": true }
+}

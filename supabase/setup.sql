@@ -1,0 +1,407 @@
+-- Heni Office, foundation. One person owns this database: the first account that claims it.
+-- Every table is readable and writable only by that person, and only after the 2-step check once a
+-- factor is enrolled (aal2). Nobody else, signed in or not, can read a row.
+
+create extension if not exists pgcrypto with schema extensions;
+
+create table public.office_owner (
+  id boolean primary key default true check (id),
+  user_id uuid not null unique references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+alter table public.office_owner enable row level security;
+create policy office_owner_self on public.office_owner for select to authenticated
+  using (user_id = (select auth.uid()));
+grant select on public.office_owner to authenticated;
+
+create function public.is_owner()
+returns boolean language sql stable security definer set search_path = ''
+as $$
+  select exists (select 1 from public.office_owner o where o.user_id = (select auth.uid()))
+$$;
+
+-- True when the session passed 2-step, or when no factor is enrolled yet (first sign-in, before setup).
+create function public.mfa_ok()
+returns boolean language sql stable security definer set search_path = ''
+as $$
+  select coalesce((select auth.jwt() ->> 'aal'), '') = 'aal2'
+      or not exists (
+        select 1 from auth.mfa_factors f
+        where f.user_id = (select auth.uid()) and f.status = 'verified'
+      )
+$$;
+
+create function public.can_use()
+returns boolean language sql stable security definer set search_path = ''
+as $$ select public.is_owner() and public.mfa_ok() $$;
+
+revoke all on function public.is_owner(), public.mfa_ok(), public.can_use() from public, anon;
+grant execute on function public.is_owner(), public.mfa_ok(), public.can_use() to authenticated;
+
+-- The first signed-in person claims the office. After that, nobody else can.
+create function public.claim_office()
+returns void language plpgsql security definer set search_path = ''
+as $$
+begin
+  if (select auth.uid()) is null then raise exception 'not_signed_in' using errcode = '42501'; end if;
+  if exists (select 1 from public.office_owner) then
+    if public.is_owner() then return; end if;
+    raise exception 'office_taken' using errcode = '42501';
+  end if;
+  insert into public.office_owner (user_id) values ((select auth.uid()));
+end
+$$;
+revoke all on function public.claim_office() from public, anon;
+grant execute on function public.claim_office() to authenticated;
+
+create function public.touch_updated_at()
+returns trigger language plpgsql set search_path = ''
+as $$ begin new.updated_at := now(); return new; end $$;
+
+-- Settings: one row.
+create table public.settings (
+  id boolean primary key default true check (id),
+  base_currency text not null default 'TND' check (base_currency ~ '^[A-Z]{3}$'),
+  -- Today's rates to TND, e.g. {"EUR": 3.40, "USD": 3.10}. Entries keep the rate of their own day.
+  fx jsonb not null default '{"EUR": 3.4, "USD": 3.1}' check (jsonb_typeof(fx) = 'object'),
+  -- Kept aside before "safe to spend": a cushion that's never counted as spendable.
+  safe_buffer numeric(14, 3) not null default 300 check (safe_buffer >= 0),
+  updated_at timestamptz not null default now()
+);
+insert into public.settings default values;
+
+-- Contacts: everyone in one place. Clients for invoices start here; Work adds more later.
+create table public.contacts (
+  id uuid primary key default gen_random_uuid(),
+  name text not null check (char_length(btrim(name)) between 1 and 160),
+  company text not null default '' check (char_length(company) <= 160),
+  tags text[] not null default '{}' check (cardinality(tags) <= 20),
+  role text not null default '' check (char_length(role) <= 120),
+  email text not null default '' check (char_length(email) <= 200),
+  phone text not null default '' check (char_length(phone) <= 40),
+  instagram text not null default '' check (char_length(instagram) <= 80),
+  city text not null default '' check (char_length(city) <= 80),
+  address text not null default '' check (char_length(address) <= 400),
+  tax_id text not null default '' check (char_length(tax_id) <= 60),
+  notes text not null default '' check (char_length(notes) <= 8000),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index contacts_name on public.contacts (lower(name));
+create trigger contacts_touch before update on public.contacts for each row execute function public.touch_updated_at();
+create trigger settings_touch before update on public.settings for each row execute function public.touch_updated_at();
+
+-- One rule for every owner table.
+create function public.own_table(t regclass)
+returns void language plpgsql set search_path = ''
+as $$
+begin
+  execute format('alter table %s enable row level security', t);
+  execute format('create policy owner_all on %s for all to authenticated using (public.can_use()) with check (public.can_use())', t);
+  execute format('revoke all on %s from public, anon', t);
+  execute format('grant select, insert, update, delete on %s to authenticated', t);
+end
+$$;
+revoke all on function public.own_table(regclass) from public, anon, authenticated;
+
+select public.own_table('public.settings');
+select public.own_table('public.contacts');
+-- Money: accounts, every amount in or out, budgets, the monthly split, goals, recurring bills.
+-- Amounts are numeric with 3 decimals (millimes). Each entry keeps its currency and that day's rate to TND.
+
+create table public.accounts (
+  id uuid primary key default gen_random_uuid(),
+  name text not null check (char_length(btrim(name)) between 1 and 80),
+  detail text not null default '' check (char_length(detail) <= 120),
+  kind text not null default 'bank' check (kind in ('bank', 'cash', 'wallet', 'foreign', 'savings')),
+  currency text not null default 'TND' check (currency ~ '^[A-Z]{3}$'),
+  opening_balance numeric(14, 3) not null default 0,
+  archived boolean not null default false,
+  position integer not null default 0,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create trigger accounts_touch before update on public.accounts for each row execute function public.touch_updated_at();
+
+create table public.categories (
+  id uuid primary key default gen_random_uuid(),
+  name text not null check (char_length(btrim(name)) between 1 and 60),
+  kind text not null check (kind in ('in', 'out')),
+  position integer not null default 0,
+  unique (kind, name)
+);
+
+insert into public.categories (name, kind, position) values
+  ('Client work', 'in', 0), ('Gecko', 'in', 1), ('Agency work', 'in', 2), ('Other income', 'in', 3),
+  ('Rent & bills', 'out', 0), ('Food', 'out', 1), ('Gear', 'out', 2), ('Software', 'out', 3),
+  ('Crew & freelancers', 'out', 4), ('Transport', 'out', 5), ('Gym & health', 'out', 6),
+  ('Going out', 'out', 7), ('Travel', 'out', 8), ('Family & gifts', 'out', 9), ('Taxes & fees', 'out', 10),
+  ('Other', 'out', 11);
+
+create table public.recurring (
+  id uuid primary key default gen_random_uuid(),
+  title text not null check (char_length(btrim(title)) between 1 and 120),
+  kind text not null default 'out' check (kind in ('in', 'out')),
+  amount numeric(14, 3) not null check (amount >= 0),
+  currency text not null default 'TND' check (currency ~ '^[A-Z]{3}$'),
+  account_id uuid references public.accounts(id) on delete set null,
+  category_id uuid references public.categories(id) on delete set null,
+  hat text not null default 'personal' check (hat in ('personal', 'freelance', 'gecko', 'agency')),
+  every text not null default 'month' check (every in ('week', 'month', 'year')),
+  next_on date not null,
+  active boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
+create table public.entries (
+  id uuid primary key default gen_random_uuid(),
+  kind text not null check (kind in ('in', 'out', 'transfer')),
+  -- planned: to receive or to pay; done: received or paid.
+  status text not null default 'done' check (status in ('planned', 'done')),
+  title text not null check (char_length(btrim(title)) between 1 and 200),
+  amount numeric(14, 3) not null check (amount >= 0 and amount < 1000000000),
+  currency text not null default 'TND' check (currency ~ '^[A-Z]{3}$'),
+  rate_to_tnd numeric(14, 6) not null default 1 check (rate_to_tnd > 0),
+  account_id uuid references public.accounts(id) on delete set null,
+  to_account_id uuid references public.accounts(id) on delete set null,
+  -- For transfers between currencies: what arrived in the other account.
+  to_amount numeric(14, 3) check (to_amount is null or to_amount >= 0),
+  category_id uuid references public.categories(id) on delete set null,
+  hat text not null default 'personal' check (hat in ('personal', 'freelance', 'gecko', 'agency')),
+  contact_id uuid references public.contacts(id) on delete set null,
+  recurring_id uuid references public.recurring(id) on delete set null,
+  method text not null default '' check (method in ('', 'cash', 'transfer', 'card', 'cheque', 'd17', 'flouci', 'konnect', 'other')),
+  due_on date,
+  done_on date,
+  note text not null default '' check (char_length(note) <= 2000),
+  receipts text[] not null default '{}' check (cardinality(receipts) <= 12),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  check (status = 'planned' or done_on is not null),
+  check (kind <> 'transfer' or (account_id is not null and to_account_id is not null and account_id <> to_account_id))
+);
+create index entries_when on public.entries (coalesce(done_on, due_on) desc);
+create index entries_account on public.entries (account_id);
+create trigger entries_touch before update on public.entries for each row execute function public.touch_updated_at();
+
+-- Monthly budget per category (month = its first day).
+create table public.budgets (
+  month date not null check (extract(day from month) = 1),
+  category_id uuid not null references public.categories(id) on delete cascade,
+  amount numeric(14, 3) not null check (amount >= 0),
+  primary key (month, category_id)
+);
+
+-- The split sliders: named setups ("Lean month") of buckets that add up to 100.
+create table public.split_scenarios (
+  id uuid primary key default gen_random_uuid(),
+  name text not null check (char_length(btrim(name)) between 1 and 60),
+  income numeric(14, 3) not null default 0 check (income >= 0),
+  -- [{"name": "Rent & bills", "pct": 22, "locked": true, "category_id": "…"}]
+  buckets jsonb not null default '[]' check (jsonb_typeof(buckets) = 'array' and jsonb_array_length(buckets) <= 20),
+  position integer not null default 0,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create trigger split_touch before update on public.split_scenarios for each row execute function public.touch_updated_at();
+
+insert into public.split_scenarios (name, income, buckets, position) values
+  ('This month', 0, '[
+    {"name":"Rent & bills","pct":22,"locked":true},{"name":"Food","pct":12},{"name":"Gear","pct":10},
+    {"name":"Savings","pct":20},{"name":"Gym & health","pct":5},{"name":"Going out","pct":8},
+    {"name":"Travel","pct":8},{"name":"Family & gifts","pct":5},{"name":"Buffer","pct":10}]', 0),
+  ('Lean month', 0, '[
+    {"name":"Rent & bills","pct":35,"locked":true},{"name":"Food","pct":18},{"name":"Gear","pct":0},
+    {"name":"Savings","pct":15},{"name":"Gym & health","pct":5},{"name":"Going out","pct":5},
+    {"name":"Travel","pct":0},{"name":"Family & gifts","pct":7},{"name":"Buffer","pct":15}]', 1),
+  ('Big job month', 0, '[
+    {"name":"Rent & bills","pct":12,"locked":true},{"name":"Food","pct":8},{"name":"Gear","pct":15},
+    {"name":"Savings","pct":35},{"name":"Gym & health","pct":4},{"name":"Going out","pct":8},
+    {"name":"Travel","pct":8},{"name":"Family & gifts","pct":5},{"name":"Buffer","pct":5}]', 2);
+
+create table public.goals (
+  id uuid primary key default gen_random_uuid(),
+  title text not null check (char_length(btrim(title)) between 1 and 120),
+  target numeric(14, 3) not null check (target > 0),
+  target_on date,
+  -- Suggested share of each payment received, in percent.
+  auto_pct numeric(5, 2) not null default 0 check (auto_pct between 0 and 100),
+  note text not null default '' check (char_length(note) <= 2000),
+  archived boolean not null default false,
+  position integer not null default 0,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create trigger goals_touch before update on public.goals for each row execute function public.touch_updated_at();
+
+create table public.goal_moves (
+  id uuid primary key default gen_random_uuid(),
+  goal_id uuid not null references public.goals(id) on delete cascade,
+  amount numeric(14, 3) not null check (amount <> 0),
+  on_date date not null default current_date,
+  note text not null default '' check (char_length(note) <= 200),
+  created_at timestamptz not null default now()
+);
+create index goal_moves_goal on public.goal_moves (goal_id, on_date);
+
+select public.own_table('public.accounts');
+select public.own_table('public.categories');
+select public.own_table('public.recurring');
+select public.own_table('public.entries');
+select public.own_table('public.budgets');
+select public.own_table('public.split_scenarios');
+select public.own_table('public.goals');
+select public.own_table('public.goal_moves');
+
+-- Balance of every account, in its own currency, from done entries.
+create function public.account_balances()
+returns table (account_id uuid, balance numeric)
+language sql stable security invoker set search_path = ''
+as $$
+  select a.id,
+    a.opening_balance
+    + coalesce(sum(case
+        when e.kind = 'in' and e.account_id = a.id then e.amount
+        when e.kind = 'out' and e.account_id = a.id then -e.amount
+        when e.kind = 'transfer' and e.account_id = a.id then -e.amount
+        when e.kind = 'transfer' and e.to_account_id = a.id then coalesce(e.to_amount, e.amount)
+        else 0 end), 0)
+  from public.accounts a
+  left join public.entries e
+    on e.status = 'done' and (e.account_id = a.id or e.to_account_id = a.id)
+  where public.can_use()
+  group by a.id, a.opening_balance
+$$;
+revoke all on function public.account_balances() from public, anon;
+grant execute on function public.account_balances() to authenticated;
+
+-- Receipts: a private bucket, the owner's only.
+insert into storage.buckets (id, name, public) values ('receipts', 'receipts', false) on conflict do nothing;
+create policy receipts_owner on storage.objects for all to authenticated
+  using (bucket_id = 'receipts' and public.can_use())
+  with check (bucket_id = 'receipts' and public.can_use());
+-- Quotes and invoices. Lines and tax lines are stored as written; totals are worked out in the app and
+-- stored with them. A sent invoice gets a public link (a long random token) that shows it, and only it.
+
+create table public.invoice_settings (
+  id boolean primary key default true check (id),
+  legal_name text not null default 'Heni Barhoumi' check (char_length(legal_name) <= 160),
+  trade_line text not null default 'Creative Director & Filmmaker' check (char_length(trade_line) <= 160),
+  address text not null default 'Tunis, Tunisia' check (char_length(address) <= 400),
+  tax_id text not null default '' check (char_length(tax_id) <= 60),
+  email text not null default 'contact@henibarhoumi.com' check (char_length(email) <= 200),
+  phone text not null default '+216 26 191 555' check (char_length(phone) <= 40),
+  bank_name text not null default '' check (char_length(bank_name) <= 120),
+  rib text not null default '' check (char_length(rib) <= 60),
+  iban text not null default '' check (char_length(iban) <= 60),
+  bic text not null default '' check (char_length(bic) <= 20),
+  vat_registered boolean not null default false,
+  default_vat numeric(5, 2) not null default 19 check (default_vat between 0 and 100),
+  timbre numeric(8, 3) not null default 1 check (timbre >= 0),
+  prefix text not null default 'HB' check (prefix ~ '^[A-Z0-9-]{1,10}$'),
+  next_invoice integer not null default 1 check (next_invoice > 0),
+  next_quote integer not null default 1 check (next_quote > 0),
+  footer text not null default '' check (char_length(footer) <= 600),
+  updated_at timestamptz not null default now()
+);
+insert into public.invoice_settings default values;
+
+create table public.invoices (
+  id uuid primary key default gen_random_uuid(),
+  kind text not null default 'invoice' check (kind in ('quote', 'invoice')),
+  number text not null unique check (char_length(number) between 1 and 40),
+  status text not null default 'draft' check (status in ('draft', 'sent', 'accepted', 'paid', 'void')),
+  contact_id uuid references public.contacts(id) on delete set null,
+  -- The client as printed, kept even if the contact changes: {"name","company","address","tax_id","email"}
+  client jsonb not null default '{}' check (jsonb_typeof(client) = 'object'),
+  hat text not null default 'freelance' check (hat in ('personal', 'freelance', 'gecko', 'agency')),
+  lang text not null default 'en' check (lang in ('en', 'fr')),
+  currency text not null default 'TND' check (currency ~ '^[A-Z]{3}$'),
+  title text not null default '' check (char_length(title) <= 200),
+  issued_on date not null default current_date,
+  due_on date,
+  -- [{"label","detail","qty","unit","taxed"}]
+  lines jsonb not null default '[]' check (jsonb_typeof(lines) = 'array' and jsonb_array_length(lines) <= 100),
+  -- [{"label","kind":"rate"|"fixed"|"withhold","value","amount"}]
+  taxes jsonb not null default '[]' check (jsonb_typeof(taxes) = 'array' and jsonb_array_length(taxes) <= 10),
+  subtotal numeric(14, 3) not null default 0,
+  total numeric(14, 3) not null default 0,
+  notes text not null default '' check (char_length(notes) <= 4000),
+  public_token text not null unique default encode(extensions.gen_random_bytes(24), 'hex'),
+  from_quote_id uuid references public.invoices(id) on delete set null,
+  paid_on date,
+  paid_entry_id uuid references public.entries(id) on delete set null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index invoices_recent on public.invoices (issued_on desc);
+create trigger invoices_touch before update on public.invoices for each row execute function public.touch_updated_at();
+create trigger invoice_settings_touch before update on public.invoice_settings for each row execute function public.touch_updated_at();
+
+alter table public.entries add column invoice_id uuid references public.invoices(id) on delete set null;
+
+select public.own_table('public.invoice_settings');
+select public.own_table('public.invoices');
+
+-- The next number: HB-2026-001 for invoices, HB-Q-2026-001 for quotes.
+create function public.next_document_number(p_kind text)
+returns text language plpgsql security definer set search_path = ''
+as $$
+declare s public.invoice_settings; n integer;
+begin
+  if not public.can_use() then raise exception 'not_allowed' using errcode = '42501'; end if;
+  select * into s from public.invoice_settings where id for update;
+  if p_kind = 'quote' then
+    n := s.next_quote; update public.invoice_settings set next_quote = n + 1 where id;
+    return s.prefix || '-Q-' || to_char(current_date, 'YYYY') || '-' || lpad(n::text, 3, '0');
+  end if;
+  n := s.next_invoice; update public.invoice_settings set next_invoice = n + 1 where id;
+  return s.prefix || '-' || to_char(current_date, 'YYYY') || '-' || lpad(n::text, 3, '0');
+end
+$$;
+revoke all on function public.next_document_number(text) from public, anon;
+grant execute on function public.next_document_number(text) to authenticated;
+
+-- Paid: the invoice becomes an income entry in the chosen account, once.
+create function public.mark_invoice_paid(p_invoice uuid, p_account uuid, p_on date, p_method text, p_rate numeric)
+returns uuid language plpgsql security definer set search_path = ''
+as $$
+declare i public.invoices; e uuid; cat uuid;
+begin
+  if not public.can_use() then raise exception 'not_allowed' using errcode = '42501'; end if;
+  select * into i from public.invoices where id = p_invoice for update;
+  if i.id is null or i.kind <> 'invoice' then raise exception 'not_an_invoice' using errcode = '22023'; end if;
+  if i.paid_entry_id is not null then return i.paid_entry_id; end if;
+  select id into cat from public.categories
+    where kind = 'in' and name = case i.hat when 'gecko' then 'Gecko' when 'agency' then 'Agency work' else 'Client work' end;
+  insert into public.entries (kind, status, title, amount, currency, rate_to_tnd, account_id, category_id, hat,
+                              contact_id, method, done_on, invoice_id)
+  values ('in', 'done', i.number || ' · ' || coalesce(nullif(i.client ->> 'company', ''), i.client ->> 'name', 'Client'),
+          i.total, i.currency, coalesce(p_rate, 1), p_account, cat, i.hat, i.contact_id,
+          coalesce(nullif(p_method, ''), 'transfer'), coalesce(p_on, current_date), i.id)
+  returning id into e;
+  update public.invoices set status = 'paid', paid_on = coalesce(p_on, current_date), paid_entry_id = e where id = i.id;
+  return e;
+end
+$$;
+revoke all on function public.mark_invoice_paid(uuid, uuid, date, text, numeric) from public, anon;
+grant execute on function public.mark_invoice_paid(uuid, uuid, date, text, numeric) to authenticated;
+
+-- The public view of one sent document, by its token. Anyone with the link sees that document and the
+-- seller's printed details, nothing else.
+create function public.get_public_invoice(p_token text)
+returns jsonb language sql stable security definer set search_path = ''
+as $$
+  select jsonb_build_object(
+    'kind', i.kind, 'number', i.number, 'status', i.status, 'client', i.client, 'lang', i.lang,
+    'currency', i.currency, 'title', i.title, 'issued_on', i.issued_on, 'due_on', i.due_on,
+    'lines', i.lines, 'taxes', i.taxes, 'subtotal', i.subtotal, 'total', i.total, 'notes', i.notes,
+    'paid_on', i.paid_on,
+    'seller', jsonb_build_object('legal_name', s.legal_name, 'trade_line', s.trade_line, 'address', s.address,
+      'tax_id', s.tax_id, 'email', s.email, 'phone', s.phone, 'bank_name', s.bank_name, 'rib', s.rib,
+      'iban', s.iban, 'bic', s.bic, 'footer', s.footer))
+  from public.invoices i cross join public.invoice_settings s
+  where char_length(p_token) = 48 and i.public_token = p_token and i.status in ('sent', 'accepted', 'paid')
+$$;
+revoke all on function public.get_public_invoice(text) from public;
+grant execute on function public.get_public_invoice(text) to anon, authenticated;

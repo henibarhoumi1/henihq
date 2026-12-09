@@ -1,0 +1,64 @@
+import { describe, expect, it } from "vitest";
+import { goalPace, monthTotals, neededMonthly, rebalance, safeToSpend, type Bucket, type Entry } from "./money";
+
+const e = (p: Partial<Entry>): Entry => ({
+  id: Math.random().toString(), kind: "out", status: "done", title: "x", amount: 0, currency: "TND", rate_to_tnd: 1,
+  account_id: null, to_account_id: null, to_amount: null, category_id: null, hat: "personal", contact_id: null,
+  method: "", due_on: null, done_on: null, note: "", receipts: [], invoice_id: null, ...p,
+});
+
+describe("rebalance", () => {
+  const b: Bucket[] = [
+    { name: "Rent", pct: 22, locked: true }, { name: "Food", pct: 12 }, { name: "Gear", pct: 10 },
+    { name: "Savings", pct: 20 }, { name: "Fun", pct: 36 },
+  ];
+  it("keeps the total at 100 and never moves a locked bucket", () => {
+    for (const v of [0, 5, 30, 60, 78, 90]) {
+      const n = rebalance(b, 3, v);
+      expect(n.reduce((s, x) => s + x.pct, 0)).toBe(100);
+      expect(n[0].pct).toBe(22);
+      expect(n.every((x) => x.pct >= 0)).toBe(true);
+    }
+  });
+  it("caps a slider at what the locked buckets leave", () => {
+    expect(rebalance(b, 1, 95)[1].pct).toBe(78);
+  });
+  it("spreads evenly when the others are all at zero", () => {
+    const z: Bucket[] = [{ name: "a", pct: 100 }, { name: "b", pct: 0 }, { name: "c", pct: 0 }];
+    const n = rebalance(z, 0, 40);
+    expect(n.map((x) => x.pct)).toEqual([40, 30, 30]);
+  });
+});
+
+describe("month and safe to spend", () => {
+  const today = "2026-12-09";
+  const list = [
+    e({ kind: "in", amount: 1000, currency: "EUR", rate_to_tnd: 3.4, done_on: "2026-12-02" }),
+    e({ kind: "out", amount: 500, done_on: "2026-12-03" }),
+    e({ kind: "transfer", amount: 999, done_on: "2026-12-03" }),
+    e({ kind: "in", status: "planned", amount: 4200, due_on: "2026-12-15", title: "Atlas" }),
+    e({ kind: "out", status: "planned", amount: 1320, due_on: "2026-12-12" }),
+    e({ kind: "out", status: "planned", amount: 700, due_on: "2026-12-20" }),
+  ];
+  it("adds the month in TND and leaves transfers out", () => {
+    expect(monthTotals(list, "2026-12-01", "2026-12-31")).toEqual({ inn: 3400, out: 500, expectedIn: 4200, billsLeft: 2020 });
+  });
+  it("counts only bills before the next payment", () => {
+    const s = safeToSpend({ totalTnd: 3500, planned: list, today, buffer: 300, savingsStillToSet: 40 });
+    expect(s).toEqual({ amount: 1840, until: "2026-12-15", untilTitle: "Atlas" });
+  });
+  it("never goes below zero", () => {
+    expect(safeToSpend({ totalTnd: 100, planned: list, today, buffer: 300, savingsStillToSet: 0 }).amount).toBe(0);
+  });
+});
+
+describe("goals", () => {
+  it("projects from the last six months", () => {
+    const g = goalPace(30000, 12300, [{ amount: 6000, on_date: "2026-10-01" }], "2026-12-09");
+    expect(g.monthly).toBe(1000);
+    expect(g.eta).toBe("2028-06-09");
+  });
+  it("works out what a date needs", () => {
+    expect(neededMonthly(12300, "2028-01-01", "2026-12-09")).toBe(946.154);
+  });
+});
