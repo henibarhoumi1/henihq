@@ -13,7 +13,10 @@ const seen = new Map<string, number>();
 
 /** Something failed. `place` says where, in plain words ("Saving a to-do"). */
 export function report(place: string, err: unknown) {
-  const message = (err instanceof Error ? err.message : typeof err === "string" ? err : JSON.stringify(err)).slice(0, 1000);
+  const message = (err instanceof Error ? err.message : typeof err === "string" ? err : JSON.stringify(err)).slice(
+    0,
+    1000,
+  );
   if (!message || ignorable(message)) return;
   // The same failure over and over (a loop, a flaky screen) is kept once a minute.
   const key = place + "|" + message;
@@ -38,7 +41,9 @@ export const clearLocalProblems = () => store(LOCAL, null);
 
 // Offline and signed-out moments aren't problems: the app handles them on its own.
 function ignorable(m: string) {
-  return /Failed to fetch|NetworkError|Load failed|network connection was lost|JWT expired|AbortError|not_owner|Refresh Token/i.test(m);
+  return /Failed to fetch|NetworkError|Load failed|network connection was lost|JWT expired|AbortError|not_owner|Refresh Token/i.test(
+    m,
+  );
 }
 
 /** Catch what nothing else caught: a crashed screen or a promise nobody waited for. */

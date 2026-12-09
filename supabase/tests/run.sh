@@ -8,7 +8,7 @@ psql $H -d office_test -f "$D/stub.sql"
 # pgvector isn't installed locally: vectors become float8[] (see stub.sql).
 # The every-minute notification job (pg_cron + pg_net) only exists on Supabase: skipped here.
 for f in "$D"/../migrations/*.sql; do
-  case "$f" in *notify_cron*) continue ;; esac
+  case "$f" in *notify_cron*|*pg_net*) continue ;; esac
   sed -e '/create extension if not exists vector/d' -e 's/extensions\.vector(384)/float8[]/g' "$f" | psql $H -d office_test -f -
 done
 psql $H -d office_test -f "$D/rules.sql"

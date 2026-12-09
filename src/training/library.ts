@@ -25,7 +25,6 @@ interface Raw {
   s: string[];
   l: string;
   c: string;
-  i: string[];
   p: string[];
 }
 
@@ -80,11 +79,25 @@ function loadLibrary(): Promise<Exercise[]> {
         secondary: r.s,
         level: LEVEL[r.l] ?? r.l,
         category: r.c,
-        steps: r.i,
+        steps: [], // the how-to text loads only when an exercise is opened (useSteps)
         images: r.p,
       })),
     );
   return cache;
+}
+
+// The how-to steps are most of the list's weight, so they live in their own file, fetched on first open.
+let steps: Promise<Record<string, string[]>> | null = null;
+export function useSteps(id: string, mine = false) {
+  return useQuery({
+    queryKey: ["exercise-steps", id],
+    staleTime: Infinity,
+    enabled: !mine,
+    queryFn: async () => {
+      steps ??= fetch("/exercise-steps.json").then((r) => r.json());
+      return (await steps)[id] ?? [];
+    },
+  });
 }
 
 interface CustomRow {

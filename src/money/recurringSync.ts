@@ -27,21 +27,19 @@ export function useRecurringSync() {
           ) as unknown[];
           if (!exists.length) {
             must(
-              await supabase
-                .from("entries")
-                .insert({
-                  kind: r.kind,
-                  status: "planned",
-                  title: r.title,
-                  amount: r.amount,
-                  currency: r.currency,
-                  rate_to_tnd: rateOf(r.currency, fx),
-                  account_id: r.account_id,
-                  category_id: r.category_id,
-                  hat: r.hat,
-                  recurring_id: r.id,
-                  due_on: next,
-                }),
+              await supabase.from("entries").insert({
+                kind: r.kind,
+                status: "planned",
+                title: r.title,
+                amount: r.amount,
+                currency: r.currency,
+                rate_to_tnd: rateOf(r.currency, fx),
+                account_id: r.account_id,
+                category_id: r.category_id,
+                hat: r.hat,
+                recurring_id: r.id,
+                due_on: next,
+              }),
             );
             made++;
           }

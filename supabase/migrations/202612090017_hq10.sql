@@ -196,3 +196,27 @@ begin
   returning t.id, t.title, t.kind, t.day, t.at, t.note;
 end $$;
 revoke all on function public.take_due_reminders() from public, anon, authenticated;
+
+-- Indexes for every link between tables (Supabase's performance check listed these).
+create index if not exists budgets_category on public.budgets (category_id);
+create index if not exists entries_category on public.entries (category_id);
+create index if not exists entries_contact on public.entries (contact_id);
+create index if not exists entries_invoice on public.entries (invoice_id);
+create index if not exists entries_recurring on public.entries (recurring_id);
+create index if not exists entries_to_account on public.entries (to_account_id);
+create index if not exists food_log_food on public.food_log (food_id);
+create index if not exists invoices_contact on public.invoices (contact_id);
+create index if not exists invoices_from_quote on public.invoices (from_quote_id);
+create index if not exists invoices_paid_entry on public.invoices (paid_entry_id);
+create index if not exists leads_contact on public.leads (contact_id);
+create index if not exists note_links_b on public.note_links (b);
+create index if not exists productions_board on public.productions (board_id);
+create index if not exists productions_contact on public.productions (contact_id);
+create index if not exists productions_page on public.productions (page_id);
+create index if not exists recurring_account on public.recurring (account_id);
+create index if not exists recurring_category on public.recurring (category_id);
+create index if not exists sessions_workout on public.sessions (workout_id);
+create index if not exists wishes_goal on public.wishes (goal_id);
+
+-- The old authenticator check is no longer used by anything (the device lock replaced it): closed.
+revoke execute on function public.mfa_ok() from authenticated;

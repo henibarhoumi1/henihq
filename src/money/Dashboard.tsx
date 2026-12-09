@@ -92,7 +92,9 @@ export function MonthChart() {
       </div>
       <div style={{ display: "flex", gap: 16, marginTop: 10 }} className="small">
         <span>
-          <i style={{ display: "inline-block", width: 10, height: 10, background: "var(--paper-ink)", marginRight: 6 }} />
+          <i
+            style={{ display: "inline-block", width: 10, height: 10, background: "var(--paper-ink)", marginRight: 6 }}
+          />
           In
         </span>
         <span>
@@ -188,7 +190,9 @@ export function BudgetVsActual({ list, from }: { list: Entry[]; from: string }) 
               )}
             </div>
             <div className="bar">
-              <i style={{ width: `${pct}%`, background: over ? "var(--danger)" : budget ? undefined : "var(--lilac)" }} />
+              <i
+                style={{ width: `${pct}%`, background: over ? "var(--danger)" : budget ? undefined : "var(--lilac)" }}
+              />
             </div>
           </div>
         );

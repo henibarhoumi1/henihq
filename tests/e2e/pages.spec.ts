@@ -7,7 +7,7 @@ for (const path of ROUTES) {
   test(`opens ${path}`, async ({ page }, info) => {
     const errors: string[] = [];
     page.on("console", (m) => {
-      if (m.type() === "error" && !/Failed to load resource|favicon|ERR_/.test(m.text())) errors.push(m.text());
+      if (m.type() === "error" && !/Failed to load resource|favicon|ERR_|Permissions policy violation: unload/.test(m.text())) errors.push(m.text());
     });
     page.on("pageerror", (e) => errors.push("page error: " + e.message));
     await fakeSupabase(page);

@@ -54,8 +54,8 @@ export function BoardsPage() {
       <section className="layout-list">
         {boards.length === 0 && (
           <Empty icon="board" title="No boards yet">
-            A free white space for moodboards, storyboards and shoot plans. Start one and share it with a client to look at
-            or draw on together.
+            A free white space for moodboards, storyboards and shoot plans. Start one and share it with a client to look
+            at or draw on together.
           </Empty>
         )}
         {boards.map((b) => (

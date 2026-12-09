@@ -44,7 +44,15 @@ export function StyleGuide() {
         <div className="layout-grid">
           {COLORS.map(([v, name]) => (
             <div key={v} style={{ display: "flex", gap: 12, alignItems: "center" }}>
-              <i style={{ width: 40, height: 40, borderRadius: 12, background: `var(${v})`, border: "1px solid var(--line)" }} />
+              <i
+                style={{
+                  width: 40,
+                  height: 40,
+                  borderRadius: 12,
+                  background: `var(${v})`,
+                  border: "1px solid var(--line)",
+                }}
+              />
               <span>
                 <b style={{ display: "block" }}>{name}</b>
                 <span className="small mono">{v}</span>
@@ -57,7 +65,14 @@ export function StyleGuide() {
       <section className="panel">
         <h2 className="sec">Type scale</h2>
         {TYPE.map(([v, name]) => (
-          <div key={v} style={{ fontSize: `var(${v})`, fontWeight: v === "--t-3" || v === "--t-2" || v === "--t-1" ? 400 : 700, letterSpacing: "-0.02em" }}>
+          <div
+            key={v}
+            style={{
+              fontSize: `var(${v})`,
+              fontWeight: v === "--t-3" || v === "--t-2" || v === "--t-1" ? 400 : 700,
+              letterSpacing: "-0.02em",
+            }}
+          >
             {name}
           </div>
         ))}

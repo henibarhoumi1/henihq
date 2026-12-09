@@ -13,10 +13,6 @@ import type { AppState, BinaryFileData, BinaryFiles, ExcalidrawImperativeAPI } f
 import type { OrderedExcalidrawElement } from "@excalidraw/excalidraw/element/types";
 import type { RemoteExcalidrawElement } from "@excalidraw/excalidraw/data/reconcile";
 
-// Excalidraw's fonts come from HQ itself, never a font CDN.
-(window as unknown as { EXCALIDRAW_ASSET_PATH: string }).EXCALIDRAW_ASSET_PATH =
-  `${window.location.origin}/excalidraw/`;
-
 export interface BoardData {
   elements: unknown[];
   files: Record<string, BinaryFileData>;

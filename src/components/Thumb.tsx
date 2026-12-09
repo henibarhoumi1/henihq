@@ -86,7 +86,8 @@ export function Thumb({
           : ""
       : "";
   const r = round ? "50%" : Math.round(size * 0.26);
-  if (!icon && url && brand === undefined) return <span className="thumb site" style={{ width: size, height: size, borderRadius: r }} />;
+  if (!icon && url && brand === undefined)
+    return <span className="thumb site" style={{ width: size, height: size, borderRadius: r }} />;
   if (brand)
     return (
       <span className="thumb site" style={{ width: size, height: size, borderRadius: r }} title={brand.t}>

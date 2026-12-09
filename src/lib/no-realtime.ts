@@ -1,6 +1,6 @@
 // HQ never uses live updates, so the database client gets this empty stand-in instead of the real
 // live-update library: about 15 KB less for the phone to download at start.
- 
+
 export class RealtimeClient {
   constructor(_url: string, _opts?: unknown) {}
   setAuth(_token?: string | null) {

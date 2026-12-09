@@ -26,4 +26,12 @@ export const ROUTES = [
   "/lists",
   "/vault",
   "/settings",
+  "/styleguide",
+  // Inside things: a whiteboard, a page, a business idea, a production, the exercise library, an invoice.
+  "/whiteboards/wb1",
+  "/pages/pg1",
+  "/ventures/v1",
+  "/productions/pr1",
+  "/training/library",
+  "/invoices/i1",
 ];

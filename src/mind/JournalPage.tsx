@@ -251,7 +251,13 @@ export function JournalPage() {
                   title={`${d}: ${m ?? "—"}`}
                   style={{
                     height: m ? `${m * 18}px` : 3,
-                    background: m ? (m >= 4 ? "#a996f7" : m >= 3 ? "var(--lilac)" : "#ffffff") : "rgba(255,255,255,0.12)",
+                    background: m
+                      ? m >= 4
+                        ? "#a996f7"
+                        : m >= 3
+                          ? "var(--lilac)"
+                          : "#ffffff"
+                      : "rgba(255,255,255,0.12)",
                     borderRadius: 3,
                   }}
                 />

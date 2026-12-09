@@ -5,7 +5,7 @@ import { Confirm, Field, Sheet } from "@/components/Sheet";
 import { must, supabase } from "@/lib/supabase";
 import { useExerciseSets } from "./api";
 import { EquipIcon } from "./EquipIcon";
-import { EQUIPMENT, imageUrl, MUSCLES, search, title, useExercises, type Exercise } from "./library";
+import { EQUIPMENT, imageUrl, MUSCLES, search, title, useExercises, useSteps, type Exercise } from "./library";
 import { bestOf, e1rm } from "./model";
 
 /** Browse every exercise; also the picker the workout builder opens. */
@@ -163,6 +163,7 @@ export function ExerciseSheet({
   onPick?: (e: Exercise) => void;
 }) {
   const hist = useExerciseSets(e.id).data ?? [];
+  const steps = useSteps(e.id, e.mine).data ?? e.steps;
   const best = bestOf(hist);
   const [photo, setPhoto] = useState("");
   if (e.photo && !photo)
@@ -230,9 +231,9 @@ export function ExerciseSheet({
           {points.length > 1 && <Spark points={points.map((p) => p.v)} />}
         </div>
       )}
-      {e.steps.length > 0 && (
+      {steps.length > 0 && (
         <ol style={{ margin: 0, paddingLeft: 20, display: "flex", flexDirection: "column", gap: 8, fontSize: 14 }}>
-          {e.steps.map((s) => (
+          {steps.map((s) => (
             <li key={s}>{s}</li>
           ))}
         </ol>

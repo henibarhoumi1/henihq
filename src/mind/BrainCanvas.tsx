@@ -177,10 +177,10 @@ export const BrainCanvas = forwardRef<BrainHandle, Props>(function BrainCanvas(p
       tweenTo(bounds(), 1100);
     }
     kick();
-  }, [props.pos]);  
+  }, [props.pos]);
   useEffect(() => {
     kick();
-  }, [props.selected, props.suggestions, props.dim, props.showHalos, props.clusters]);  
+  }, [props.selected, props.suggestions, props.dim, props.showHalos, props.clusters]);
 
   function frame(now: number) {
     const s = S.current;
@@ -687,7 +687,7 @@ export const BrainCanvas = forwardRef<BrainHandle, Props>(function BrainCanvas(p
       el.removeEventListener("keydown", key);
       el.removeEventListener("pointerleave", leave);
     };
-  }, []);  
+  }, []);
 
   return (
     <div ref={wrap} className="brain-canvas">

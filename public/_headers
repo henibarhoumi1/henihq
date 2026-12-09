@@ -3,12 +3,16 @@
   X-Frame-Options: DENY
   Referrer-Policy: no-referrer
   X-Robots-Tag: noindex, nofollow
-  Permissions-Policy: geolocation=(), microphone=(self), camera=(self)
+  Permissions-Policy: geolocation=(), microphone=(self), camera=(self), payment=(), usb=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Cross-Origin-Opener-Policy: same-origin
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 /ocr/*
   Cache-Control: public, max-age=2592000
 /exercises.json
+  Cache-Control: public, max-age=604800
+/exercise-steps.json
   Cache-Control: public, max-age=604800
 /excalidraw/*
   Cache-Control: public, max-age=2592000

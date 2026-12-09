@@ -112,7 +112,7 @@ export function BoardTools({ api, insert }: { api: ExcalidrawImperativeAPI; inse
     };
     el.addEventListener("pointerdown", down, true);
     return () => el.removeEventListener("pointerdown", down, true);
-  });  
+  });
 
   function placeSticky(x: number, y: number, c = color) {
     insert([

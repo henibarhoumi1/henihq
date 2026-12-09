@@ -19,7 +19,7 @@ import { useStart } from "@/training/start";
 import { useContacts, useRows } from "@/lib/api";
 import { Icon } from "@/components/Icon";
 import { Thumb } from "@/components/Thumb";
-import { TodayTasks } from "@/todo/TodoPage";
+import { TodayTasks } from "@/todo/parts";
 import { useLeads } from "@/work/api";
 import { dueContacts, dueLeads } from "@/work/model";
 

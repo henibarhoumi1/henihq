@@ -13,6 +13,8 @@ import { registerWorker } from "./lib/push";
 import { flush } from "./lib/queue";
 import { report, watchProblems } from "./lib/report";
 
+// Where the whiteboard library looks for its fonts first (it falls back to esm.sh, allowed for fonts only).
+(window as unknown as { EXCALIDRAW_ASSET_PATH: string }).EXCALIDRAW_ASSET_PATH = `${location.origin}/excalidraw/`;
 // Each section loads when you first open it, so HQ starts fast; the menu preloads them in the background.
 const page = <T,>(load: () => Promise<T>, name: keyof T) =>
   lazy(() => load().then((m) => ({ default: m[name] as unknown as ComponentType })));
@@ -36,6 +38,7 @@ const loaders = {
   pages: () => import("./studio/PagesPage"),
   boards: () => import("./studio/BoardsPage"),
   productions: () => import("./studio/ProductionsPage"),
+  production: () => import("./studio/ProductionScreen"),
   gallery: () => import("./studio/GalleryPage"),
   nutrition: () => import("./body/NutritionPage"),
   recipes: () => import("./body/RecipesPage"),
@@ -45,6 +48,7 @@ const loaders = {
   media: () => import("./life/MediaPage"),
   wishlist: () => import("./life/WishlistPage"),
   ventures: () => import("./ventures/VenturesPage"),
+  venture: () => import("./ventures/VentureScreen"),
   settings: () => import("./shell/SettingsPage"),
   todo: () => import("./todo/TodoPage"),
   styleguide: () => import("./styleguide/StyleGuide"),
@@ -73,7 +77,7 @@ const BoardsPage = page(loaders.boards, "BoardsPage"),
   BoardScreen = page(loaders.boards, "BoardScreen"),
   SharedBoard = page(loaders.boards, "SharedBoard");
 const ProductionsPage = page(loaders.productions, "ProductionsPage"),
-  ProductionScreen = page(loaders.productions, "ProductionScreen"),
+  ProductionScreen = page(loaders.production, "ProductionScreen"),
   GalleryPage = page(loaders.gallery, "GalleryPage");
 const NutritionPage = page(loaders.nutrition, "NutritionPage"),
   RecipesPage = page(loaders.recipes, "RecipesPage"),
@@ -85,7 +89,7 @@ const ToolsPage = page(loaders.tools, "ToolsPage"),
 const TodoPage = page(loaders.todo, "TodoPage"),
   StyleGuide = page(loaders.styleguide, "StyleGuide");
 const VenturesPage = page(loaders.ventures, "VenturesPage"),
-  VentureScreen = page(loaders.ventures, "VentureScreen"),
+  VentureScreen = page(loaders.venture, "VentureScreen"),
   SettingsPage = page(loaders.settings, "SettingsPage");
 
 // Warm the next pages once the first screen is up, while the browser is idle. On a phone only the daily
@@ -102,9 +106,7 @@ const saveData = (navigator as unknown as { connection?: { saveData?: boolean } 
 if (!saveData)
   setTimeout(
     () => {
-      const all = phone
-        ? [loaders.nutrition, loaders.training, loaders.tools, loaders.todo, loaders.money]
-        : Object.values(loaders);
+      const all = phone ? [loaders.todo, loaders.nutrition, loaders.training, loaders.money] : Object.values(loaders);
       let i = 0;
       const next = () => {
         if (i < all.length) {

@@ -119,6 +119,12 @@ export function SettingsPage() {
           <div className="pill-head">
             <h2>Change code and question</h2>
           </div>
+          {(status.data?.question ?? DEFAULT_QUESTION) === DEFAULT_QUESTION && (
+            <p className="small" style={{ margin: 0 }}>
+              Your school can be found online. Pick a question only you can answer (a nickname nobody uses, a made-up
+              word), and keep the answer short.
+            </p>
+          )}
           <div className="field">
             <span>New 6-digit code</span>
             <PinInput value={pin} onChange={setPin} />
@@ -228,7 +234,13 @@ function Notifications() {
   useEffect(() => {
     void pushState().then(setState);
   }, []);
-  const prefs = { tasks: true, money: true, hour: 9, quiet: null as { from: number; to: number } | null, ...(settings.data ?? {}) };
+  const prefs = {
+    tasks: true,
+    money: true,
+    hour: 9,
+    quiet: null as { from: number; to: number } | null,
+    ...(settings.data ?? {}),
+  };
   const next = nextReminder(useTasks().data ?? []);
   async function setPref(p: Partial<typeof prefs>) {
     must(
@@ -360,7 +372,13 @@ function Notifications() {
       {next && (
         <p style={{ margin: 0 }}>
           Next reminder: <b>{next.title}</b>,{" "}
-          {next.at.toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
+          {next.at.toLocaleString("en-GB", {
+            weekday: "short",
+            day: "numeric",
+            month: "short",
+            hour: "2-digit",
+            minute: "2-digit",
+          })}
         </p>
       )}
       <p className="small" style={{ margin: 0 }}>
