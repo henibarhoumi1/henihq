@@ -22,10 +22,27 @@ export function useRecurringSync() {
       for (const r of rec) {
         let next = r.next_on;
         while (next <= horizon) {
-          const exists = must(await supabase.from("entries").select("id").eq("recurring_id", r.id).eq("due_on", next).limit(1)) as unknown[];
+          const exists = must(
+            await supabase.from("entries").select("id").eq("recurring_id", r.id).eq("due_on", next).limit(1),
+          ) as unknown[];
           if (!exists.length) {
-            must(await supabase.from("entries").insert({ kind: r.kind, status: "planned", title: r.title, amount: r.amount, currency: r.currency, rate_to_tnd: rateOf(r.currency, fx),
-              account_id: r.account_id, category_id: r.category_id, hat: r.hat, recurring_id: r.id, due_on: next }));
+            must(
+              await supabase
+                .from("entries")
+                .insert({
+                  kind: r.kind,
+                  status: "planned",
+                  title: r.title,
+                  amount: r.amount,
+                  currency: r.currency,
+                  rate_to_tnd: rateOf(r.currency, fx),
+                  account_id: r.account_id,
+                  category_id: r.category_id,
+                  hat: r.hat,
+                  recurring_id: r.id,
+                  due_on: next,
+                }),
+            );
             made++;
           }
           next = nextDate(next, r.every);
@@ -33,7 +50,8 @@ export function useRecurringSync() {
         if (next !== r.next_on) must(await supabase.from("recurring").update({ next_on: next }).eq("id", r.id));
       }
       if (made) qc.invalidateQueries();
-    })().catch(() => { ran.current = false; });
+    })().catch(() => {
+      ran.current = false;
+    });
   }, [rec, fx, qc]);
 }
-

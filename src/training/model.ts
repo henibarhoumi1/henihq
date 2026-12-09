@@ -1,10 +1,25 @@
 // Training arithmetic: estimated max, records, what to lift next, which day is next.
 
-export interface PlanSet { reps: number; weight: number }
-export interface PlanItem { ex: string; rest: number; note?: string; sets: PlanSet[] }
+export interface PlanSet {
+  reps: number;
+  weight: number;
+}
+export interface PlanItem {
+  ex: string;
+  rest: number;
+  note?: string;
+  sets: PlanSet[];
+}
 export interface LoggedSet {
-  id: string; session_id: string; ex: string; item_no: number; set_no: number;
-  weight: number; reps: number; kind: "warmup" | "work"; done_at: string;
+  id: string;
+  session_id: string;
+  ex: string;
+  item_no: number;
+  set_no: number;
+  weight: number;
+  reps: number;
+  kind: "warmup" | "work";
+  done_at: string;
 }
 
 /** Epley estimate of a one-rep max. One rep is itself. */
@@ -25,7 +40,10 @@ export function bestOf(sets: Pick<LoggedSet, "weight" | "reps" | "kind">[]) {
 }
 
 /** Sets from this session that beat every earlier estimate for their exercise. */
-export function records(session: LoggedSet[], before: Record<string, number>): { ex: string; weight: number; reps: number; e: number }[] {
+export function records(
+  session: LoggedSet[],
+  before: Record<string, number>,
+): { ex: string; weight: number; reps: number; e: number }[] {
   const out: Record<string, { ex: string; weight: number; reps: number; e: number }> = {};
   for (const s of session) {
     if (s.kind === "warmup") continue;
@@ -53,7 +71,10 @@ export function suggest(plan: PlanSet | undefined, last: LoggedSet[], setNo: num
 }
 
 /** The workout after the one you did last, in your order. */
-export function nextWorkout<T extends { id: string; position: number }>(workouts: T[], lastWorkoutId: string | null): T | null {
+export function nextWorkout<T extends { id: string; position: number }>(
+  workouts: T[],
+  lastWorkoutId: string | null,
+): T | null {
   if (!workouts.length) return null;
   const sorted = [...workouts].sort((a, b) => a.position - b.position);
   const i = sorted.findIndex((w) => w.id === lastWorkoutId);

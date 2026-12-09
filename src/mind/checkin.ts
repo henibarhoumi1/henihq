@@ -9,4 +9,3 @@ export function useCheckinSave() {
     qc.invalidateQueries({ queryKey: ["checkins"] });
   };
 }
-

@@ -2,19 +2,48 @@ import { createClient } from "@supabase/supabase-js";
 
 // HQ's own project. Both values are public by design (they ship to every browser); build variables override them.
 const url = (import.meta.env.VITE_SUPABASE_URL as string | undefined) || "https://fbkocnopyalltlluddvv.supabase.co";
-const key = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined) || "sb_publishable_nVkIPEP8Haoei4KHD1YHdQ_MSPKSSN9";
+const key =
+  (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined) || "sb_publishable_nVkIPEP8Haoei4KHD1YHdQ_MSPKSSN9";
 
 export const configured = Boolean(url && key);
 
 // This device's trust token, given once the 6-digit code and the question are right. Sent with every
 // request; the database refuses rows without it. Signing out keeps it, so the device stays trusted.
 const DEVICE = "hq.device";
-export function deviceToken(): string | null { try { return localStorage.getItem(DEVICE); } catch { return null; } }
-export function setDeviceToken(t: string | null) { try { t ? localStorage.setItem(DEVICE, t) : localStorage.removeItem(DEVICE); } catch { /* storage off */ } }
+export function deviceToken(): string | null {
+  try {
+    return localStorage.getItem(DEVICE);
+  } catch {
+    return null;
+  }
+}
+export function setDeviceToken(t: string | null) {
+  try {
+    t ? localStorage.setItem(DEVICE, t) : localStorage.removeItem(DEVICE);
+  } catch {
+    /* storage off */
+  }
+}
 export function deviceLabel(): string {
   const ua = navigator.userAgent;
-  const what = /iPhone/.test(ua) ? "iPhone" : /iPad/.test(ua) ? "iPad" : /Android/.test(ua) ? "Android phone" : /Mac/.test(ua) ? "Mac" : /Windows/.test(ua) ? "Windows PC" : "Device";
-  const app = /CriOS|Chrome/.test(ua) ? "Chrome" : /Firefox|FxiOS/.test(ua) ? "Firefox" : /Safari/.test(ua) ? "Safari" : "browser";
+  const what = /iPhone/.test(ua)
+    ? "iPhone"
+    : /iPad/.test(ua)
+      ? "iPad"
+      : /Android/.test(ua)
+        ? "Android phone"
+        : /Mac/.test(ua)
+          ? "Mac"
+          : /Windows/.test(ua)
+            ? "Windows PC"
+            : "Device";
+  const app = /CriOS|Chrome/.test(ua)
+    ? "Chrome"
+    : /Firefox|FxiOS/.test(ua)
+      ? "Firefox"
+      : /Safari/.test(ua)
+        ? "Safari"
+        : "browser";
   return `${what} · ${app}`;
 }
 

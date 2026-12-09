@@ -12,8 +12,10 @@ export function useBurned(day: string, kg: number | null) {
   return useMemo(() => {
     const c = cardio.filter((x) => x.day === day);
     const s = sessions.filter((x) => iso(new Date(x.started_at)) === day && x.ended_at);
-    const lift = s.reduce((t, x) => t + (x.kcal ?? (kg ? liftingKcal(kg, minutesBetween(x.started_at, x.ended_at)) : 0)), 0);
+    const lift = s.reduce(
+      (t, x) => t + (x.kcal ?? (kg ? liftingKcal(kg, minutesBetween(x.started_at, x.ended_at)) : 0)),
+      0,
+    );
     return { cardio: c, sessions: s, total: c.reduce((t, x) => t + x.kcal, 0) + lift, lift };
   }, [cardio, sessions, day, kg]);
 }
-

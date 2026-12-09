@@ -17,7 +17,8 @@ describe("vault crypto", () => {
   });
   it("never repeats a ciphertext and catches tampering", async () => {
     const key = await deriveKey("pass", randomBytes(16), FAST);
-    const a = await seal(key, "same"), b = await seal(key, "same");
+    const a = await seal(key, "same"),
+      b = await seal(key, "same");
     expect(a).not.toBe(b);
     const bad = a.slice(0, -4) + (a.endsWith("A") ? "B" : "A") + a.slice(-3);
     await expect(open(key, bad)).rejects.toBeTruthy();

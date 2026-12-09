@@ -11,7 +11,13 @@
     "test": "vitest run",
     "test:db": "sh supabase/tests/run.sh",
     "prebuild": "node scripts/ocr-assets.mjs",
-    "predev": "node scripts/ocr-assets.mjs"
+    "predev": "node scripts/ocr-assets.mjs",
+    "lint": "eslint src tests",
+    "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"tests/**/*.ts\"",
+    "style": "node scripts/style-lint.mjs",
+    "budget": "node scripts/budget.mjs",
+    "e2e": "playwright test",
+    "check": "npm run typecheck && npm run lint && npm run style && npm test && npm run build && npm run budget"
   },
   "engines": {
     "node": ">=22"
@@ -20,6 +26,8 @@
     "@excalidraw/excalidraw": "^0.18.1",
     "@supabase/supabase-js": "^2.120.0",
     "@tanstack/react-query": "^5.108.7",
+    "@tesseract.js-data/eng": "^1.0.0",
+    "@tesseract.js-data/fra": "^1.0.0",
     "@zxing/browser": "^0.2.1",
     "@zxing/library": "^0.23.0",
     "d3-force": "^3.0.1",
@@ -28,17 +36,22 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.7",
-    "tesseract.js": "^7.0.0",
-    "@tesseract.js-data/eng": "^1.0.0",
-    "@tesseract.js-data/fra": "^1.0.0"
+    "tesseract.js": "^7.0.0"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261207.1",
+    "@eslint/js": "^9.39.5",
+    "@playwright/test": "^1.63.0",
     "@types/d3-force": "^3.0.10",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^4.7.0",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
     "typescript": "5.8",
+    "typescript-eslint": "^8.75.0",
     "vite": "^6.4.6",
     "vitest": "^3.2.7",
     "wrangler": "^4.172.1"

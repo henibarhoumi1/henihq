@@ -84,7 +84,10 @@ export function iso(d: Date): string {
 
 /** In and out of a month, in TND, done entries only; transfers don't count. */
 export function monthTotals(entries: Entry[], from: string, to: string) {
-  let inn = 0, out = 0, expectedIn = 0, billsLeft = 0;
+  let inn = 0,
+    out = 0,
+    expectedIn = 0,
+    billsLeft = 0;
   for (const e of entries) {
     if (e.kind === "transfer") continue;
     const day = e.status === "done" ? e.done_on : e.due_on;
@@ -139,11 +142,17 @@ export function rebalance(buckets: Bucket[], index: number, value: number): Buck
   });
   let drift = 100 - next.reduce((s, b) => s + b.pct, 0);
   // Settle rounding on the biggest movable buckets.
-  const order = next.map((b, j) => ({ j, p: b.pct })).filter(({ j }) => j !== index && !next[j].locked).sort((a, b) => b.p - a.p);
+  const order = next
+    .map((b, j) => ({ j, p: b.pct }))
+    .filter(({ j }) => j !== index && !next[j].locked)
+    .sort((a, b) => b.p - a.p);
   for (let k = 0; drift !== 0 && order.length; k = (k + 1) % order.length) {
     const j = order[k].j;
     const step = drift > 0 ? 1 : -1;
-    if (next[j].pct + step < 0) { if (order.every(({ j: x }) => next[x].pct === 0)) break; continue; }
+    if (next[j].pct + step < 0) {
+      if (order.every(({ j: x }) => next[x].pct === 0)) break;
+      continue;
+    }
     next[j] = { ...next[j], pct: next[j].pct + step };
     drift -= step;
   }
@@ -167,26 +176,36 @@ export function goalPace(target: number, saved: number, moves: { amount: number;
 /** What's needed per month to make a target date. */
 export function neededMonthly(left: number, targetOn: string | null, today: string): number | null {
   if (!targetOn || left <= 0) return null;
-  const a = new Date(Date.parse(today)), b = new Date(Date.parse(targetOn));
+  const a = new Date(Date.parse(today)),
+    b = new Date(Date.parse(targetOn));
   const months = (b.getFullYear() - a.getFullYear()) * 12 + (b.getMonth() - a.getMonth());
   return months > 0 ? mil(left / months) : left;
 }
 
 /** In, out and net per month, oldest first, in TND; done entries only, transfers left out. */
-export function monthlySeries(entries: Entry[], months: string[]): { month: string; inn: number; out: number; net: number }[] {
-  const t: Record<string, { inn: number; out: number }> = Object.fromEntries(months.map((m) => [m, { inn: 0, out: 0 }]));
+export function monthlySeries(
+  entries: Entry[],
+  months: string[],
+): { month: string; inn: number; out: number; net: number }[] {
+  const t: Record<string, { inn: number; out: number }> = Object.fromEntries(
+    months.map((m) => [m, { inn: 0, out: 0 }]),
+  );
   for (const e of entries) {
     if (e.status !== "done" || e.kind === "transfer" || !e.done_on) continue;
     const m = e.done_on.slice(0, 7);
     if (!t[m]) continue;
-    if (e.kind === "in") t[m].inn += toTnd(e); else t[m].out += toTnd(e);
+    if (e.kind === "in") t[m].inn += toTnd(e);
+    else t[m].out += toTnd(e);
   }
   return months.map((m) => ({ month: m, inn: mil(t[m].inn), out: mil(t[m].out), net: mil(t[m].inn - t[m].out) }));
 }
 
 /** The last n month keys ("2026-12"), oldest first. */
 export function lastMonths(n: number, d = new Date()): string[] {
-  return Array.from({ length: n }, (_, i) => { const x = new Date(d.getFullYear(), d.getMonth() - (n - 1 - i), 1); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}`; });
+  return Array.from({ length: n }, (_, i) => {
+    const x = new Date(d.getFullYear(), d.getMonth() - (n - 1 - i), 1);
+    return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}`;
+  });
 }
 
 /** The next date after `from` for a recurring bill. Month-ends stay sensible (31 Jan → 28 Feb). */

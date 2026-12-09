@@ -6,36 +6,74 @@ import { iso, lastMonths, mil, monthlySeries, toTnd, type Entry } from "@/lib/mo
 export type Period = "month" | "quarter" | "year";
 
 /** The period containing `anchor`, shifted by `offset` periods: its dates, name and month keys. */
-export function periodOf(kind: Period, anchor: Date, offset = 0): { from: string; to: string; label: string; months: string[] } {
-  const y = anchor.getFullYear(), m = anchor.getMonth();
+export function periodOf(
+  kind: Period,
+  anchor: Date,
+  offset = 0,
+): { from: string; to: string; label: string; months: string[] } {
+  const y = anchor.getFullYear(),
+    m = anchor.getMonth();
   const span = kind === "month" ? 1 : kind === "quarter" ? 3 : 12;
   const startMonth = kind === "month" ? m : kind === "quarter" ? Math.floor(m / 3) * 3 : 0;
   const start = new Date(y, startMonth + offset * span, 1);
   const end = new Date(start.getFullYear(), start.getMonth() + span, 0);
   const months = lastMonths(span, end);
-  const label = kind === "month" ? start.toLocaleDateString("en-GB", { month: "long", year: "numeric" })
-    : kind === "quarter" ? `Q${Math.floor(start.getMonth() / 3) + 1} ${start.getFullYear()}` : String(start.getFullYear());
+  const label =
+    kind === "month"
+      ? start.toLocaleDateString("en-GB", { month: "long", year: "numeric" })
+      : kind === "quarter"
+        ? `Q${Math.floor(start.getMonth() / 3) + 1} ${start.getFullYear()}`
+        : String(start.getFullYear());
   return { from: iso(start), to: iso(end), label, months };
 }
 
-const inRange = (e: Entry, from: string, to: string) => e.status === "done" && !!e.done_on && e.done_on >= from && e.done_on <= to && e.kind !== "transfer";
+const inRange = (e: Entry, from: string, to: string) =>
+  e.status === "done" && !!e.done_on && e.done_on >= from && e.done_on <= to && e.kind !== "transfer";
 
-export function totals(entries: Entry[], from: string, to: string): { inn: number; out: number; kept: number; rate: number | null } {
-  let inn = 0, out = 0;
-  for (const e of entries) if (inRange(e, from, to)) { if (e.kind === "in") inn += toTnd(e); else out += toTnd(e); }
-  return { inn: mil(inn), out: mil(out), kept: mil(inn - out), rate: inn > 0 ? Math.round(((inn - out) / inn) * 100) : null };
+export function totals(
+  entries: Entry[],
+  from: string,
+  to: string,
+): { inn: number; out: number; kept: number; rate: number | null } {
+  let inn = 0,
+    out = 0;
+  for (const e of entries)
+    if (inRange(e, from, to)) {
+      if (e.kind === "in") inn += toTnd(e);
+      else out += toTnd(e);
+    }
+  return {
+    inn: mil(inn),
+    out: mil(out),
+    kept: mil(inn - out),
+    rate: inn > 0 ? Math.round(((inn - out) / inn) * 100) : null,
+  };
 }
 
 /** Totals per key (category, hat, account…), biggest first, with each one's share in percent. */
-export function groupBy(entries: Entry[], from: string, to: string, kind: "in" | "out", key: (e: Entry) => string | null): { key: string | null; total: number; share: number; count: number }[] {
+export function groupBy(
+  entries: Entry[],
+  from: string,
+  to: string,
+  kind: "in" | "out",
+  key: (e: Entry) => string | null,
+): { key: string | null; total: number; share: number; count: number }[] {
   const t = new Map<string | null, { total: number; count: number }>();
   for (const e of entries) {
     if (!inRange(e, from, to) || e.kind !== kind) continue;
-    const k = key(e); const cur = t.get(k) ?? { total: 0, count: 0 };
+    const k = key(e);
+    const cur = t.get(k) ?? { total: 0, count: 0 };
     t.set(k, { total: cur.total + toTnd(e), count: cur.count + 1 });
   }
   const sum = [...t.values()].reduce((s, x) => s + x.total, 0);
-  return [...t.entries()].map(([k, v]) => ({ key: k, total: mil(v.total), count: v.count, share: sum ? Math.round((v.total / sum) * 1000) / 10 : 0 })).sort((a, b) => b.total - a.total);
+  return [...t.entries()]
+    .map(([k, v]) => ({
+      key: k,
+      total: mil(v.total),
+      count: v.count,
+      share: sum ? Math.round((v.total / sum) * 1000) / 10 : 0,
+    }))
+    .sort((a, b) => b.total - a.total);
 }
 
 /** Change from `before` to `now` in percent, or null when there's nothing to compare with. */
@@ -55,10 +93,14 @@ export function bestWorst(entries: Entry[], months: string[]) {
 }
 
 /** What a recurring payment costs a month, in its currency. */
-export const perMonth = (r: Pick<Recurring, "amount" | "every">) => mil(Number(r.amount) * (r.every === "week" ? 52 / 12 : r.every === "year" ? 1 / 12 : 1));
+export const perMonth = (r: Pick<Recurring, "amount" | "every">) =>
+  mil(Number(r.amount) * (r.every === "week" ? 52 / 12 : r.every === "year" ? 1 / 12 : 1));
 
 /** Days from `today` to `day` (negative when past). */
 export function daysUntil(day: string, today: string): number {
-  const [a, b] = [day, today].map((d) => { const [y, m, x] = d.split("-").map(Number); return Date.UTC(y, m - 1, x); });
+  const [a, b] = [day, today].map((d) => {
+    const [y, m, x] = d.split("-").map(Number);
+    return Date.UTC(y, m - 1, x);
+  });
   return Math.round((a - b) / 864e5);
 }

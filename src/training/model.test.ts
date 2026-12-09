@@ -1,7 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { bestOf, e1rm, nextWorkout, records, suggest, volume, type LoggedSet } from "./model";
 
-const set = (p: Partial<LoggedSet>): LoggedSet => ({ id: "x", session_id: "s", ex: "Squat", item_no: 0, set_no: 1, weight: 0, reps: 0, kind: "work", done_at: "", ...p });
+const set = (p: Partial<LoggedSet>): LoggedSet => ({
+  id: "x",
+  session_id: "s",
+  ex: "Squat",
+  item_no: 0,
+  set_no: 1,
+  weight: 0,
+  reps: 0,
+  kind: "work",
+  done_at: "",
+  ...p,
+});
 
 describe("training", () => {
   it("estimates a max", () => {
@@ -10,7 +21,11 @@ describe("training", () => {
     expect(e1rm(80, 0)).toBe(0);
   });
   it("ignores warm-ups for bests and volume", () => {
-    const s = [set({ weight: 120, reps: 5, kind: "warmup" }), set({ weight: 80, reps: 8 }), set({ weight: 85, reps: 5 })];
+    const s = [
+      set({ weight: 120, reps: 5, kind: "warmup" }),
+      set({ weight: 80, reps: 8 }),
+      set({ weight: 85, reps: 5 }),
+    ];
     expect(bestOf(s)).toEqual({ weight: 80, reps: 8, e: 101.3 });
     expect(volume(s)).toBe(1065);
   });
@@ -28,7 +43,11 @@ describe("training", () => {
     expect(suggest({ reps: 15, weight: 8 }, [set({ weight: 8, reps: 15 })], 1)).toEqual({ reps: 15, weight: 9 });
   });
   it("rotates days", () => {
-    const w = [{ id: "a", position: 0 }, { id: "b", position: 1 }, { id: "c", position: 2 }];
+    const w = [
+      { id: "a", position: 0 },
+      { id: "b", position: 1 },
+      { id: "c", position: 2 },
+    ];
     expect(nextWorkout(w, null)?.id).toBe("a");
     expect(nextWorkout(w, "a")?.id).toBe("b");
     expect(nextWorkout(w, "c")?.id).toBe("a");

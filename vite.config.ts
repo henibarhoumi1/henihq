@@ -4,9 +4,15 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   plugins: [react()],
-  resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
+  resolve: {
+    alias: {
+      "@": fileURLToPath(new URL("./src", import.meta.url)),
+      "@supabase/realtime-js": fileURLToPath(new URL("./src/lib/no-realtime.ts", import.meta.url)),
+    },
+  },
   build: {
     target: "safari14", // iPhone XR and newer
+    manifest: true, // lets scripts/budget.mjs tell HQ's own section files from libraries
     rollupOptions: {
       output: {
         // Libraries in their own files: they rarely change, so a new HQ version only downloads the app code.

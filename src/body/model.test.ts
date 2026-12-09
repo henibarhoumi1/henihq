@@ -1,12 +1,22 @@
 import { describe, expect, it } from "vitest";
 import { bmr, burned, cardioMet, forGrams, liftingKcal, targets, type Profile } from "./model";
 
-const heni: Profile = { sex: "male", birth_year: 1996, height_cm: 180, weight_kg: 80, activity: 1.55, rate_kg_week: 0, protein_per_kg: 2, water_goal_ml: null, creatine_goal_g: 5 };
+const heni: Profile = {
+  sex: "male",
+  birth_year: 1996,
+  height_cm: 180,
+  weight_kg: 80,
+  activity: 1.55,
+  rate_kg_week: 0,
+  protein_per_kg: 2,
+  water_goal_ml: null,
+  creatine_goal_g: 5,
+};
 const today = new Date("2026-12-09");
 
 describe("body", () => {
   it("works out rest and maintenance (Mifflin-St Jeor)", () => {
-    expect(bmr("male", 80, 180, 30)) .toBe(1780);
+    expect(bmr("male", 80, 180, 30)).toBe(1780);
     expect(bmr("female", 60, 165, 30)).toBe(1320);
     const t = targets(heni, today)!;
     expect(t.maintain).toBe(2759);
@@ -25,7 +35,9 @@ describe("body", () => {
     const t = targets({ ...heni, rate_kg_week: -0.5 }, today)!;
     expect(t.protein * 4 + t.fat * 9 + t.carbs * 4).toBeLessThanOrEqual(t.target + 4);
   });
-  it("needs the basics", () => { expect(targets({ ...heni, height_cm: null }, today)).toBeNull(); });
+  it("needs the basics", () => {
+    expect(targets({ ...heni, height_cm: null }, today)).toBeNull();
+  });
   it("burns calories by activity", () => {
     expect(cardioMet("run", "moderate", 30, 5)).toBe(10.5);
     expect(burned(10.5, 80, 30)).toBe(420);
@@ -34,6 +46,11 @@ describe("body", () => {
     expect(liftingKcal(80, 300)).toBe(800);
   });
   it("scales foods by weight", () => {
-    expect(forGrams({ kcal: 130, protein: 2.7, carbs: 28, fat: 0.3 }, 200)).toEqual({ kcal: 260, protein: 5.4, carbs: 56, fat: 0.6 });
+    expect(forGrams({ kcal: 130, protein: 2.7, carbs: 28, fat: 0.3 }, 200)).toEqual({
+      kcal: 260,
+      protein: 5.4,
+      carbs: 56,
+      fat: 0.6,
+    });
   });
 });

@@ -1,16 +1,46 @@
 import { describe, expect, it } from "vitest";
-import { amountLabel, defaultGrams as dg, forAmount, normName, per100FromServing, recipeValues, similar, total } from "./foods";
+import {
+  amountLabel,
+  defaultGrams as dg,
+  forAmount,
+  normName,
+  per100FromServing,
+  recipeValues,
+  similar,
+  total,
+} from "./foods";
 
-const tuna = { id: "t", name: "Tuna in oil, drained", kcal: 198, protein: 29.1, carbs: 0, fat: 8.2, servings: [{ name: "1 can", g: 112 }] };
+const tuna = {
+  id: "t",
+  name: "Tuna in oil, drained",
+  kcal: 198,
+  protein: 29.1,
+  carbs: 0,
+  fat: 8.2,
+  servings: [{ name: "1 can", g: 112 }],
+};
 const oats = { id: "o", name: "Oats", kcal: 389, protein: 16.9, carbs: 66.3, fat: 6.9 };
-const milk = { id: "m", name: "Milk, half-skimmed", kcal: 46, protein: 3.2, carbs: 4.8, fat: 1.6, unit: "ml" as const, servings: [{ name: "1 glass", g: 250 }] };
+const milk = {
+  id: "m",
+  name: "Milk, half-skimmed",
+  kcal: 46,
+  protein: 3.2,
+  carbs: 4.8,
+  fat: 1.6,
+  unit: "ml" as const,
+  servings: [{ name: "1 glass", g: 250 }],
+};
 
 describe("foods", () => {
   it("compares names the way the database does", () => {
     expect(normName("Makloub, Régular ")).toBe("makloubregular");
   });
   it("catches near-duplicates but not different foods", () => {
-    const lib = [{ id: "1", name: "Makloub, regular" }, { id: "2", name: "Chapati, small" }, { id: "3", name: "Salami" }];
+    const lib = [
+      { id: "1", name: "Makloub, regular" },
+      { id: "2", name: "Chapati, small" },
+      { id: "3", name: "Salami" },
+    ];
     expect(similar("makloub regular", lib)?.id).toBe("1");
     expect(similar("Makloub, regulars", lib)?.id).toBe("1");
     expect(similar("Makloub, reguler", lib)?.id).toBe("1");
@@ -23,11 +53,22 @@ describe("foods", () => {
     expect(total(rows)).toEqual({ kcal: 532, protein: 49.1, carbs: 45.2, fat: 16.7 });
   });
   it("turns a portion's numbers into per 100 g", () => {
-    expect(per100FromServing({ kcal: 840, protein: 38.5, carbs: 91, fat: 35 }, 350)).toEqual({ kcal: 240, protein: 11, carbs: 26, fat: 10 });
+    expect(per100FromServing({ kcal: 840, protein: 38.5, carbs: 91, fat: 35 }, 350)).toEqual({
+      kcal: 240,
+      protein: 11,
+      carbs: 26,
+      fat: 10,
+    });
   });
   it("works out a recipe, raw or cooked weight", () => {
     const eggs = { id: "e", name: "Eggs", kcal: 143, protein: 12.6, carbs: 0.7, fat: 9.5 };
-    const r = recipeValues([{ food_id: "e", name: "Eggs", grams: 150 }, { food_id: "o", name: "Oats", grams: 50 }], [eggs, oats]);
+    const r = recipeValues(
+      [
+        { food_id: "e", name: "Eggs", grams: 150 },
+        { food_id: "o", name: "Oats", grams: 50 },
+      ],
+      [eggs, oats],
+    );
     expect(r.totals.kcal).toBe(410);
     expect(r.weight).toBe(200);
     expect(r.per100.kcal).toBe(205);
@@ -43,6 +84,19 @@ describe("foods", () => {
 });
 
 it("dishes with sizes start at Regular", () => {
-  expect(dg({ name: "Makloub", kcal: 240, protein: 11, carbs: 26, fat: 10, servings: [{ name: "Small", g: 250 }, { name: "Regular", g: 350 }, { name: "Large", g: 450 }] })).toBe(350);
+  expect(
+    dg({
+      name: "Makloub",
+      kcal: 240,
+      protein: 11,
+      carbs: 26,
+      fat: 10,
+      servings: [
+        { name: "Small", g: 250 },
+        { name: "Regular", g: 350 },
+        { name: "Large", g: 450 },
+      ],
+    }),
+  ).toBe(350);
   expect(dg({ name: "Oats", kcal: 389, protein: 13, carbs: 60, fat: 7 })).toBe(100);
 });

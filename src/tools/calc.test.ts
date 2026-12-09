@@ -29,7 +29,11 @@ describe("rates and dates", () => {
     expect(vat(1190, 19, true)).toEqual({ ht: 1000, tax: 190, ttc: 1190 });
   });
   it("day rate", () => {
-    expect(dayRate({ net: 4000, costs: 800, taxPct: 20, days: 12, hours: 8 })).toEqual({ gross: 6000, day: 500, hour: 63 });
+    expect(dayRate({ net: 4000, costs: 800, taxPct: 20, days: 12, hours: 8 })).toEqual({
+      gross: 6000,
+      day: 500,
+      hour: 63,
+    });
   });
   it("days", () => {
     expect(daysBetween("2026-12-09", "2027-01-01")).toBe(23);

@@ -3,7 +3,17 @@
 // good to about ±10%; your weight trend over a few weeks is the real judge.
 
 export type Sex = "male" | "female";
-export interface Profile { sex: Sex; birth_year: number | null; height_cm: number | null; weight_kg: number | null; activity: number; rate_kg_week: number; protein_per_kg: number; water_goal_ml: number | null; creatine_goal_g: number }
+export interface Profile {
+  sex: Sex;
+  birth_year: number | null;
+  height_cm: number | null;
+  weight_kg: number | null;
+  activity: number;
+  rate_kg_week: number;
+  protein_per_kg: number;
+  water_goal_ml: number | null;
+  creatine_goal_g: number;
+}
 
 export const ACTIVITY: { v: number; name: string; hint: string }[] = [
   { v: 1.2, name: "Desk, little movement", hint: "Mostly sitting, no training" },
@@ -24,7 +34,17 @@ export function bmr(sex: Sex, kg: number, cm: number, years: number): number {
 
 const KCAL_PER_KG = 7700;
 
-export interface Targets { bmr: number; maintain: number; target: number; floorHit: boolean; protein: number; fat: number; carbs: number; water: number; weeklyChange: number }
+export interface Targets {
+  bmr: number;
+  maintain: number;
+  target: number;
+  floorHit: boolean;
+  protein: number;
+  fat: number;
+  carbs: number;
+  water: number;
+  weeklyChange: number;
+}
 
 /** Everything the sliders show. Never below what a body needs at rest (and 1500 / 1200 kcal). */
 export function targets(p: Profile, today = new Date()): Targets | null {
@@ -39,10 +59,34 @@ export function targets(p: Profile, today = new Date()): Targets | null {
   const fat = Math.round(Math.max(0.8 * p.weight_kg, (target * 0.25) / 9));
   const carbs = Math.max(0, Math.round((target - protein * 4 - fat * 9) / 4));
   const water = p.water_goal_ml ?? Math.round((35 * p.weight_kg) / 250) * 250;
-  return { bmr: b, maintain, target, floorHit: raw < floor, protein, fat, carbs, water, weeklyChange: Math.round(((target - maintain) * 7 / KCAL_PER_KG) * 100) / 100 };
+  return {
+    bmr: b,
+    maintain,
+    target,
+    floorHit: raw < floor,
+    protein,
+    fat,
+    carbs,
+    water,
+    weeklyChange: Math.round((((target - maintain) * 7) / KCAL_PER_KG) * 100) / 100,
+  };
 }
 
-export type CardioKind = "run" | "walk" | "bike" | "stationary_bike" | "row" | "swim" | "elliptical" | "stairs" | "jump_rope" | "hiit" | "football" | "padel" | "boxing" | "other";
+export type CardioKind =
+  | "run"
+  | "walk"
+  | "bike"
+  | "stationary_bike"
+  | "row"
+  | "swim"
+  | "elliptical"
+  | "stairs"
+  | "jump_rope"
+  | "hiit"
+  | "football"
+  | "padel"
+  | "boxing"
+  | "other";
 export type Intensity = "easy" | "moderate" | "hard";
 export const CARDIO: { id: CardioKind; name: string; met: [number, number, number]; distance?: boolean }[] = [
   { id: "run", name: "Running", met: [8.3, 9.8, 11.5], distance: true },
@@ -80,9 +124,20 @@ export const liftingKcal = (kg: number, minutes: number, intensity: Intensity = 
   burned([3.5, 5, 6][LEVEL[intensity]], kg, Math.min(minutes, 120));
 
 export const sumLog = (rows: { kcal: number; protein: number; carbs: number; fat: number }[]) =>
-  rows.reduce((t, r) => ({ kcal: t.kcal + Number(r.kcal), protein: t.protein + Number(r.protein), carbs: t.carbs + Number(r.carbs), fat: t.fat + Number(r.fat) }), { kcal: 0, protein: 0, carbs: 0, fat: 0 });
+  rows.reduce(
+    (t, r) => ({
+      kcal: t.kcal + Number(r.kcal),
+      protein: t.protein + Number(r.protein),
+      carbs: t.carbs + Number(r.carbs),
+      fat: t.fat + Number(r.fat),
+    }),
+    { kcal: 0, protein: 0, carbs: 0, fat: 0 },
+  );
 
 /** Nutrients for an amount of a food given per 100 g. */
 export const forGrams = (f: { kcal: number; protein: number; carbs: number; fat: number }, g: number) => ({
-  kcal: Math.round((f.kcal * g) / 100), protein: Math.round((f.protein * g) / 10) / 10, carbs: Math.round((f.carbs * g) / 10) / 10, fat: Math.round((f.fat * g) / 10) / 10,
+  kcal: Math.round((f.kcal * g) / 100),
+  protein: Math.round((f.protein * g) / 10) / 10,
+  carbs: Math.round((f.carbs * g) / 10) / 10,
+  fat: Math.round((f.fat * g) / 10) / 10,
 });

@@ -1,0 +1,3325 @@
+{
+"data": {
+"settings": {
+"base_currency": "TND",
+"fx": {
+"EUR": 3.4,
+"USD": 3.1
+},
+"safe_buffer": 300,
+"habits": [
+{
+"key": "s",
+"name": "S",
+"unit": ""
+},
+{
+"key": "water",
+"name": "Water",
+"unit": "glasses"
+}
+],
+"tax_pct": 20,
+"emergency_months": 6
+},
+"accounts": [
+{
+"id": "a1",
+"name": "Bank",
+"detail": "Current account",
+"kind": "bank",
+"currency": "TND",
+"opening_balance": 7000,
+"archived": false,
+"position": 0
+},
+{
+"id": "a2",
+"name": "Foreign account",
+"detail": "EUR",
+"kind": "foreign",
+"currency": "EUR",
+"opening_balance": 1150,
+"archived": false,
+"position": 1
+},
+{
+"id": "a3",
+"name": "Cash",
+"detail": "Wallet",
+"kind": "cash",
+"currency": "TND",
+"opening_balance": 240,
+"archived": false,
+"position": 2
+},
+{
+"id": "a4",
+"name": "D17",
+"detail": "Wallet",
+"kind": "wallet",
+"currency": "TND",
+"opening_balance": 410,
+"archived": false,
+"position": 3
+}
+],
+"balances": [
+{
+"account_id": "a1",
+"balance": 7920
+},
+{
+"account_id": "a2",
+"balance": 1150
+},
+{
+"account_id": "a3",
+"balance": 240
+},
+{
+"account_id": "a4",
+"balance": 410
+}
+],
+"categories": [
+{
+"id": "c1",
+"name": "Client work",
+"kind": "in",
+"position": 0
+},
+{
+"id": "c5",
+"name": "Rent & bills",
+"kind": "out",
+"position": 0
+},
+{
+"id": "c6",
+"name": "Food",
+"kind": "out",
+"position": 1
+},
+{
+"id": "c7",
+"name": "Gear",
+"kind": "out",
+"position": 2
+}
+],
+"entries": [
+{
+"id": "e1",
+"kind": "in",
+"status": "done",
+"title": "Lumen Agency \u00b7 deposit",
+"amount": 2500,
+"currency": "EUR",
+"rate_to_tnd": 3.4,
+"account_id": "a2",
+"to_account_id": null,
+"to_amount": null,
+"category_id": "c1",
+"hat": "agency",
+"contact_id": null,
+"method": "transfer",
+"due_on": null,
+"done_on": "2026-12-02",
+"note": "",
+"receipts": [],
+"invoice_id": null
+},
+{
+"id": "e2",
+"kind": "in",
+"status": "done",
+"title": "Gecko \u00b7 December",
+"amount": 1050,
+"currency": "TND",
+"rate_to_tnd": 1,
+"account_id": "a1",
+"to_account_id": null,
+"to_amount": null,
+"category_id": "c1",
+"hat": "gecko",
+"contact_id": null,
+"method": "transfer",
+"due_on": null,
+"done_on": "2026-12-01",
+"note": "",
+"receipts": [],
+"invoice_id": null
+},
+{
+"id": "e3",
+"kind": "out",
+"status": "done",
+"title": "Studio rent",
+"amount": 1800,
+"currency": "TND",
+"rate_to_tnd": 1,
+"account_id": "a1",
+"to_account_id": null,
+"to_amount": null,
+"category_id": "c5",
+"hat": "personal",
+"contact_id": null,
+"method": "transfer",
+"due_on": null,
+"done_on": "2026-12-03",
+"note": "",
+"receipts": [
+"x"
+],
+"invoice_id": null
+},
+{
+"id": "e4",
+"kind": "out",
+"status": "done",
+"title": "Groceries",
+"amount": 210.5,
+"currency": "TND",
+"rate_to_tnd": 1,
+"account_id": "a3",
+"to_account_id": null,
+"to_amount": null,
+"category_id": "c6",
+"hat": "personal",
+"contact_id": null,
+"method": "cash",
+"due_on": null,
+"done_on": "2026-12-06",
+"note": "",
+"receipts": [],
+"invoice_id": null
+},
+{
+"id": "e5",
+"kind": "in",
+"status": "planned",
+"title": "Atlas Studio",
+"amount": 4200,
+"currency": "TND",
+"rate_to_tnd": 1,
+"account_id": "a1",
+"to_account_id": null,
+"to_amount": null,
+"category_id": "c1",
+"hat": "freelance",
+"contact_id": null,
+"method": "",
+"due_on": "2026-12-15",
+"done_on": null,
+"note": "",
+"receipts": [],
+"invoice_id": null
+},
+{
+"id": "e6",
+"kind": "out",
+"status": "planned",
+"title": "Adobe + phone",
+"amount": 320,
+"currency": "TND",
+"rate_to_tnd": 1,
+"account_id": "a1",
+"to_account_id": null,
+"to_amount": null,
+"category_id": "c5",
+"hat": "personal",
+"contact_id": null,
+"method": "",
+"due_on": "2026-12-11",
+"done_on": null,
+"note": "",
+"receipts": [],
+"invoice_id": null
+},
+{
+"id": "h2026-07i",
+"kind": "in",
+"status": "done",
+"title": "Client payment",
+"amount": 4100,
+"currency": "TND",
+"rate_to_tnd": 1,
+"account_id": "a1",
+"to_account_id": null,
+"to_amount": null,
+"category_id": "c1",
+"hat": "freelance",
+"contact_id": null,
+"method": "transfer",
+"due_on": null,
+"done_on": "2026-07-12",
+"note": "",
+"receipts": [],
+"invoice_id": null
+},
+{
+"id": "h2026-070",
+"kind": "out",
+"status": "done",
+"title": "Rent",
+"amount": 1305,
+"currency": "TND",
+"rate_to_tnd": 1,
+"account_id": "a1",
+"to_account_id": null,
+"to_amount": null,
+"category_id": "c5",
+"hat": "personal",
+"contact_id": null,
+"method": "card",
+"due_on": null,
+"done_on": "2026-07-03",
+"note": "",
+"receipts": [],
+"invoice_id": null
+},
+{
+"id": "h2026-071",
+"kind": "out",
+"status": "done",
+"title": "Groceries",
+"amount": 870,
+"currency": "TND",
+"rate_to_tnd": 1,
+"account_id": "a1",
+"to_account_id": null,
+"to_amount": null,
+"category_id": "c6",
+"hat": "personal",
+"contact_id": null,
+"method": "card",
+"due_on": null,
+"done_on": "2026-07-04",
+"note": "",
+"receipts": [],
+"invoice_id": null
+},
+{
+"id": "h2026-072",
+"kind": "out",
+"status": "done",
+"title": "Lens",
+"amount": 725,
+"currency": "TND",
+"rate_to_tnd": 1,
+"account_id": "a1",
+"to_account_id": null,
+"to_amount": null,
+"category_id": "c7",
+"hat": "personal",
+"contact_id": null,
+"method": "card",
+"due_on": null,
+"done_on": "2026-07-05",
+"note": "",
+"receipts": [],
+"invoice_id": null
+},
+{
+"id": "h2026-08i",
+"kind": "in",
+"status": "done",
+"title": "Client payment",
+"amount": 2200,
+"currency": "TND",
+"rate_to_tnd": 1,
+"account_id": "a1",
+"to_account_id": null,
+"to_amount": null,
+"category_id": "c1",
+"hat": "gecko",
+"contact_id": null,
+"method": "transfer",
+"due_on": null,
+"done_on": "2026-08-12",
+"note": "",
+"receipts": [],
+"invoice_id": null
+},
+{
+"id": "h2026-080",
+"kind": "out",
+"status": "done",
+"title": "Rent",
+"amount": 1170,
+"currency": "TND",
+"rate_to_tnd": 1,
+"account_id": "a1",
+"to_account_id": null,
+"to_amount": null,
+"category_id": "c5",
+"hat": "personal",
+"contact_id": null,
+"method": "card",
+"due_on": null,
+"done_on": "2026-08-03",
+"note": "",
+"receipts": [],
+"invoice_id": null
+},
+{
+"id": "h2026-081",
+"kind": "out",
+"status": "done",
+"title": "Groceries",
+"amount": 780,
+"currency": "TND",
+"rate_to_tnd": 1,
+"account_id": "a1",
+"to_account_id": null,
+"to_amount": null,
+"category_id": "c6",
+"hat": "personal",
+"contact_id": null,
+"method": "card",
+"due_on": null,
+"done_on": "2026-08-04",
+"note": "",
+"receipts": [],
+"invoice_id": null
+},
+{
+"id": "h2026-082",
+"kind": "out",
+"status": "done",
+"title": "Lens",
+"amount": 650,
+"currency": "TND",
+"rate_to_tnd": 1,
+"account_id": "a1",
+"to_account_id": null,
+"to_amount": null,
+"category_id": "c7",
+"hat": "personal",
+"contact_id": null,
+"method": "card",
+"due_on": null,
+"done_on": "2026-08-05",
+"note": "",
+"receipts": [],
+"invoice_id": null
+},
+{
+"id": "h2026-09i",
+"kind": "in",
+"status": "done",
+"title": "Client payment",
+"amount": 3500,
+"currency": "TND",
+"rate_to_tnd": 1,
+"account_id": "a1",
+"to_account_id": null,
+"to_amount": null,
+"category_id": "c1",
+"hat": "freelance",
+"contact_id": null,
+"method": "transfer",
+"due_on": null,
+"done_on": "2026-09-12",
+"note": "",
+"receipts": [],
+"invoice_id": null
+},
+{
+"id": "h2026-090",
+"kind": "out",
+"status": "done",
+"title": "Rent",
+"amount": 945,
+"currency": "TND",
+"rate_to_tnd": 1,
+"account_id": "a1",
+"to_account_id": null,
+"to_amount": null,
+"category_id": "c5",
+"hat": "personal",
+"contact_id": null,
+"method": "card",
+"due_on": null,
+"done_on": "2026-09-03",
+"note": "",
+"receipts": [],
+"invoice_id": null
+},
+{
+"id": "h2026-091",
+"kind": "out",
+"status": "done",
+"title": "Groceries",
+"amount": 630,
+"currency": "TND",
+"rate_to_tnd": 1,
+"account_id": "a1",
+"to_account_id": null,
+"to_amount": null,
+"category_id": "c6",
+"hat": "personal",
+"contact_id": null,
+"method": "card",
+"due_on": null,
+"done_on": "2026-09-04",
+"note": "",
+"receipts": [],
+"invoice_id": null
+},
+{
+"id": "h2026-092",
+"kind": "out",
+"status": "done",
+"title": "Lens",
+"amount": 525,
+"currency": "TND",
+"rate_to_tnd": 1,
+"account_id": "a1",
+"to_account_id": null,
+"to_amount": null,
+"category_id": "c7",
+"hat": "personal",
+"contact_id": null,
+"method": "card",
+"due_on": null,
+"done_on": "2026-09-05",
+"note": "",
+"receipts": [],
+"invoice_id": null
+},
+{
+"id": "h2026-10i",
+"kind": "in",
+"status": "done",
+"title": "Client payment",
+"amount": 5200,
+"currency": "TND",
+"rate_to_tnd": 1,
+"account_id": "a1",
+"to_account_id": null,
+"to_amount": null,
+"category_id": "c1",
+"hat": "agency",
+"contact_id": null,
+"method": "transfer",
+"due_on": null,
+"done_on": "2026-10-12",
+"note": "",
+"receipts": [],
+"invoice_id": null
+},
+{
+"id": "h2026-100",
+"kind": "out",
+"status": "done",
+"title": "Rent",
+"amount": 1080,
+"currency": "TND",
+"rate_to_tnd": 1,
+"account_id": "a1",
+"to_account_id": null,
+"to_amount": null,
+"category_id": "c5",
+"hat": "personal",
+"contact_id": null,
+"method": "card",
+"due_on": null,
+"done_on": "2026-10-03",
+"note": "",
+"receipts": [],
+"invoice_id": null
+},
+{
+"id": "h2026-101",
+"kind": "out",
+"status": "done",
+"title": "Groceries",
+"amount": 720,
+"currency": "TND",
+"rate_to_tnd": 1,
+"account_id": "a1",
+"to_account_id": null,
+"to_amount": null,
+"category_id": "c6",
+"hat": "personal",
+"contact_id": null,
+"method": "card",
+"due_on": null,
+"done_on": "2026-10-04",
+"note": "",
+"receipts": [],
+"invoice_id": null
+},
+{
+"id": "h2026-102",
+"kind": "out",
+"status": "done",
+"title": "Lens",
+"amount": 600,
+"currency": "TND",
+"rate_to_tnd": 1,
+"account_id": "a1",
+"to_account_id": null,
+"to_amount": null,
+"category_id": "c7",
+"hat": "personal",
+"contact_id": null,
+"method": "card",
+"due_on": null,
+"done_on": "2026-10-05",
+"note": "",
+"receipts": [],
+"invoice_id": null
+},
+{
+"id": "h2026-11i",
+"kind": "in",
+"status": "done",
+"title": "Client payment",
+"amount": 2400,
+"currency": "TND",
+"rate_to_tnd": 1,
+"account_id": "a1",
+"to_account_id": null,
+"to_amount": null,
+"category_id": "c1",
+"hat": "gecko",
+"contact_id": null,
+"method": "transfer",
+"due_on": null,
+"done_on": "2026-11-12",
+"note": "",
+"receipts": [],
+"invoice_id": null
+},
+{
+"id": "h2026-110",
+"kind": "out",
+"status": "done",
+"title": "Rent",
+"amount": 1395,
+"currency": "TND",
+"rate_to_tnd": 1,
+"account_id": "a1",
+"to_account_id": null,
+"to_amount": null,
+"category_id": "c5",
+"hat": "personal",
+"contact_id": null,
+"method": "card",
+"due_on": null,
+"done_on": "2026-11-03",
+"note": "",
+"receipts": [],
+"invoice_id": null
+},
+{
+"id": "h2026-111",
+"kind": "out",
+"status": "done",
+"title": "Groceries",
+"amount": 930,
+"currency": "TND",
+"rate_to_tnd": 1,
+"account_id": "a1",
+"to_account_id": null,
+"to_amount": null,
+"category_id": "c6",
+"hat": "personal",
+"contact_id": null,
+"method": "card",
+"due_on": null,
+"done_on": "2026-11-04",
+"note": "",
+"receipts": [],
+"invoice_id": null
+},
+{
+"id": "h2026-112",
+"kind": "out",
+"status": "done",
+"title": "Lens",
+"amount": 775,
+"currency": "TND",
+"rate_to_tnd": 1,
+"account_id": "a1",
+"to_account_id": null,
+"to_amount": null,
+"category_id": "c7",
+"hat": "personal",
+"contact_id": null,
+"method": "card",
+"due_on": null,
+"done_on": "2026-11-05",
+"note": "",
+"receipts": [],
+"invoice_id": null
+}
+],
+"goals": [
+{
+"id": "g1",
+"title": "Emergency fund",
+"target": 30000,
+"target_on": null,
+"auto_pct": 20,
+"note": "",
+"archived": false,
+"position": 0
+},
+{
+"id": "g2",
+"title": "New camera kit",
+"target": 13000,
+"target_on": "2027-04-01",
+"auto_pct": 0,
+"note": "",
+"archived": false,
+"position": 1
+}
+],
+"goal_moves": [
+{
+"id": "m1",
+"goal_id": "g1",
+"amount": 12300,
+"on_date": "2026-09-01",
+"note": ""
+},
+{
+"id": "m2",
+"goal_id": "g2",
+"amount": 8050,
+"on_date": "2026-11-01",
+"note": ""
+}
+],
+"split_scenarios": [
+{
+"id": "s1",
+"name": "This month",
+"income": 0,
+"position": 0,
+"buckets": [
+{
+"name": "Rent & bills",
+"pct": 22,
+"locked": true
+},
+{
+"name": "Food",
+"pct": 12
+},
+{
+"name": "Gear",
+"pct": 10
+},
+{
+"name": "Savings",
+"pct": 20
+},
+{
+"name": "Gym & health",
+"pct": 5
+},
+{
+"name": "Going out",
+"pct": 8
+},
+{
+"name": "Travel",
+"pct": 8
+},
+{
+"name": "Family & gifts",
+"pct": 5
+},
+{
+"name": "Buffer",
+"pct": 10
+}
+]
+},
+{
+"id": "s2",
+"name": "Lean month",
+"income": 0,
+"position": 1,
+"buckets": []
+},
+{
+"id": "s3",
+"name": "Big job month",
+"income": 0,
+"position": 2,
+"buckets": []
+}
+],
+"contacts": [
+{
+"id": "k1",
+"name": "Sarra Mansour",
+"company": "Atlas Studio",
+"tags": [
+"client"
+],
+"role": "",
+"email": "sarra@atlas.example",
+"phone": "",
+"instagram": "",
+"city": "Tunis",
+"address": "Rue du Lac 12",
+"tax_id": "1234567/A",
+"notes": "",
+"keep_in_touch_days": 42,
+"last_contact_on": "2026-10-01",
+"birthday": null,
+"day_rate": null,
+"how_met": ""
+}
+],
+"invoice_settings": {
+"legal_name": "Heni Barhoumi",
+"trade_line": "Creative Director & Filmmaker",
+"address": "Tunis, Tunisia",
+"tax_id": "[MATRICULE]",
+"email": "contact@henibarhoumi.com",
+"phone": "+216 26 191 555",
+"bank_name": "[BANK]",
+"rib": "[RIB]",
+"iban": "",
+"bic": "",
+"footer": "",
+"vat_registered": true,
+"default_vat": 19,
+"timbre": 1,
+"prefix": "HB"
+},
+"workouts": [
+{
+"id": "w1",
+"name": "Push",
+"note": "",
+"position": 0,
+"archived": false,
+"items": [
+{
+"ex": "Barbell_Bench_Press_-_Medium_Grip",
+"rest": 120,
+"sets": [
+{
+"reps": 8,
+"weight": 60
+},
+{
+"reps": 8,
+"weight": 60
+},
+{
+"reps": 8,
+"weight": 60
+}
+]
+},
+{
+"ex": "Incline_Dumbbell_Press",
+"rest": 90,
+"sets": [
+{
+"reps": 10,
+"weight": 24
+},
+{
+"reps": 10,
+"weight": 24
+},
+{
+"reps": 10,
+"weight": 24
+}
+]
+},
+{
+"ex": "Side_Lateral_Raise",
+"rest": 60,
+"sets": [
+{
+"reps": 15,
+"weight": 8
+},
+{
+"reps": 15,
+"weight": 8
+},
+{
+"reps": 15,
+"weight": 8
+}
+]
+}
+]
+},
+{
+"id": "w2",
+"name": "Pull",
+"note": "",
+"position": 1,
+"archived": false,
+"items": [
+{
+"ex": "Wide-Grip_Lat_Pulldown",
+"rest": 90,
+"sets": [
+{
+"reps": 10,
+"weight": 50
+},
+{
+"reps": 10,
+"weight": 50
+},
+{
+"reps": 10,
+"weight": 50
+}
+]
+}
+]
+}
+],
+"sessions": [
+{
+"id": "s9",
+"workout_id": "w2",
+"name": "Pull",
+"plan": [
+{
+"ex": "Wide-Grip_Lat_Pulldown",
+"rest": 90,
+"sets": [
+{
+"reps": 10,
+"weight": 50
+},
+{
+"reps": 10,
+"weight": 50
+},
+{
+"reps": 10,
+"weight": 50
+}
+]
+}
+],
+"started_at": "2026-12-07T17:00:00Z",
+"ended_at": "2026-12-07T18:02:00Z",
+"feel": 4,
+"note": ""
+},
+{
+"id": "s8",
+"workout_id": "w1",
+"name": "Push",
+"plan": [
+{
+"ex": "Barbell_Bench_Press_-_Medium_Grip",
+"rest": 120,
+"sets": [
+{
+"reps": 8,
+"weight": 60
+},
+{
+"reps": 8,
+"weight": 60
+},
+{
+"reps": 8,
+"weight": 60
+}
+]
+},
+{
+"ex": "Incline_Dumbbell_Press",
+"rest": 90,
+"sets": [
+{
+"reps": 10,
+"weight": 24
+},
+{
+"reps": 10,
+"weight": 24
+},
+{
+"reps": 10,
+"weight": 24
+}
+]
+},
+{
+"ex": "Side_Lateral_Raise",
+"rest": 60,
+"sets": [
+{
+"reps": 15,
+"weight": 8
+},
+{
+"reps": 15,
+"weight": 8
+},
+{
+"reps": 15,
+"weight": 8
+}
+]
+}
+],
+"started_at": "2026-12-05T17:00:00Z",
+"ended_at": "2026-12-05T17:55:00Z",
+"feel": 4,
+"note": ""
+}
+],
+"session_sets": [
+{
+"id": "x1",
+"session_id": "s8",
+"ex": "Barbell_Bench_Press_-_Medium_Grip",
+"item_no": 0,
+"set_no": 1,
+"weight": 80,
+"reps": 8,
+"kind": "work",
+"done_at": "2026-12-05T17:11:00Z"
+},
+{
+"id": "x2",
+"session_id": "s8",
+"ex": "Barbell_Bench_Press_-_Medium_Grip",
+"item_no": 0,
+"set_no": 2,
+"weight": 80,
+"reps": 8,
+"kind": "work",
+"done_at": "2026-12-05T17:12:00Z"
+},
+{
+"id": "x3",
+"session_id": "s8",
+"ex": "Barbell_Bench_Press_-_Medium_Grip",
+"item_no": 0,
+"set_no": 3,
+"weight": 80,
+"reps": 7,
+"kind": "work",
+"done_at": "2026-12-05T17:13:00Z"
+},
+{
+"id": "y1",
+"session_id": "s9",
+"ex": "Wide-Grip_Lat_Pulldown",
+"item_no": 0,
+"set_no": 1,
+"weight": 55,
+"reps": 10,
+"kind": "work",
+"done_at": "2026-12-07T17:10:00Z"
+}
+],
+"custom_exercises": [],
+"leads": [
+{
+"id": "l1",
+"name": "Sarra Mansour",
+"company": "Atlas Studio",
+"contact_id": null,
+"email": "sarra@atlas.example",
+"phone": "26191555",
+"instagram": "",
+"source": "referral",
+"stage": "proposal",
+"kind": "Campaign film",
+"value": 12000,
+"currency": "TND",
+"hat": "freelance",
+"next_on": "2026-12-09",
+"next_action": "Follow up on proposal",
+"notes": "",
+"lost_reason": "",
+"log": [
+{
+"at": "2026-12-04T10:00:00Z",
+"kind": "email",
+"text": "Sent proposal"
+}
+],
+"won_on": null,
+"created_at": "",
+"updated_at": "2026-12-04"
+},
+{
+"id": "l2",
+"name": "Amira K.",
+"company": "Maison Sidi",
+"contact_id": null,
+"email": "",
+"phone": "",
+"instagram": "@maisonsidi",
+"source": "instagram",
+"stage": "talking",
+"kind": "Product shoot",
+"value": 3500,
+"currency": "TND",
+"hat": "freelance",
+"next_on": "2026-12-05",
+"next_action": "Send rates",
+"notes": "",
+"lost_reason": "",
+"log": [],
+"won_on": null,
+"created_at": "",
+"updated_at": "2026-12-03"
+},
+{
+"id": "l3",
+"name": "Yassine B.",
+"company": "",
+"contact_id": null,
+"email": "y@b.example",
+"phone": "",
+"instagram": "",
+"source": "website",
+"stage": "new",
+"kind": "Film",
+"value": null,
+"currency": "TND",
+"hat": "freelance",
+"next_on": "2026-12-09",
+"next_action": "Reply to the website inquiry",
+"notes": "Short film for a festival.",
+"lost_reason": "",
+"log": [],
+"won_on": null,
+"created_at": "",
+"updated_at": "2026-12-09"
+},
+{
+"id": "l4",
+"name": "Lumen Agency",
+"company": "Lumen",
+"contact_id": null,
+"email": "",
+"phone": "",
+"instagram": "",
+"source": "email",
+"stage": "won",
+"kind": "Edit",
+"value": 1150,
+"currency": "EUR",
+"hat": "agency",
+"next_on": null,
+"next_action": "",
+"notes": "",
+"lost_reason": "",
+"log": [],
+"won_on": "2026-11-20",
+"created_at": "",
+"updated_at": "2026-11-20"
+}
+],
+"message_templates": [
+{
+"id": "t1",
+"name": "First message",
+"body": "Hi {first}, I'm Heni...",
+"position": 0
+},
+{
+"id": "t2",
+"name": "Follow-up",
+"body": "Hi {first}, just coming back to my last message.",
+"position": 1
+}
+],
+"notes": [
+{
+"id": "n1",
+"kind": "idea",
+"title": "Old boxers of Bab Jdid",
+"body": "Men in their 70s who still train every morning under the medina walls. Shoot on 16mm, sound first.",
+"tags": [],
+"people": [],
+"pinned": false,
+"status": "",
+"review_on": null,
+"outcome": "",
+"grade": null,
+"created_at": "2026-03-12T10:00:00Z",
+"updated_at": "2026-03-12"
+},
+{
+"id": "n2",
+"kind": "thought",
+"title": "Everyday people, not athletes",
+"body": "",
+"tags": [],
+"people": [],
+"pinned": false,
+"status": "",
+"review_on": null,
+"outcome": "",
+"grade": null,
+"created_at": "2026-10-03T10:00:00Z",
+"updated_at": "2026-10-03"
+},
+{
+"id": "n3",
+"kind": "idea",
+"title": "Sport brands brief",
+"body": "",
+"tags": [],
+"people": [
+"k1"
+],
+"pinned": false,
+"status": "",
+"review_on": null,
+"outcome": "",
+"grade": null,
+"created_at": "2026-10-21T10:00:00Z",
+"updated_at": "2026-10-21"
+},
+{
+"id": "n4",
+"kind": "goal",
+"title": "Short film fund 2027",
+"body": "",
+"tags": [],
+"people": [],
+"pinned": false,
+"status": "active",
+"review_on": null,
+"outcome": "",
+"grade": null,
+"created_at": "2026-01-10T10:00:00Z",
+"updated_at": "2026-01-10"
+},
+{
+"id": "n5",
+"kind": "idea",
+"title": "16mm look tests",
+"body": "",
+"tags": [],
+"people": [],
+"pinned": false,
+"status": "",
+"review_on": null,
+"outcome": "",
+"grade": null,
+"created_at": "2026-04-02T10:00:00Z",
+"updated_at": "2026-04-02"
+},
+{
+"id": "n6",
+"kind": "decision",
+"title": "Raise day rate",
+"body": "",
+"tags": [],
+"people": [
+"k1"
+],
+"pinned": false,
+"status": "open",
+"review_on": "2026-12-01",
+"outcome": "",
+"grade": null,
+"created_at": "2026-11-08T10:00:00Z",
+"updated_at": "2026-11-08"
+},
+{
+"id": "n8",
+"kind": "decision",
+"title": "Hire a producer",
+"body": "",
+"tags": [],
+"people": [],
+"pinned": false,
+"status": "open",
+"review_on": null,
+"outcome": "",
+"grade": null,
+"created_at": "2026-11-30T10:00:00Z",
+"updated_at": "2026-11-30"
+},
+{
+"id": "n9",
+"kind": "thought",
+"title": "Short sleep, bad shoot days",
+"body": "",
+"tags": [],
+"people": [],
+"pinned": false,
+"status": "",
+"review_on": null,
+"outcome": "",
+"grade": null,
+"created_at": "2026-11-20T10:00:00Z",
+"updated_at": "2026-11-20"
+},
+{
+"id": "n10",
+"kind": "goal",
+"title": "Train 3 times a week",
+"body": "",
+"tags": [],
+"people": [],
+"pinned": false,
+"status": "active",
+"review_on": null,
+"outcome": "",
+"grade": null,
+"created_at": "2026-09-01T10:00:00Z",
+"updated_at": "2026-09-01"
+},
+{
+"id": "n11",
+"kind": "thought",
+"title": "Nerves before pitches",
+"body": "",
+"tags": [],
+"people": [],
+"pinned": false,
+"status": "",
+"review_on": null,
+"outcome": "",
+"grade": null,
+"created_at": "2026-11-17T10:00:00Z",
+"updated_at": "2026-11-17"
+},
+{
+"id": "n13",
+"kind": "dream",
+"title": "Studio by the sea",
+"body": "",
+"tags": [],
+"people": [],
+"pinned": false,
+"status": "",
+"review_on": null,
+"outcome": "",
+"grade": null,
+"created_at": "2026-02-01T10:00:00Z",
+"updated_at": "2026-02-01"
+},
+{
+"id": "n14",
+"kind": "goal",
+"title": "Emergency fund",
+"body": "",
+"tags": [],
+"people": [],
+"pinned": false,
+"status": "active",
+"review_on": null,
+"outcome": "",
+"grade": null,
+"created_at": "2026-06-01T10:00:00Z",
+"updated_at": "2026-06-01"
+},
+{
+"id": "n15",
+"kind": "dream",
+"title": "Flooded cinema",
+"body": "",
+"tags": [],
+"people": [],
+"pinned": false,
+"status": "",
+"review_on": null,
+"outcome": "",
+"grade": null,
+"created_at": "2026-07-14T10:00:00Z",
+"updated_at": "2026-07-14"
+},
+{
+"id": "n16",
+"kind": "journal",
+"title": "A slow Sunday",
+"body": "",
+"tags": [],
+"people": [],
+"pinned": false,
+"status": "",
+"review_on": null,
+"outcome": "",
+"grade": null,
+"created_at": "2026-12-06T10:00:00Z",
+"updated_at": "2026-12-06"
+},
+{
+"id": "x00",
+"kind": "idea",
+"title": "Old boxers training at dawn",
+"body": "Old boxers training at dawn boxing",
+"tags": [
+"boxing"
+],
+"people": [],
+"pinned": false,
+"status": "",
+"review_on": null,
+"outcome": "",
+"grade": null,
+"created_at": "2026-01-04T10:00:00Z",
+"updated_at": "2026-08-01"
+},
+{
+"id": "x01",
+"kind": "thought",
+"title": "Boxing gym portraits on 16mm",
+"body": "Boxing gym portraits on 16mm boxing",
+"tags": [
+"boxing"
+],
+"people": [],
+"pinned": false,
+"status": "",
+"review_on": null,
+"outcome": "",
+"grade": null,
+"created_at": "2026-03-09T10:00:00Z",
+"updated_at": "2026-08-01"
+},
+{
+"id": "x02",
+"kind": "decision",
+"title": "Gloves hanging, sweat and light",
+"body": "Gloves hanging, sweat and light boxing",
+"tags": [
+"boxing"
+],
+"people": [],
+"pinned": false,
+"status": "",
+"review_on": null,
+"outcome": "",
+"grade": null,
+"created_at": "2026-05-14T10:00:00Z",
+"updated_at": "2026-08-01"
+},
+{
+"id": "x03",
+"kind": "goal",
+"title": "Boxing documentary pitch",
+"body": "Boxing documentary pitch boxing",
+"tags": [
+"boxing"
+],
+"people": [],
+"pinned": false,
+"status": "",
+"review_on": null,
+"outcome": "",
+"grade": null,
+"created_at": "2026-07-19T10:00:00Z",
+"updated_at": "2026-08-01"
+},
+{
+"id": "x04",
+"kind": "dream",
+"title": "Coach Hedi interview",
+"body": "Coach Hedi interview boxing",
+"tags": [
+"boxing"
+],
+"people": [],
+"pinned": false,
+"status": "",
+"review_on": null,
+"outcome": "",
+"grade": null,
+"created_at": "2026-09-24T10:00:00Z",
+"updated_at": "2026-08-01"
+},
+{
+"id": "x05",
+"kind": "idea",
+"title": "Ring sound design",
+"body": "Ring sound design boxing",
+"tags": [
+"boxing"
+],
+"people": [],
+"pinned": false,
+"status": "",
+"review_on": null,
+"outcome": "",
+"grade": null,
+"created_at": "2026-11-02T10:00:00Z",
+"updated_at": "2026-08-01"
+},
+{
+"id": "x10",
+"kind": "thought",
+"title": "Studio rent in La Marsa",
+"body": "Studio rent in La Marsa studio",
+"tags": [
+"studio"
+],
+"people": [],
+"pinned": false,
+"status": "",
+"review_on": null,
+"outcome": "",
+"grade": null,
+"created_at": "2026-02-04T10:00:00Z",
+"updated_at": "2026-08-01"
+},
+{
+"id": "x11",
+"kind": "decision",
+"title": "Day rate for studio shoots",
+"body": "Day rate for studio shoots studio",
+"tags": [
+"studio"
+],
+"people": [],
+"pinned": false,
+"status": "",
+"review_on": null,
+"outcome": "",
+"grade": null,
+"created_at": "2026-04-09T10:00:00Z",
+"updated_at": "2026-08-01"
+},
+{
+"id": "x12",
+"kind": "goal",
+"title": "Lighting kit for the studio",
+"body": "Lighting kit for the studio studio",
+"tags": [
+"studio"
+],
+"people": [],
+"pinned": false,
+"status": "",
+"review_on": null,
+"outcome": "",
+"grade": null,
+"created_at": "2026-06-14T10:00:00Z",
+"updated_at": "2026-08-01"
+},
+{
+"id": "x13",
+"kind": "dream",
+"title": "Studio booking system",
+"body": "Studio booking system studio",
+"tags": [
+"studio"
+],
+"people": [],
+"pinned": false,
+"status": "",
+"review_on": null,
+"outcome": "",
+"grade": null,
+"created_at": "2026-08-19T10:00:00Z",
+"updated_at": "2026-08-01"
+},
+{
+"id": "x14",
+"kind": "idea",
+"title": "Backdrop colours for studio",
+"body": "Backdrop colours for studio studio",
+"tags": [
+"studio"
+],
+"people": [],
+"pinned": false,
+"status": "",
+"review_on": null,
+"outcome": "",
+"grade": null,
+"created_at": "2026-10-24T10:00:00Z",
+"updated_at": "2026-08-01"
+},
+{
+"id": "x20",
+"kind": "decision",
+"title": "Emergency fund first",
+"body": "Emergency fund first money",
+"tags": [
+"money"
+],
+"people": [],
+"pinned": false,
+"status": "",
+"review_on": null,
+"outcome": "",
+"grade": null,
+"created_at": "2026-03-04T10:00:00Z",
+"updated_at": "2026-08-01"
+},
+{
+"id": "x21",
+"kind": "goal",
+"title": "Taxes set aside each payment",
+"body": "Taxes set aside each payment money",
+"tags": [
+"money"
+],
+"people": [],
+"pinned": false,
+"status": "",
+"review_on": null,
+"outcome": "",
+"grade": null,
+"created_at": "2026-05-09T10:00:00Z",
+"updated_at": "2026-08-01"
+},
+{
+"id": "x22",
+"kind": "dream",
+"title": "Raise day rate in January",
+"body": "Raise day rate in January money",
+"tags": [
+"money"
+],
+"people": [],
+"pinned": false,
+"status": "",
+"review_on": null,
+"outcome": "",
+"grade": null,
+"created_at": "2026-07-14T10:00:00Z",
+"updated_at": "2026-08-01"
+},
+{
+"id": "x23",
+"kind": "idea",
+"title": "Retainer clients idea",
+"body": "Retainer clients idea money",
+"tags": [
+"money"
+],
+"people": [],
+"pinned": false,
+"status": "",
+"review_on": null,
+"outcome": "",
+"grade": null,
+"created_at": "2026-09-19T10:00:00Z",
+"updated_at": "2026-08-01"
+},
+{
+"id": "x24",
+"kind": "thought",
+"title": "Stop free shoots",
+"body": "Stop free shoots money",
+"tags": [
+"money"
+],
+"people": [],
+"pinned": false,
+"status": "",
+"review_on": null,
+"outcome": "",
+"grade": null,
+"created_at": "2026-11-24T10:00:00Z",
+"updated_at": "2026-08-01"
+},
+{
+"id": "x30",
+"kind": "goal",
+"title": "Short film about the sea",
+"body": "Short film about the sea film",
+"tags": [
+"film"
+],
+"people": [],
+"pinned": false,
+"status": "",
+"review_on": null,
+"outcome": "",
+"grade": null,
+"created_at": "2026-04-04T10:00:00Z",
+"updated_at": "2026-08-01"
+},
+{
+"id": "x31",
+"kind": "dream",
+"title": "Flooded cinema dream",
+"body": "Flooded cinema dream film",
+"tags": [
+"film"
+],
+"people": [],
+"pinned": false,
+"status": "",
+"review_on": null,
+"outcome": "",
+"grade": null,
+"created_at": "2026-06-09T10:00:00Z",
+"updated_at": "2026-08-01"
+},
+{
+"id": "x32",
+"kind": "idea",
+"title": "Script draft, the swimmer",
+"body": "Script draft, the swimmer film",
+"tags": [
+"film"
+],
+"people": [],
+"pinned": false,
+"status": "",
+"review_on": null,
+"outcome": "",
+"grade": null,
+"created_at": "2026-08-14T10:00:00Z",
+"updated_at": "2026-08-01"
+},
+{
+"id": "x33",
+"kind": "thought",
+"title": "Casting the old fisherman",
+"body": "Casting the old fisherman film",
+"tags": [
+"film"
+],
+"people": [],
+"pinned": false,
+"status": "",
+"review_on": null,
+"outcome": "",
+"grade": null,
+"created_at": "2026-10-19T10:00:00Z",
+"updated_at": "2026-08-01"
+},
+{
+"id": "x34",
+"kind": "decision",
+"title": "Colour grade like Kodak 250D",
+"body": "Colour grade like Kodak 250D film",
+"tags": [
+"film"
+],
+"people": [],
+"pinned": false,
+"status": "",
+"review_on": null,
+"outcome": "",
+"grade": null,
+"created_at": "2026-01-24T10:00:00Z",
+"updated_at": "2026-08-01"
+},
+{
+"id": "x40",
+"kind": "dream",
+"title": "Train 3 times a week",
+"body": "Train 3 times a week health",
+"tags": [
+"health"
+],
+"people": [],
+"pinned": false,
+"status": "",
+"review_on": null,
+"outcome": "",
+"grade": null,
+"created_at": "2026-05-04T10:00:00Z",
+"updated_at": "2026-08-01"
+},
+{
+"id": "x41",
+"kind": "idea",
+"title": "Sleep before shoots",
+"body": "Sleep before shoots health",
+"tags": [
+"health"
+],
+"people": [],
+"pinned": false,
+"status": "",
+"review_on": null,
+"outcome": "",
+"grade": null,
+"created_at": "2026-07-09T10:00:00Z",
+"updated_at": "2026-08-01"
+},
+{
+"id": "x42",
+"kind": "thought",
+"title": "Cut sugar in evenings",
+"body": "Cut sugar in evenings health",
+"tags": [
+"health"
+],
+"people": [],
+"pinned": false,
+"status": "",
+"review_on": null,
+"outcome": "",
+"grade": null,
+"created_at": "2026-09-14T10:00:00Z",
+"updated_at": "2026-08-01"
+},
+{
+"id": "x43",
+"kind": "decision",
+"title": "Walk the corniche",
+"body": "Walk the corniche health",
+"tags": [
+"health"
+],
+"people": [],
+"pinned": false,
+"status": "",
+"review_on": null,
+"outcome": "",
+"grade": null,
+"created_at": "2026-11-19T10:00:00Z",
+"updated_at": "2026-08-01"
+}
+],
+"note_links": [
+{
+"a": "n1",
+"b": "n5",
+"state": "linked"
+},
+{
+"a": "n1",
+"b": "n4",
+"state": "linked"
+},
+{
+"a": "n2",
+"b": "n3",
+"state": "linked"
+},
+{
+"a": "n6",
+"b": "n8",
+"state": "linked"
+},
+{
+"a": "n10",
+"b": "n9",
+"state": "linked"
+},
+{
+"a": "n11",
+"b": "n9",
+"state": "linked"
+},
+{
+"a": "n13",
+"b": "n4",
+"state": "linked"
+},
+{
+"a": "n13",
+"b": "n14",
+"state": "linked"
+},
+{
+"a": "n4",
+"b": "n5",
+"state": "linked"
+},
+{
+"a": "x00",
+"b": "x02",
+"state": "linked"
+},
+{
+"a": "x00",
+"b": "x03",
+"state": "linked"
+},
+{
+"a": "x00",
+"b": "x05",
+"state": "linked"
+},
+{
+"a": "x01",
+"b": "x04",
+"state": "linked"
+},
+{
+"a": "x02",
+"b": "x04",
+"state": "linked"
+},
+{
+"a": "x02",
+"b": "x05",
+"state": "linked"
+},
+{
+"a": "x10",
+"b": "x11",
+"state": "linked"
+},
+{
+"a": "x10",
+"b": "x12",
+"state": "linked"
+},
+{
+"a": "x10",
+"b": "x13",
+"state": "linked"
+},
+{
+"a": "x12",
+"b": "x13",
+"state": "linked"
+},
+{
+"a": "x13",
+"b": "x14",
+"state": "linked"
+},
+{
+"a": "x20",
+"b": "x21",
+"state": "linked"
+},
+{
+"a": "x20",
+"b": "x24",
+"state": "linked"
+},
+{
+"a": "x21",
+"b": "x22",
+"state": "linked"
+},
+{
+"a": "x21",
+"b": "x23",
+"state": "linked"
+},
+{
+"a": "x21",
+"b": "x24",
+"state": "linked"
+},
+{
+"a": "x22",
+"b": "x23",
+"state": "linked"
+},
+{
+"a": "x23",
+"b": "x24",
+"state": "linked"
+},
+{
+"a": "x30",
+"b": "x33",
+"state": "linked"
+},
+{
+"a": "x30",
+"b": "x34",
+"state": "linked"
+},
+{
+"a": "x31",
+"b": "x33",
+"state": "linked"
+},
+{
+"a": "x31",
+"b": "x34",
+"state": "linked"
+},
+{
+"a": "x32",
+"b": "x34",
+"state": "linked"
+},
+{
+"a": "x40",
+"b": "x41",
+"state": "linked"
+},
+{
+"a": "x41",
+"b": "x42",
+"state": "linked"
+},
+{
+"a": "x41",
+"b": "x43",
+"state": "linked"
+},
+{
+"a": "x42",
+"b": "x43",
+"state": "linked"
+},
+{
+"a": "x00",
+"b": "x30",
+"state": "linked"
+},
+{
+"a": "x11",
+"b": "x21",
+"state": "linked"
+},
+{
+"a": "x22",
+"b": "x01",
+"state": "linked"
+}
+],
+"checkins": [
+{
+"day": "2026-12-01",
+"mood": 4,
+"energy": 3,
+"anxiety": 2,
+"sleep": 7,
+"habits": {
+"s": 0
+},
+"note": "",
+"updated_at": "",
+"water_ml": 2000,
+"creatine_g": 5,
+"sealed": ""
+},
+{
+"day": "2026-12-02",
+"mood": 3,
+"energy": 3,
+"anxiety": 2,
+"sleep": 7,
+"habits": {
+"s": 0
+},
+"note": "",
+"updated_at": "",
+"water_ml": 2000,
+"creatine_g": 5,
+"sealed": ""
+},
+{
+"day": "2026-12-03",
+"mood": 4,
+"energy": 3,
+"anxiety": 2,
+"sleep": 7,
+"habits": {
+"s": 1
+},
+"note": "",
+"updated_at": "",
+"water_ml": 2000,
+"creatine_g": 5,
+"sealed": ""
+},
+{
+"day": "2026-12-04",
+"mood": 2,
+"energy": 3,
+"anxiety": 2,
+"sleep": 7,
+"habits": {
+"s": 0
+},
+"note": "",
+"updated_at": "",
+"water_ml": 2000,
+"creatine_g": 5,
+"sealed": ""
+},
+{
+"day": "2026-12-05",
+"mood": 4,
+"energy": 3,
+"anxiety": 2,
+"sleep": 7,
+"habits": {
+"s": 0
+},
+"note": "",
+"updated_at": "",
+"water_ml": 2000,
+"creatine_g": 5,
+"sealed": ""
+},
+{
+"day": "2026-12-06",
+"mood": 5,
+"energy": 3,
+"anxiety": 2,
+"sleep": 7,
+"habits": {
+"s": 1
+},
+"note": "",
+"updated_at": "",
+"water_ml": 2000,
+"creatine_g": 5,
+"sealed": ""
+},
+{
+"day": "2026-12-07",
+"mood": 3,
+"energy": 3,
+"anxiety": 2,
+"sleep": 7,
+"habits": {
+"s": 0
+},
+"note": "",
+"updated_at": "",
+"water_ml": 2000,
+"creatine_g": 5,
+"sealed": ""
+},
+{
+"day": "2026-12-08",
+"mood": 4,
+"energy": 3,
+"anxiety": 2,
+"sleep": 7,
+"habits": {
+"s": 0
+},
+"note": "",
+"updated_at": "",
+"water_ml": 2000,
+"creatine_g": 5,
+"sealed": ""
+},
+{
+"day": "2026-12-09",
+"mood": 4,
+"energy": 3,
+"anxiety": 2,
+"sleep": 7,
+"habits": {
+"s": 1
+},
+"note": "",
+"updated_at": "",
+"water_ml": 1500,
+"creatine_g": 5,
+"sealed": ""
+}
+],
+"pages": [
+{
+"id": "pg1",
+"title": "Atlas \u00b7 treatment",
+"blocks": [
+{
+"id": "a",
+"type": "quote",
+"text": "A city that trains at dawn."
+},
+{
+"id": "b",
+"type": "h2",
+"text": "The idea"
+},
+{
+"id": "c",
+"type": "text",
+"text": "Six people, six mornings, one minute each. No athletes, just people who show up."
+},
+{
+"id": "d",
+"type": "h2",
+"text": "Look and feel"
+},
+{
+"id": "e",
+"type": "bullet",
+"text": "Natural light, 16mm grain"
+},
+{
+"id": "f",
+"type": "bullet",
+"text": "Sound first: breath, feet, the city waking"
+},
+{
+"id": "g",
+"type": "todo",
+"text": "Find the boxing gym in Bab Jdid",
+"checked": true
+},
+{
+"id": "h",
+"type": "callout",
+"text": "Budget fits 2 shoot days."
+}
+],
+"template": "treatment",
+"pinned": true,
+"share_token": null,
+"share_mode": "off",
+"updated_at": "2026-12-08",
+"created_at": "2026-12-01"
+}
+],
+"whiteboards": [
+{
+"id": "wb1",
+"title": "Atlas \u00b7 moodboard",
+"share_token": null,
+"share_mode": "edit",
+"updated_at": "2026-12-08",
+"rev": 3,
+"elements": [],
+"files": {}
+}
+],
+"productions": [
+{
+"id": "pr1",
+"title": "Atlas spring campaign",
+"kind": "campaign",
+"phase": "pre",
+"contact_id": "k1",
+"hat": "freelance",
+"shoot_on": "2026-12-12",
+"shoot_end": null,
+"deliver_on": "2026-12-30",
+"location": "La Marsa rooftop",
+"call_time": "06:30",
+"fee": 12000,
+"budget": null,
+"currency": "TND",
+"brief": "Six people who train at dawn.",
+"checklist": [
+{
+"phase": "pre",
+"text": "Brief agreed",
+"done": true
+},
+{
+"phase": "pre",
+"text": "Quote signed and deposit in",
+"done": true
+},
+{
+"phase": "pre",
+"text": "Locations confirmed",
+"done": false
+},
+{
+"phase": "pre",
+"text": "Crew booked",
+"done": false
+},
+{
+"phase": "prod",
+"text": "Cards formatted",
+"done": false
+},
+{
+"phase": "post",
+"text": "Rough cut",
+"done": false
+}
+],
+"shots": [
+{
+"text": "Wide \u00b7 rooftop at first light",
+"done": false
+}
+],
+"crew": [
+{
+"contact_id": null,
+"name": "Nour Ben Salah",
+"role": "DOP",
+"rate": 700,
+"days": 2,
+"phone": ""
+},
+{
+"contact_id": null,
+"name": "Yasmine",
+"role": "MUA",
+"rate": 250,
+"days": 2,
+"phone": ""
+}
+],
+"gear": [
+{
+"text": "FX3 + 24-70",
+"done": true
+}
+],
+"schedule": [
+{
+"time": "06:30",
+"text": "Call"
+},
+{
+"time": "07:00",
+"text": "First set-up"
+}
+],
+"page_id": "pg1",
+"board_id": null,
+"notes": "",
+"created_at": "",
+"updated_at": ""
+},
+{
+"id": "pr2",
+"title": "Maison Sidi products",
+"kind": "photoshoot",
+"phase": "idea",
+"contact_id": null,
+"hat": "freelance",
+"shoot_on": null,
+"shoot_end": null,
+"deliver_on": null,
+"location": "",
+"call_time": "",
+"fee": null,
+"budget": null,
+"currency": "TND",
+"brief": "",
+"checklist": [],
+"shots": [],
+"crew": [],
+"gear": [],
+"schedule": [],
+"page_id": null,
+"board_id": null,
+"notes": "",
+"created_at": "",
+"updated_at": ""
+}
+],
+"photos": [],
+"nutrition_profile": {
+"sex": "male",
+"birth_year": 1996,
+"height_cm": 180,
+"weight_kg": 80,
+"activity": 1.55,
+"rate_kg_week": -0.5,
+"protein_per_kg": 2,
+"water_goal_ml": null,
+"creatine_goal_g": 5
+},
+"body_weights": [
+{
+"day": "2026-11-01",
+"kg": 81.55
+},
+{
+"day": "2026-11-04",
+"kg": 81.39999999999999
+},
+{
+"day": "2026-11-07",
+"kg": 81.25
+},
+{
+"day": "2026-11-10",
+"kg": 81.1
+},
+{
+"day": "2026-11-13",
+"kg": 80.94999999999999
+},
+{
+"day": "2026-11-16",
+"kg": 80.8
+},
+{
+"day": "2026-11-19",
+"kg": 80.64999999999999
+},
+{
+"day": "2026-11-22",
+"kg": 80.5
+},
+{
+"day": "2026-11-25",
+"kg": 80.35
+},
+{
+"day": "2026-11-28",
+"kg": 80.19999999999999
+},
+{
+"day": "2026-12-08",
+"kg": 80.1
+}
+],
+"foods": [
+{
+"id": "f1",
+"name": "Chicken breast, grilled",
+"kcal": 165,
+"protein": 31,
+"carbs": 0,
+"fat": 3.6,
+"unit": "g",
+"servings": [
+{
+"name": "1 breast",
+"g": 170
+}
+],
+"favorite": true,
+"estimate": false,
+"note": "",
+"recipe": null,
+"barcode": null,
+"source": "starter"
+},
+{
+"id": "f2",
+"name": "Lewi omelet",
+"kcal": 154,
+"protein": 10.6,
+"carbs": 0.6,
+"fat": 11.7,
+"unit": "g",
+"servings": [
+{
+"name": "1 omelet (3 eggs)",
+"g": 160
+}
+],
+"favorite": true,
+"estimate": true,
+"note": "",
+"recipe": null,
+"barcode": null,
+"source": "starter"
+},
+{
+"id": "f3",
+"name": "Makloub",
+"kcal": 240,
+"protein": 11,
+"carbs": 26,
+"fat": 10,
+"unit": "g",
+"servings": [
+{
+"name": "Small",
+"g": 250
+},
+{
+"name": "Regular",
+"g": 350
+},
+{
+"name": "Large",
+"g": 450
+}
+],
+"favorite": false,
+"estimate": true,
+"note": "",
+"recipe": null,
+"barcode": null,
+"source": "starter"
+},
+{
+"id": "f4",
+"name": "Tuna in oil, drained",
+"kcal": 198,
+"protein": 29.1,
+"carbs": 0,
+"fat": 8.2,
+"unit": "g",
+"servings": [
+{
+"name": "1 can (160 g can, drained)",
+"g": 112
+}
+],
+"favorite": true,
+"estimate": false,
+"note": "",
+"recipe": null,
+"barcode": null,
+"source": "starter"
+},
+{
+"id": "f5",
+"name": "Milk, half-skimmed",
+"kcal": 46,
+"protein": 3.3,
+"carbs": 4.8,
+"fat": 1.6,
+"unit": "ml",
+"servings": [
+{
+"name": "1 glass",
+"g": 250
+}
+],
+"favorite": false,
+"estimate": false,
+"note": "",
+"recipe": null,
+"barcode": null,
+"source": "starter"
+},
+{
+"id": "f6",
+"name": "Triangle cheese",
+"kcal": 240,
+"protein": 10,
+"carbs": 7,
+"fat": 19,
+"unit": "g",
+"servings": [
+{
+"name": "1 triangle",
+"g": 16
+}
+],
+"favorite": false,
+"estimate": true,
+"note": "",
+"recipe": null,
+"barcode": null,
+"source": "starter"
+},
+{
+"id": "f7",
+"name": "Oats",
+"kcal": 389,
+"protein": 13,
+"carbs": 60,
+"fat": 7,
+"unit": "g",
+"servings": [
+{
+"name": "1 bowl",
+"g": 60
+}
+],
+"favorite": false,
+"estimate": false,
+"note": "",
+"recipe": null,
+"barcode": null,
+"source": "starter"
+}
+],
+"meals": [
+{
+"id": "m1",
+"name": "Usual breakfast",
+"items": [
+{
+"food_id": "f2",
+"name": "Lewi omelet",
+"grams": 160
+},
+{
+"food_id": "f6",
+"name": "Triangle cheese",
+"grams": 32
+},
+{
+"food_id": "f5",
+"name": "Milk, half-skimmed",
+"grams": 250
+}
+],
+"favorite": false
+}
+],
+"food_log": [
+{
+"id": "fl1",
+"day": "2026-12-09",
+"meal": "breakfast",
+"food_id": "f2",
+"name": "Lewi omelet",
+"grams": 160,
+"kcal": 246,
+"protein": 17,
+"carbs": 1,
+"fat": 18.7,
+"created_at": "2026-12-09T08:00:00Z"
+},
+{
+"id": "fl3",
+"day": "2026-12-09",
+"meal": "breakfast",
+"food_id": "f6",
+"name": "Triangle cheese",
+"grams": 32,
+"kcal": 77,
+"protein": 3.2,
+"carbs": 2.2,
+"fat": 6.1,
+"created_at": "2026-12-09T08:00:00Z"
+},
+{
+"id": "fl2",
+"day": "2026-12-09",
+"meal": "lunch",
+"food_id": "f3",
+"name": "Makloub",
+"grams": 350,
+"kcal": 840,
+"protein": 38.5,
+"carbs": 91,
+"fat": 35,
+"created_at": "2026-12-09T13:00:00Z"
+}
+],
+"cardio": [
+{
+"id": "c1",
+"day": "2026-12-09",
+"kind": "run",
+"minutes": 30,
+"distance_km": 5,
+"intensity": "moderate",
+"kcal": 420,
+"note": "",
+"created_at": ""
+},
+{
+"id": "c2",
+"day": "2026-12-06",
+"kind": "padel",
+"minutes": 90,
+"distance_km": null,
+"intensity": "moderate",
+"kcal": 720,
+"note": "",
+"created_at": ""
+}
+],
+"recurring": [
+{
+"id": "r1",
+"title": "Studio rent",
+"kind": "out",
+"amount": 1200,
+"currency": "TND",
+"account_id": "a1",
+"category_id": "c5",
+"hat": "personal",
+"every": "month",
+"next_on": "2027-01-01",
+"active": true,
+"subscription": false,
+"cancel_by": null,
+"note": ""
+},
+{
+"id": "r2",
+"title": "Adobe",
+"kind": "out",
+"amount": 95,
+"currency": "TND",
+"account_id": "a1",
+"category_id": "c5",
+"hat": "freelance",
+"every": "month",
+"next_on": "2027-01-05",
+"active": true,
+"subscription": true,
+"cancel_by": null,
+"note": ""
+},
+{
+"id": "r8",
+"title": "Netflix",
+"kind": "out",
+"amount": 12,
+"currency": "EUR",
+"account_id": "a1",
+"category_id": "c5",
+"hat": "personal",
+"every": "month",
+"next_on": "2026-12-11",
+"active": true,
+"subscription": true,
+"cancel_by": "2026-12-15",
+"note": ""
+},
+{
+"id": "r9",
+"title": "iCloud",
+"kind": "out",
+"amount": 2.99,
+"currency": "EUR",
+"account_id": "a1",
+"category_id": "c5",
+"hat": "personal",
+"every": "month",
+"next_on": "2026-12-19",
+"active": true,
+"subscription": true,
+"cancel_by": null,
+"note": ""
+},
+{
+"id": "r10",
+"title": "ChatGPT Plus",
+"kind": "out",
+"amount": 20,
+"currency": "USD",
+"account_id": "a1",
+"category_id": "c5",
+"hat": "personal",
+"every": "month",
+"next_on": "2027-01-04",
+"active": true,
+"subscription": true,
+"cancel_by": null,
+"note": ""
+}
+],
+"links": [
+{
+"id": "l0",
+"name": "Instagram",
+"url": "https://www.instagram.com/",
+"icon": "",
+"position": 0
+},
+{
+"id": "l1",
+"name": "YouTube",
+"url": "https://www.youtube.com/",
+"icon": "",
+"position": 1
+},
+{
+"id": "l2",
+"name": "Facebook",
+"url": "https://www.facebook.com/",
+"icon": "",
+"position": 2
+},
+{
+"id": "l3",
+"name": "TikTok",
+"url": "https://www.tiktok.com/",
+"icon": "",
+"position": 3
+},
+{
+"id": "l4",
+"name": "Claude",
+"url": "https://claude.ai/",
+"icon": "",
+"position": 4
+},
+{
+"id": "l5",
+"name": "ChatGPT",
+"url": "https://chatgpt.com/",
+"icon": "",
+"position": 5
+},
+{
+"id": "l6",
+"name": "Gmail",
+"url": "https://mail.google.com/",
+"icon": "",
+"position": 6
+},
+{
+"id": "l7",
+"name": "Zoho Mail",
+"url": "https://mail.zoho.com/",
+"icon": "",
+"position": 7
+}
+],
+"library": [
+{
+"id": "lb0",
+"kind": "tool",
+"name": "DaVinci Resolve",
+"url": "https://www.blackmagicdesign.com/products/davinciresolve",
+"note": "Edit, colour, Fusion.",
+"tags": [
+"edit",
+"color"
+],
+"price": "",
+"have": true,
+"favorite": true,
+"icon": ""
+},
+{
+"id": "lb1",
+"kind": "ai",
+"name": "Runway",
+"url": "https://runwayml.com/",
+"note": "Video generation.",
+"tags": [
+"video"
+],
+"price": "",
+"have": false,
+"favorite": true,
+"icon": ""
+},
+{
+"id": "lb2",
+"kind": "ai",
+"name": "Midjourney",
+"url": "https://www.midjourney.com/",
+"note": "Images, moodboards.",
+"tags": [
+"image"
+],
+"price": "",
+"have": true,
+"favorite": false,
+"icon": ""
+},
+{
+"id": "lb3",
+"kind": "plugin",
+"name": "Dehancer",
+"url": "https://www.dehancer.com/",
+"note": "Film emulation.",
+"tags": [
+"color"
+],
+"price": "",
+"have": false,
+"favorite": false,
+"icon": ""
+},
+{
+"id": "lb4",
+"kind": "source",
+"name": "Artlist",
+"url": "https://artlist.io/",
+"note": "Music, SFX.",
+"tags": [
+"music"
+],
+"price": "",
+"have": true,
+"favorite": false,
+"icon": ""
+},
+{
+"id": "lb5",
+"kind": "source",
+"name": "ShotDeck",
+"url": "https://shotdeck.com/",
+"note": "Film stills.",
+"tags": [
+"reference"
+],
+"price": "",
+"have": false,
+"favorite": false,
+"icon": ""
+}
+],
+"media": [
+{
+"id": "md1",
+"kind": "movie",
+"title": "Stalker",
+"by": "Andrei Tarkovsky",
+"year": 1979,
+"status": "want",
+"rating": null,
+"url": "",
+"note": "",
+"icon": "",
+"done_on": null,
+"created_at": "2026-12-01"
+},
+{
+"id": "md2",
+"kind": "movie",
+"title": "In the Mood for Love",
+"by": "Wong Kar-wai",
+"year": 2000,
+"status": "done",
+"rating": 5,
+"url": "",
+"note": "Colour, framing",
+"icon": "",
+"done_on": "2026-11-01",
+"created_at": "2026-11-01"
+},
+{
+"id": "md3",
+"kind": "movie",
+"title": "Aftersun",
+"by": "Charlotte Wells",
+"year": 2022,
+"status": "want",
+"rating": null,
+"url": "",
+"note": "",
+"icon": "",
+"done_on": null,
+"created_at": "2026-12-02"
+}
+],
+"wishes": [
+{
+"id": "ws1",
+"title": "Sigma 35mm f/1.4",
+"price": 2400,
+"currency": "TND",
+"url": "",
+"category": "Gear",
+"priority": 1,
+"status": "want",
+"note": "",
+"icon": "",
+"goal_id": null,
+"bought_on": null
+},
+{
+"id": "ws2",
+"title": "Trip to Lisbon",
+"price": 1200,
+"currency": "EUR",
+"url": "",
+"category": "Travel",
+"priority": 2,
+"status": "want",
+"note": "",
+"icon": "",
+"goal_id": null,
+"bought_on": null
+}
+],
+"ventures": [
+{
+"id": "v1",
+"name": "Rental studio in La Marsa",
+"pitch": "A small daylight studio brands rent by the hour, gear included.",
+"stage": "planning",
+"answers": {
+"problem": "Small brands in Tunis can't find an affordable daylight studio with gear.",
+"solution": "Hourly studio rental with lights and backdrops included.",
+"who": "Small fashion and food brands, photographers, content creators in Grand Tunis.",
+"reach": "Instagram, photographer friends, partnerships with agencies."
+},
+"costs": [
+{
+"id": "c1",
+"name": "Equipment",
+"kind": "startup",
+"amount": 18000
+},
+{
+"id": "c2",
+"name": "Deposit / rent advance",
+"kind": "startup",
+"amount": 4500
+},
+{
+"id": "c3",
+"name": "Rent",
+"kind": "monthly",
+"amount": 1500
+},
+{
+"id": "c4",
+"name": "Ads",
+"kind": "monthly",
+"amount": 300
+}
+],
+"model": {
+"unit": "hour",
+"price": 60,
+"unitsLow": 30,
+"unitsMid": 70,
+"unitsHigh": 120,
+"feesPct": 0,
+"taxPct": 20,
+"growthPct": 5,
+"capacity": 200,
+"checks": {
+"form": true
+}
+},
+"steps": [
+{
+"id": "s1",
+"text": "Visit 3 spaces in La Marsa",
+"done": true,
+"due": null
+},
+{
+"id": "s2",
+"text": "Pre-sell 5 bookings",
+"done": false,
+"due": "2026-12-20"
+}
+],
+"icon": "",
+"created_at": "2026-12-01T10:00:00Z",
+"updated_at": "2026-12-08T10:00:00Z"
+}
+],
+"budgets": [
+{
+"category_id": "c5",
+"amount": 2100
+},
+{
+"category_id": "c6",
+"amount": 1150
+}
+],
+"vault_meta": [],
+"vault_items": [],
+"invoices": [
+{
+"id": "i1",
+"kind": "invoice",
+"number": "HB-2026-041",
+"status": "sent",
+"client": {
+"name": "Sarra Mansour",
+"company": "Atlas Studio",
+"address": "Rue du Lac 12\nTunis",
+"tax_id": "1234567/A"
+},
+"contact_id": "k1",
+"hat": "freelance",
+"lang": "en",
+"currency": "TND",
+"title": "Spring campaign \u00b7 direction and shoot",
+"issued_on": "2026-12-01",
+"due_on": "2026-12-15",
+"lines": [
+{
+"label": "Creative direction",
+"detail": "Concept, treatment, casting",
+"qty": 1,
+"unit": 1800,
+"taxed": true
+},
+{
+"label": "Shoot day",
+"qty": 2,
+"unit": 900,
+"taxed": true
+},
+{
+"label": "Location (paid for the client)",
+"qty": 1,
+"unit": 300,
+"taxed": false
+}
+],
+"taxes": [
+{
+"label": "VAT 19%",
+"kind": "rate",
+"value": 19
+},
+{
+"label": "Stamp duty",
+"kind": "fixed",
+"value": 1
+}
+],
+"subtotal": 3900,
+"total": 4585,
+"notes": "50% deposit received.",
+"public_token": "tttttttttttttttttttttttttttttttttttttttttttttttt",
+"from_quote_id": null,
+"paid_entry_id": null,
+"created_at": "2026-12-01",
+"paid_on": null
+},
+{
+"id": "i2",
+"kind": "invoice",
+"number": "HB-2026-038",
+"status": "sent",
+"client": {
+"company": "Lumen Agency"
+},
+"contact_id": "k1",
+"hat": "freelance",
+"lang": "en",
+"currency": "EUR",
+"title": "Edit",
+"issued_on": "2026-12-01",
+"due_on": "2026-11-27",
+"lines": [
+{
+"label": "Creative direction",
+"detail": "Concept, treatment, casting",
+"qty": 1,
+"unit": 1800,
+"taxed": true
+},
+{
+"label": "Shoot day",
+"qty": 2,
+"unit": 900,
+"taxed": true
+},
+{
+"label": "Location (paid for the client)",
+"qty": 1,
+"unit": 300,
+"taxed": false
+}
+],
+"taxes": [
+{
+"label": "VAT 19%",
+"kind": "rate",
+"value": 19
+},
+{
+"label": "Stamp duty",
+"kind": "fixed",
+"value": 1
+}
+],
+"subtotal": 3900,
+"total": 1150,
+"notes": "50% deposit received.",
+"public_token": "tttttttttttttttttttttttttttttttttttttttttttttttt",
+"from_quote_id": null,
+"paid_entry_id": null,
+"created_at": "2026-12-01",
+"paid_on": null
+}
+],
+"tasks": [
+{
+"id": "t1",
+"title": "Call Sarra about the proposal",
+"note": "",
+"kind": "task",
+"day": "2026-12-09",
+"at": "11:00",
+"minutes": null,
+"remind": 10,
+"repeat": "",
+"star": true,
+"done": false,
+"done_at": null,
+"notified_at": null,
+"created_at": "2026-12-08",
+"updated_at": "2026-12-08"
+},
+{
+"id": "t2",
+"title": "Meeting Atlas Studio",
+"note": "",
+"kind": "event",
+"day": "2026-12-09",
+"at": "15:30",
+"minutes": 60,
+"remind": 30,
+"repeat": "",
+"star": false,
+"done": false,
+"done_at": null,
+"notified_at": null,
+"created_at": "2026-12-08",
+"updated_at": "2026-12-08"
+},
+{
+"id": "t3",
+"title": "Buy creatine",
+"note": "",
+"kind": "task",
+"day": "2026-12-09",
+"at": null,
+"minutes": null,
+"remind": null,
+"repeat": "",
+"star": false,
+"done": true,
+"done_at": "2026-12-09T09:00:00Z",
+"notified_at": null,
+"created_at": "2026-12-08",
+"updated_at": "2026-12-09"
+},
+{
+"id": "t4",
+"title": "Send Maison Sidi rates",
+"note": "",
+"kind": "task",
+"day": "2026-12-10",
+"at": null,
+"minutes": null,
+"remind": null,
+"repeat": "",
+"star": false,
+"done": false,
+"done_at": null,
+"notified_at": null,
+"created_at": "2026-12-08",
+"updated_at": "2026-12-08"
+},
+{
+"id": "t5",
+"title": "Shoot day \u00b7 La Marsa",
+"note": "",
+"kind": "event",
+"day": "2026-12-12",
+"at": "08:00",
+"minutes": null,
+"remind": 1440,
+"repeat": "",
+"star": true,
+"done": false,
+"done_at": null,
+"notified_at": null,
+"created_at": "2026-12-08",
+"updated_at": "2026-12-08"
+},
+{
+"id": "t6",
+"title": "Renew domain",
+"note": "",
+"kind": "task",
+"day": "2026-12-07",
+"at": null,
+"minutes": null,
+"remind": null,
+"repeat": "",
+"star": false,
+"done": false,
+"done_at": null,
+"notified_at": null,
+"created_at": "2026-12-05",
+"updated_at": "2026-12-05"
+},
+{
+"id": "t7",
+"title": "Read the screenplay book",
+"note": "",
+"kind": "task",
+"day": null,
+"at": null,
+"minutes": null,
+"remind": null,
+"repeat": "",
+"star": false,
+"done": false,
+"done_at": null,
+"notified_at": null,
+"created_at": "2026-12-05",
+"updated_at": "2026-12-05"
+}
+],
+"push_subscriptions": []
+},
+"inv": {
+"id": "i1",
+"kind": "invoice",
+"number": "HB-2026-041",
+"status": "sent",
+"client": {
+"name": "Sarra Mansour",
+"company": "Atlas Studio",
+"address": "Rue du Lac 12\nTunis",
+"tax_id": "1234567/A"
+},
+"contact_id": "k1",
+"hat": "freelance",
+"lang": "en",
+"currency": "TND",
+"title": "Spring campaign \u00b7 direction and shoot",
+"issued_on": "2026-12-01",
+"due_on": "2026-12-15",
+"lines": [
+{
+"label": "Creative direction",
+"detail": "Concept, treatment, casting",
+"qty": 1,
+"unit": 1800,
+"taxed": true
+},
+{
+"label": "Shoot day",
+"qty": 2,
+"unit": 900,
+"taxed": true
+},
+{
+"label": "Location (paid for the client)",
+"qty": 1,
+"unit": 300,
+"taxed": false
+}
+],
+"taxes": [
+{
+"label": "VAT 19%",
+"kind": "rate",
+"value": 19
+},
+{
+"label": "Stamp duty",
+"kind": "fixed",
+"value": 1
+}
+],
+"subtotal": 3900,
+"total": 4585,
+"notes": "50% deposit received.",
+"public_token": "tttttttttttttttttttttttttttttttttttttttttttttttt",
+"from_quote_id": null,
+"paid_entry_id": null,
+"created_at": "2026-12-01",
+"paid_on": null
+},
+"session": {
+"access_token": "eyJhbGciOiAiSFMyNTYiLCAidHlwIjogIkpXVCJ9.eyJzdWIiOiAidTEiLCAiYWFsIjogImFhbDIiLCAiZXhwIjogNDEwMjQ0NDgwMCwgImFtciI6IFt7Im1ldGhvZCI6ICJ0b3RwIiwgInRpbWVzdGFtcCI6IDF9XSwgInJvbGUiOiAiYXV0aGVudGljYXRlZCJ9.c2lnbmF0dXJl",
+"refresh_token": "r",
+"expires_at": 4102444800,
+"expires_in": 99999999,
+"token_type": "bearer",
+"user": {
+"id": "u1",
+"email": "heni@example.com",
+"aud": "authenticated",
+"factors": [
+{
+"id": "f",
+"status": "verified",
+"factor_type": "totp"
+}
+]
+}
+},
+"lockset": true,
+"trusted": true
+}

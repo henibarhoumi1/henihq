@@ -2,15 +2,35 @@ import { describe, expect, it } from "vitest";
 import { goalPace, monthTotals, neededMonthly, rebalance, safeToSpend, type Bucket, type Entry } from "./money";
 
 const e = (p: Partial<Entry>): Entry => ({
-  id: Math.random().toString(), kind: "out", status: "done", title: "x", amount: 0, currency: "TND", rate_to_tnd: 1,
-  account_id: null, to_account_id: null, to_amount: null, category_id: null, hat: "personal", contact_id: null,
-  method: "", due_on: null, done_on: null, note: "", receipts: [], invoice_id: null, ...p,
+  id: Math.random().toString(),
+  kind: "out",
+  status: "done",
+  title: "x",
+  amount: 0,
+  currency: "TND",
+  rate_to_tnd: 1,
+  account_id: null,
+  to_account_id: null,
+  to_amount: null,
+  category_id: null,
+  hat: "personal",
+  contact_id: null,
+  method: "",
+  due_on: null,
+  done_on: null,
+  note: "",
+  receipts: [],
+  invoice_id: null,
+  ...p,
 });
 
 describe("rebalance", () => {
   const b: Bucket[] = [
-    { name: "Rent", pct: 22, locked: true }, { name: "Food", pct: 12 }, { name: "Gear", pct: 10 },
-    { name: "Savings", pct: 20 }, { name: "Fun", pct: 36 },
+    { name: "Rent", pct: 22, locked: true },
+    { name: "Food", pct: 12 },
+    { name: "Gear", pct: 10 },
+    { name: "Savings", pct: 20 },
+    { name: "Fun", pct: 36 },
   ];
   it("keeps the total at 100 and never moves a locked bucket", () => {
     for (const v of [0, 5, 30, 60, 78, 90]) {
@@ -24,7 +44,11 @@ describe("rebalance", () => {
     expect(rebalance(b, 1, 95)[1].pct).toBe(78);
   });
   it("spreads evenly when the others are all at zero", () => {
-    const z: Bucket[] = [{ name: "a", pct: 100 }, { name: "b", pct: 0 }, { name: "c", pct: 0 }];
+    const z: Bucket[] = [
+      { name: "a", pct: 100 },
+      { name: "b", pct: 0 },
+      { name: "c", pct: 0 },
+    ];
     const n = rebalance(z, 0, 40);
     expect(n.map((x) => x.pct)).toEqual([40, 30, 30]);
   });
@@ -41,7 +65,12 @@ describe("month and safe to spend", () => {
     e({ kind: "out", status: "planned", amount: 700, due_on: "2026-12-20" }),
   ];
   it("adds the month in TND and leaves transfers out", () => {
-    expect(monthTotals(list, "2026-12-01", "2026-12-31")).toEqual({ inn: 3400, out: 500, expectedIn: 4200, billsLeft: 2020 });
+    expect(monthTotals(list, "2026-12-01", "2026-12-31")).toEqual({
+      inn: 3400,
+      out: 500,
+      expectedIn: 4200,
+      billsLeft: 2020,
+    });
   });
   it("counts only bills before the next payment", () => {
     const s = safeToSpend({ totalTnd: 3500, planned: list, today, buffer: 300, savingsStillToSet: 40 });
@@ -68,7 +97,14 @@ describe("dashboard", () => {
   it("lists months and adds them up", () => {
     const m = lastMonths(3, new Date(2026, 0, 15));
     expect(m).toEqual(["2025-11", "2025-12", "2026-01"]);
-    const s = monthlySeries([e({ kind: "in", amount: 100, done_on: "2025-12-03" }), e({ kind: "out", amount: 40, done_on: "2025-12-09" }), e({ kind: "in", amount: 9, done_on: "2024-01-01" })], m);
+    const s = monthlySeries(
+      [
+        e({ kind: "in", amount: 100, done_on: "2025-12-03" }),
+        e({ kind: "out", amount: 40, done_on: "2025-12-09" }),
+        e({ kind: "in", amount: 9, done_on: "2024-01-01" }),
+      ],
+      m,
+    );
     expect(s[1]).toEqual({ month: "2025-12", inn: 100, out: 40, net: 60 });
   });
   it("moves recurring bills forward", () => {

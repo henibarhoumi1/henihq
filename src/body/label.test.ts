@@ -11,7 +11,17 @@ Glucides 62 g 18,6 g
 dont sucres 28 g 8,4 g
 Protéines 6,8 g 2 g
 Sel 0,45 g 0,14 g`;
-    expect(parseLabel(t)).toMatchObject({ kcal: 394, fat: 12.5, carbs: 62, sugar: 28, protein: 6.8, salt: 0.45, serving: 30, per: "g", check: "ok" });
+    expect(parseLabel(t)).toMatchObject({
+      kcal: 394,
+      fat: 12.5,
+      carbs: 62,
+      sugar: 28,
+      protein: 6.8,
+      salt: 0.45,
+      serving: 30,
+      per: "g",
+      check: "ok",
+    });
   });
   it("reads English, converts kJ, sodium to salt", () => {
     const t = `Nutrition Facts per 100ml\nEnergy 180 kJ\nTotal Fat 1.5g\nSaturated fat 1g\nCarbohydrate 4.8g\nSugars 4.8g\nProtein 3.2g\nSodium 0.04g`;
@@ -20,7 +30,10 @@ Sel 0,45 g 0,14 g`;
   it("survives common OCR mistakes", () => {
     const t = `ENERGIE\n1 789 kJ 427 kcal\nLipides 2O g\nGlucides 5O,2 9\nProteines 7.1g`;
     const v = parseLabel(t);
-    expect(v.kcal).toBe(427); expect(v.fat).toBe(20); expect(v.carbs).toBe(50.2); expect(v.protein).toBe(7.1);
+    expect(v.kcal).toBe(427);
+    expect(v.fat).toBe(20);
+    expect(v.carbs).toBe(50.2);
+    expect(v.protein).toBe(7.1);
     expect(v.check).toBe("ok");
   });
   it("reads what OCR really gives back from a phone photo", () => {
@@ -32,7 +45,15 @@ Glucides 62g 18,69
 dont sucres 289 849
 Protéines 68g 29
 Sel 0459 0149`;
-    expect(parseLabel(t)).toMatchObject({ kcal: 394, fat: 12.5, carbs: 62, protein: 6.8, sugar: 28, salt: 0.45, check: "ok" });
+    expect(parseLabel(t)).toMatchObject({
+      kcal: 394,
+      fat: 12.5,
+      carbs: 62,
+      protein: 6.8,
+      sugar: 28,
+      salt: 0.45,
+      check: "ok",
+    });
     const t2 = `Matières grasses 12,59 389\nGlucides 62g 18,6g\nProtéines 68g 2g\nSel 0,459 0149\nEnergie 1650 kJ / 394 kcal`;
     expect(parseLabel(t2)).toMatchObject({ kcal: 394, fat: 12.5, carbs: 62, protein: 6.8, salt: 0.45 });
   });

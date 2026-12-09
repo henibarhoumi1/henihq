@@ -11,15 +11,31 @@ export function evaluate(src: string): number | null {
     if (!m) return null;
     i += m[0].length;
     let v = Number(m[0]);
-    if (peek() === "%") { i++; v /= 100; }
+    if (peek() === "%") {
+      i++;
+      v /= 100;
+    }
     return v;
   }
   function factor(): number | null {
-    if (peek() === "-") { i++; const v = factor(); return v == null ? null : -v; }
-    if (peek() === "+") { i++; return factor(); }
+    if (peek() === "-") {
+      i++;
+      const v = factor();
+      return v == null ? null : -v;
+    }
+    if (peek() === "+") {
+      i++;
+      return factor();
+    }
     if (peek() === "(") {
-      i++; const v = expr(); if (peek() !== ")") return null; i++;
-      if (peek() === "%") { i++; return v == null ? null : v / 100; }
+      i++;
+      const v = expr();
+      if (peek() !== ")") return null;
+      i++;
+      if (peek() === "%") {
+        i++;
+        return v == null ? null : v / 100;
+      }
       return v;
     }
     return num();
@@ -27,7 +43,9 @@ export function evaluate(src: string): number | null {
   function term(): number | null {
     let v = factor();
     while (v != null && (peek() === "*" || peek() === "/")) {
-      const op = s[i++]; const r = factor(); if (r == null) return null;
+      const op = s[i++];
+      const r = factor();
+      if (r == null) return null;
       v = op === "*" ? v * r : r === 0 ? NaN : v / r;
     }
     return v;
@@ -37,8 +55,11 @@ export function evaluate(src: string): number | null {
     while (v != null && (peek() === "+" || peek() === "-")) {
       const op = s[i++];
       // "200 + 10%" means 200 plus 10% of 200, as on a pocket calculator.
-      const start = i; const r = term(); if (r == null) return null;
-      const pct = s.slice(start, i).endsWith("%") && !s.slice(start, i).includes("*") && !s.slice(start, i).includes("/");
+      const start = i;
+      const r = term();
+      if (r == null) return null;
+      const pct =
+        s.slice(start, i).endsWith("%") && !s.slice(start, i).includes("*") && !s.slice(start, i).includes("/");
       const add = pct ? v * r : r;
       v = op === "+" ? v + add : v - add;
     }
@@ -55,7 +76,7 @@ export const fmtNum = (n: number) => new Intl.NumberFormat("en-US", { maximumFra
 export function vat(amount: number, rate: number, includes: boolean) {
   const ht = includes ? amount / (1 + rate / 100) : amount;
   const r3 = (x: number) => Math.round(x * 1000) / 1000;
-  return { ht: r3(ht), tax: r3(ht * rate / 100), ttc: r3(ht * (1 + rate / 100)) };
+  return { ht: r3(ht), tax: r3((ht * rate) / 100), ttc: r3(ht * (1 + rate / 100)) };
 }
 
 /** What to charge a day so a month pays what you want after costs and taxes. */
@@ -68,7 +89,10 @@ export function dayRate(o: { net: number; costs: number; taxPct: number; days: n
 
 /** Whole days from a to b (negative when b is earlier), by calendar date. */
 export function daysBetween(a: string, b: string): number {
-  const d = (x: string) => { const [y, m, dd] = x.split("-").map(Number); return Date.UTC(y, m - 1, dd); };
+  const d = (x: string) => {
+    const [y, m, dd] = x.split("-").map(Number);
+    return Date.UTC(y, m - 1, dd);
+  };
   return Math.round((d(b) - d(a)) / 864e5);
 }
 export function addDays(a: string, n: number): string {

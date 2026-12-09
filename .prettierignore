@@ -1,0 +1,8 @@
+dist
+.e2e-dist
+node_modules
+public
+tests/e2e/fixtures.json
+package-lock.json
+*.md
+supabase/migrations

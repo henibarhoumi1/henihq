@@ -15,10 +15,12 @@ export function useMoney() {
 
   const view = useMemo(() => {
     const fx = settings.data?.fx ?? {};
-    const accs = (accounts.data ?? []).filter((a) => !a.archived).map((a) => {
-      const balance = balances.data?.[a.id] ?? a.opening_balance;
-      return { ...a, balance, tnd: mil(balance * rateOf(a.currency, fx)) };
-    });
+    const accs = (accounts.data ?? [])
+      .filter((a) => !a.archived)
+      .map((a) => {
+        const balance = balances.data?.[a.id] ?? a.opening_balance;
+        return { ...a, balance, tnd: mil(balance * rateOf(a.currency, fx)) };
+      });
     const totalTnd = mil(accs.reduce((s, a) => s + a.tnd, 0));
     const list = entries.data ?? [];
     const month = monthTotals(list, from, to);
@@ -27,7 +29,9 @@ export function useMoney() {
     // Savings share of this month's income not yet moved into goals.
     const current = scenarios.data?.[0];
     const savingsPct = current?.buckets.find((b) => b.name.toLowerCase() === "savings")?.pct ?? 0;
-    const movedThisMonth = (goals.data?.moves ?? []).filter((m) => m.on_date >= from && m.on_date <= to).reduce((s, m) => s + m.amount, 0);
+    const movedThisMonth = (goals.data?.moves ?? [])
+      .filter((m) => m.on_date >= from && m.on_date <= to)
+      .reduce((s, m) => s + m.amount, 0);
     const savingsStillToSet = mil((month.inn * savingsPct) / 100 - movedThisMonth);
 
     const safe = safeToSpend({ totalTnd, planned, today, buffer: settings.data?.safe_buffer ?? 0, savingsStillToSet });
