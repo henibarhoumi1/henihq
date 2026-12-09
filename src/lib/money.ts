@@ -28,6 +28,7 @@ export interface Entry {
   note: string;
   receipts: string[];
   invoice_id: string | null;
+  recurring_id?: string | null;
 }
 
 export interface Account {
@@ -168,4 +169,30 @@ export function neededMonthly(left: number, targetOn: string | null, today: stri
   const a = new Date(Date.parse(today)), b = new Date(Date.parse(targetOn));
   const months = (b.getFullYear() - a.getFullYear()) * 12 + (b.getMonth() - a.getMonth());
   return months > 0 ? mil(left / months) : left;
+}
+
+/** In, out and net per month, oldest first, in TND; done entries only, transfers left out. */
+export function monthlySeries(entries: Entry[], months: string[]): { month: string; inn: number; out: number; net: number }[] {
+  const t: Record<string, { inn: number; out: number }> = Object.fromEntries(months.map((m) => [m, { inn: 0, out: 0 }]));
+  for (const e of entries) {
+    if (e.status !== "done" || e.kind === "transfer" || !e.done_on) continue;
+    const m = e.done_on.slice(0, 7);
+    if (!t[m]) continue;
+    if (e.kind === "in") t[m].inn += toTnd(e); else t[m].out += toTnd(e);
+  }
+  return months.map((m) => ({ month: m, inn: mil(t[m].inn), out: mil(t[m].out), net: mil(t[m].inn - t[m].out) }));
+}
+
+/** The last n month keys ("2026-12"), oldest first. */
+export function lastMonths(n: number, d = new Date()): string[] {
+  return Array.from({ length: n }, (_, i) => { const x = new Date(d.getFullYear(), d.getMonth() - (n - 1 - i), 1); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}`; });
+}
+
+/** The next date after `from` for a recurring bill. Month-ends stay sensible (31 Jan → 28 Feb). */
+export function nextDate(from: string, every: "week" | "month" | "year"): string {
+  const [y, m, dd] = from.split("-").map(Number);
+  if (every === "week") return iso(new Date(y, m - 1, dd + 7));
+  const months = every === "month" ? 1 : 12;
+  const last = new Date(y, m - 1 + months + 1, 0).getDate();
+  return iso(new Date(y, m - 1 + months, Math.min(dd, last)));
 }

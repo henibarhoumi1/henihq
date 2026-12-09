@@ -165,7 +165,8 @@ export function BrainPage() {
               <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                 <div className="label violet">{KINDS.find((k) => k.id === selNote.kind)?.one} · {new Date(selNote.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</div>
                 <h2 style={{ margin: 0, fontSize: 26, lineHeight: 1.15, letterSpacing: "-0.02em" }}>{label(selNote)}</h2>
-                {selNote.body && <p style={{ margin: 0, whiteSpace: "pre-line", lineHeight: 1.55 }}>{selNote.body.length > 600 ? selNote.body.slice(0, 600) + "…" : selNote.body}</p>}
+                {selNote.sealed ? <p className="small" style={{ margin: 0 }}>Sealed. Open it to read, with the Vault open.</p>
+                  : selNote.body && <p style={{ margin: 0, whiteSpace: "pre-line", lineHeight: 1.55 }}>{selNote.body.length > 600 ? selNote.body.slice(0, 600) + "…" : selNote.body}</p>}
                 <div><button type="button" className="btn small" onClick={() => setEdit(selNote)}>Edit</button></div>
               </div>
               <div>

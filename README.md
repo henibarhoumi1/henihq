@@ -41,6 +41,21 @@ Cloudflare Worker that serves the app.
 - **Gallery**: private, full-quality photos with camera, lens and settings read from each file; albums,
   favourites, a full-screen viewer.
 
+- **Nutrition**: a calorie calculator with sliders (weight, height, age, activity, weekly pace from −1 to
+  +0.75 kg, protein per kg) giving rest, maintenance, target and macros; a food log by meal with starter
+  Tunisian foods, your own foods, Open Food Facts search and barcodes; water and creatine each day; weight
+  log with trend.
+- **Cardio and calories burned**: runs, rides, rowing, padel, football and more, with calories from MET
+  values and your weight (pace-based for running and walking); weight sessions get their own estimate.
+- **Vault**: passwords and private notes encrypted on the device (Argon2id 64 MiB, AES-256-GCM, bound to
+  each item); auto-lock; import from Bitwarden, 1Password or Chrome; encrypted backup; sealed journal notes
+  and habits (S) use the same key.
+- **Money dashboard**: twelve months in and out, budgets against spending, the next 30 days with one-tap
+  paid, recurring bills and income that plan themselves, rates, cushion and categories in settings.
+- Every record can be deleted (tap twice to confirm), every list edited.
+
+Not touched this round: productions and whiteboards stay as they are.
+
 Next: (Brain graph), Studio, Vault. The plan and designs are on the
 "Heni Office — Design" board.
 

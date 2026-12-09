@@ -2,6 +2,12 @@ import { useMemo } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { enqueue } from "@/lib/queue";
+import { Confirm } from "@/components/Sheet";
+import { useCardio, useProfile, type CardioRow } from "@/body/api";
+import { CardioSheet, cardioName } from "@/body/CardioSheet";
+import { liftingKcal } from "@/body/model";
+import { removeSession } from "./SessionPage";
+import { useState } from "react";
 import { useRecentSets, useSessions, useWorkouts, type Workout } from "./api";
 import { useExercises } from "./library";
 import { bestOf, minutesBetween, nextWorkout, volume } from "./model";
@@ -21,6 +27,10 @@ export function useStart() {
 }
 
 export function TrainingPage() {
+  const qc = useQueryClient();
+  const cardio = useCardio(60).data ?? [];
+  const kg = useProfile().data?.weight_kg ?? null;
+  const [cardioOpen, setCardioOpen] = useState<CardioRow | null | "new">(null);
   const workouts = useWorkouts().data ?? [];
   const sessions = useSessions().data ?? [];
   const sets = useRecentSets().data ?? [];
@@ -30,7 +40,10 @@ export function TrainingPage() {
   const next = nextWorkout(workouts, sessions.find((s) => s.workout_id)?.workout_id ?? null);
   const open = sessions.find((s) => !s.ended_at && Date.now() - Date.parse(s.started_at) < 6 * 3600e3);
 
-  const week = sessions.filter((s) => Date.now() - Date.parse(s.started_at) < 7 * 864e5).length;
+  const weekSessions = sessions.filter((s) => Date.now() - Date.parse(s.started_at) < 7 * 864e5);
+  const weekCardio = cardio.filter((c) => Date.now() - Date.parse(c.day) < 7 * 864e5);
+  const week = weekSessions.length + weekCardio.length;
+  const weekKcal = weekCardio.reduce((t, c) => t + c.kcal, 0) + weekSessions.reduce((t, s) => t + (s.kcal ?? (kg && s.ended_at ? liftingKcal(kg, minutesBetween(s.started_at, s.ended_at)) : 0)), 0);
   const bests = useMemo(() => {
     const by: Record<string, typeof sets> = {};
     for (const s of sets) (by[s.ex] ??= []).push(s);
@@ -42,6 +55,7 @@ export function TrainingPage() {
       <div className="head">
         <div className="t"><div className="label">Body</div><h1 className="big">Training</h1></div>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+          <button type="button" className="btn" onClick={() => setCardioOpen("new")}>Log cardio</button>
           <Link to="/training/library" className="btn">Exercises</Link>
           <Link to="/training/w/new" className="btn">New workout</Link>
         </div>
@@ -51,11 +65,11 @@ export function TrainingPage() {
         <div>
           <span className="label">{open ? "In progress" : "Next up"}</span>
           <span style={{ fontSize: 32, fontWeight: 700, letterSpacing: "-0.02em" }}>{open ? open.name : next?.name ?? "Build a workout"}</span>
-          {!open && next && <span className="small">{next.items.length} exercises · {next.items.reduce((t, i) => t + i.sets.length, 0)} sets</span>}
+          {!open && next && <span className="small">{next.items.length} {next.items.length === 1 ? "exercise" : "exercises"} · {next.items.reduce((t, i) => t + i.sets.length, 0)} sets</span>}
           {open ? <Link to={`/training/s/${open.id}`} className="btn dark" style={{ alignSelf: "flex-start", marginTop: 8 }}>Back to it</Link>
                 : next && <button type="button" className="btn dark" style={{ alignSelf: "flex-start", marginTop: 8 }} onClick={() => start(next)}>Start session</button>}
         </div>
-        <div><span className="label">This week</span><span className="stat">{week}</span><span className="small">sessions in the last 7 days</span></div>
+        <div><span className="label">This week</span><span className="stat">{week}</span><span className="small">sessions and cardio in 7 days · about {weekKcal.toLocaleString("en-US")} kcal burned</span></div>
         <div><span className="label">Last time</span><span className="stat" style={{ fontSize: 24 }}>{last ? last.name : "—"}</span>
           <span className="small">{last ? `${new Date(last.started_at).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })} · ${minutesBetween(last.started_at, last.ended_at)} min · ${volume(sets.filter((s) => s.session_id === last.id)).toLocaleString("en-US")} kg moved` : "No sessions yet"}</span></div>
       </section>
@@ -79,26 +93,42 @@ export function TrainingPage() {
           {bests.length === 0 && <p className="empty">Your best sets show up here after your first session.</p>}
           {bests.map((b) => (
             <Link key={b.id} to={`/training/library?ex=${encodeURIComponent(b.id)}`} className="row">
-              <div className="r-main"><div className="r-title">{ex?.byId[b.id]?.name ?? b.id}</div><div className="r-sub">{b.n} sets logged</div></div>
-              <div style={{ textAlign: "right" }}><div className="num" style={{ fontWeight: 700 }}>{b.weight} kg × {b.reps}</div><div className="small num">≈ {Math.round(b.e)} kg max</div></div>
+              <div className="r-main"><div className="r-title">{ex?.byId[b.id]?.name ?? b.id}</div><div className="r-sub">{b.n} {b.n === 1 ? "set" : "sets"} logged</div></div>
+              <div style={{ textAlign: "right" }}><div className="num" style={{ fontWeight: 700 }}>{b.weight} kg × {b.reps}</div><div className="small num" style={{ whiteSpace: "nowrap" }}>≈ {Math.round(b.e)} kg max</div></div>
             </Link>
           ))}
         </div>
       </section>
 
-      <section>
-        <div className="sec-head"><h2 className="sec">Sessions</h2></div>
-        {sessions.length === 0 && <p className="empty">Nothing logged yet.</p>}
-        {sessions.slice(0, 12).map((s) => {
-          const ss = sets.filter((x) => x.session_id === s.id);
-          return (
-            <Link key={s.id} to={`/training/s/${s.id}`} className="row">
-              <div className="r-main"><div className="r-title">{s.name}</div><div className="r-sub">{new Date(s.started_at).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short" })} · {minutesBetween(s.started_at, s.ended_at)} min{s.ended_at ? "" : " · open"}</div></div>
-              <div className="num small">{ss.filter((x) => x.kind === "work").length} sets · {volume(ss).toLocaleString("en-US")} kg</div>
-            </Link>
-          );
-        })}
+      <section className="two">
+        <div>
+          <div className="sec-head"><h2 className="sec">Sessions</h2></div>
+          {sessions.length === 0 && <p className="empty">Nothing logged yet.</p>}
+          {sessions.slice(0, 15).map((s) => {
+            const ss = sets.filter((x) => x.session_id === s.id);
+            return (
+              <div key={s.id} className="row">
+                <Link to={`/training/s/${s.id}`} className="r-main">
+                  <div className="r-title">{s.name}</div>
+                  <div className="r-sub">{new Date(s.started_at).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })} · {minutesBetween(s.started_at, s.ended_at)} min · {(() => { const n = ss.filter((x) => x.kind === "work").length; return `${n} ${n === 1 ? "set" : "sets"}`; })()}{s.kcal ? ` · ${s.kcal} kcal` : ""}{s.ended_at ? "" : " · open"}</div>
+                </Link>
+                <Confirm className="btn small" ask="Delete?" onConfirm={async () => { await removeSession(s.id); qc.invalidateQueries(); }}>×</Confirm>
+              </div>
+            );
+          })}
+        </div>
+        <div>
+          <div className="sec-head"><h2 className="sec">Cardio</h2><button type="button" className="btn small" onClick={() => setCardioOpen("new")}>Log cardio</button></div>
+          {cardio.length === 0 && <p className="empty">Runs, rides, rowing, padel, football… with the calories each one burns.</p>}
+          {cardio.slice(0, 15).map((c) => (
+            <button key={c.id} type="button" className="row click" onClick={() => setCardioOpen(c)}>
+              <div className="r-main"><div className="r-title">{cardioName(c.kind)}</div><div className="r-sub">{new Date(c.day + "T00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })} · {c.minutes} min{c.distance_km ? ` · ${c.distance_km} km` : ""} · {c.intensity}</div></div>
+              <span className="num" style={{ fontWeight: 700 }}>{c.kcal} kcal</span>
+            </button>
+          ))}
+        </div>
       </section>
+      {cardioOpen && <CardioSheet row={cardioOpen === "new" ? null : cardioOpen} weight={kg} onClose={() => setCardioOpen(null)} />}
     </>
   );
 }

@@ -66,7 +66,7 @@ export function Shell() {
         <NavLink to="/" end className={({ isActive }) => (isActive ? "active" : "")}>Today</NavLink>
         <NavLink to="/money" className={({ isActive }) => (isActive ? "active" : "")}>Money</NavLink>
         <NavLink to="/training" className={({ isActive }) => (isActive ? "active" : "")}>Training</NavLink>
-        <NavLink to="/brain" className={({ isActive }) => (isActive ? "active" : "")}>Brain</NavLink>
+        <NavLink to="/nutrition" className={({ isActive }) => (isActive ? "active" : "")}>Food</NavLink>
         <a href="#" onClick={(e) => { e.preventDefault(); setPalette(true); }}>More</a>
       </nav>
       {palette && <Palette onClose={() => setPalette(false)} />}

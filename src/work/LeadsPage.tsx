@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
-import { Field, Seg, Sheet } from "@/components/Sheet";
+import { Confirm, Field, Seg, Sheet } from "@/components/Sheet";
 import { fmt, HATS, iso } from "@/lib/money";
 import { must, supabase } from "@/lib/supabase";
 import { useLeads, useTemplates } from "./api";
@@ -10,6 +10,7 @@ import { addDays, dueLeads, fill, isOpen, SOURCES, STAGES, waNumber, type Lead, 
 export function LeadsPage() {
   const leads = useLeads().data ?? [];
   const [open, setOpen] = useState<Lead | null | "new">(null);
+  const [tpl, setTpl] = useState(false);
   const [view, setView] = useState<"board" | "list">(() => (window.innerWidth < 760 ? "list" : "board"));
   const today = iso(new Date());
   const due = dueLeads(leads, today);
@@ -23,6 +24,7 @@ export function LeadsPage() {
       <div className="head">
         <div className="t"><div className="label">Work</div><h1 className="big">Leads</h1></div>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+          <button type="button" className="btn" onClick={() => setTpl(true)}>Messages</button>
           {due.length > 0 && <Link to="/leads/session" className="btn line">Outreach session · {due.length}</Link>}
           <button type="button" className="btn dark" onClick={() => setOpen("new")}>New lead</button>
         </div>
@@ -58,7 +60,31 @@ export function LeadsPage() {
         </section>
       )}
       {open && <LeadSheet lead={open === "new" ? null : open} onClose={() => setOpen(null)} />}
+      {tpl && <TemplatesSheet onClose={() => setTpl(false)} />}
     </>
+  );
+}
+
+function TemplatesSheet({ onClose }: { onClose: () => void }) {
+  const qc = useQueryClient();
+  const list = useTemplates().data ?? [];
+  const [edit, setEdit] = useState<{ id?: string; name: string; body: string } | null>(null);
+  async function save() {
+    if (!edit?.name.trim() || !edit.body.trim()) return;
+    must(edit.id ? await supabase.from("message_templates").update({ name: edit.name, body: edit.body }).eq("id", edit.id) : await supabase.from("message_templates").insert({ name: edit.name, body: edit.body, position: list.length }));
+    qc.invalidateQueries({ queryKey: ["templates"] }); setEdit(null);
+  }
+  if (edit) return (
+    <Sheet title={edit.id ? edit.name : "New message"} onClose={() => setEdit(null)} foot={<>{edit.id && <Confirm onConfirm={async () => { must(await supabase.from("message_templates").delete().eq("id", edit.id!)); qc.invalidateQueries({ queryKey: ["templates"] }); setEdit(null); }} />}<button type="button" className="btn dark" onClick={save}>Save</button></>}>
+      <Field label="Name"><input className="input" value={edit.name} onChange={(e) => setEdit({ ...edit, name: e.target.value })} /></Field>
+      <Field label="Message"><textarea className="input" style={{ minHeight: 200 }} value={edit.body} onChange={(e) => setEdit({ ...edit, body: e.target.value })} /></Field>
+      <p className="small">{"{first}"} becomes their first name, {"{company}"} the company, {"{date}"} a day you type when sending.</p>
+    </Sheet>
+  );
+  return (
+    <Sheet title="Messages" onClose={onClose} foot={<button type="button" className="btn dark" onClick={() => setEdit({ name: "", body: "" })}>New message</button>}>
+      {list.map((t) => <button key={t.id} type="button" className="row click" onClick={() => setEdit(t)}><div className="r-main"><div className="r-title">{t.name}</div><div className="r-sub">{t.body.slice(0, 90)}…</div></div></button>)}
+    </Sheet>
   );
 }
 
@@ -115,7 +141,8 @@ export function LeadSheet({ lead, onClose, onDone }: { lead: Lead | null; onClos
 
   return (
     <Sheet title={lead ? (lead.company || lead.name) : "New lead"} onClose={onClose}
-      foot={<>{lead && isOpen(lead) && <button type="button" className="btn" onClick={makeClient}>Won: make client</button>}<button type="button" className="btn dark" onClick={() => save()}>Save</button></>}>
+      foot={<>{lead && <Confirm onConfirm={async () => { must(await supabase.from("leads").delete().eq("id", lead.id)); qc.invalidateQueries({ queryKey: ["leads"] }); onDone?.(); onClose(); }} />}
+        {lead && isOpen(lead) && <button type="button" className="btn" onClick={makeClient}>Won: make client</button>}<button type="button" className="btn dark" onClick={() => save()}>Save</button></>}>
       <div style={{ overflowX: "auto" }}><Seg label="Stage" value={l.stage as Stage} onChange={(stage) => set({ stage })} options={STAGES} /></div>
       {lead && <Composer l={l as Lead} onSent={(text, channel) => save({ log: addLog(channel, text.slice(0, 140)), stage: l.stage === "new" ? "contacted" : l.stage, next_on: addDays(today, 3), next_action: "Follow up" }, false)} />}
       <div className="grid2">

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Sheet } from "@/components/Sheet";
+import { Confirm, Sheet } from "@/components/Sheet";
 import { must, supabase } from "@/lib/supabase";
 import { plain, TEMPLATES, type Block } from "./blocks";
 import { PageEditor, PageView } from "./PageEditor";
@@ -86,7 +86,7 @@ export function PageScreen() {
           <button type="button" className="btn small" onClick={() => change({ pinned: !p.pinned })} aria-pressed={p.pinned}>{p.pinned ? "Pinned" : "Pin"}</button>
           <button type="button" className="btn small" onClick={() => window.print()}>PDF</button>
           <button type="button" className="btn small line" onClick={() => setSharing(true)}>{p.share_mode === "view" ? "Shared" : "Share"}</button>
-          <button type="button" className="btn small" onClick={async () => { must(await supabase.from("pages").delete().eq("id", p.id)); qc.invalidateQueries({ queryKey: ["pages"] }); nav("/pages"); }}>Delete</button>
+          <Confirm className="btn small" onConfirm={async () => { must(await supabase.from("pages").delete().eq("id", p.id)); qc.invalidateQueries({ queryKey: ["pages"] }); nav("/pages"); }} />
         </div>
       </div>
       <textarea value={p.title} onChange={(e) => change({ title: e.target.value })} placeholder="Untitled" rows={1} aria-label="Page title"

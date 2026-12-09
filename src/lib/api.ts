@@ -3,7 +3,7 @@ import { must, supabase } from "./supabase";
 import type { Account, Bucket, Entry } from "./money";
 
 export interface Category { id: string; name: string; kind: "in" | "out"; position: number }
-export interface Settings { base_currency: string; fx: Record<string, number>; safe_buffer: number; habits: { key: string; name: string; unit: string }[] }
+export interface Settings { base_currency: string; fx: Record<string, number>; safe_buffer: number; habits: { key: string; name: string; unit: string; sealed?: boolean }[] }
 export interface Goal { id: string; title: string; target: number; target_on: string | null; auto_pct: number; note: string; archived: boolean; position: number }
 export interface GoalMove { id: string; goal_id: string; amount: number; on_date: string; note: string }
 export interface Scenario { id: string; name: string; income: number; buckets: Bucket[]; position: number }

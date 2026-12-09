@@ -49,7 +49,7 @@ export function EntriesPage() {
       </div>
       <div className="two">
         <section>
-          <div className="sec-head"><h2 className="sec">{list.length} entries</h2></div>
+          <div className="sec-head"><h2 className="sec">{list.length} {list.length === 1 ? "entry" : "entries"}</h2></div>
           {list.length === 0 && <p className="empty">Nothing matches.</p>}
           {list.map((e) => <EntryRow key={e.id} e={e} onOpen={() => setOpen(e)} />)}
         </section>

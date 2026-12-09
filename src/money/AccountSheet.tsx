@@ -1,10 +1,12 @@
 import { useState } from "react";
-import { Field, Sheet } from "@/components/Sheet";
+import { Confirm, Field, Sheet } from "@/components/Sheet";
+import { useRemove } from "@/lib/api";
 import { useSave } from "@/lib/api";
 import type { Account } from "@/lib/money";
 
 export function AccountSheet({ account, onClose }: { account?: Account | null; onClose: () => void }) {
   const save = useSave("accounts");
+  const remove = useRemove("accounts");
   const [a, setA] = useState<Partial<Account>>(account ?? { name: "", detail: "", kind: "bank", currency: "TND", opening_balance: 0 });
   const [err, setErr] = useState("");
   const set = (p: Partial<Account>) => setA((x) => ({ ...x, ...p }));
@@ -17,7 +19,10 @@ export function AccountSheet({ account, onClose }: { account?: Account | null; o
   }
   return (
     <Sheet title={account ? account.name : "New account"} onClose={onClose}
-      foot={<>{account && <button type="button" className="btn" onClick={async () => { await save.mutateAsync({ id: account.id, archived: !account.archived }); onClose(); }}>{account.archived ? "Bring back" : "Archive"}</button>}<button type="button" className="btn dark" onClick={submit}>Save</button></>}>
+      foot={<>
+        {account && <Confirm ask="Tap again: delete (entries stay, without an account)" onConfirm={async () => { await remove.mutateAsync(account.id); onClose(); }} />}
+        {account && <button type="button" className="btn" onClick={async () => { await save.mutateAsync({ id: account.id, archived: !account.archived }); onClose(); }}>{account.archived ? "Bring back" : "Hide"}</button>}
+        <button type="button" className="btn dark" onClick={submit}>Save</button></>}>
       <Field label="Name"><input className="input" value={a.name} onChange={(e) => set({ name: e.target.value })} placeholder="Bank, Cash, D17…" autoFocus /></Field>
       <Field label="Detail"><input className="input" value={a.detail} onChange={(e) => set({ detail: e.target.value })} placeholder="Current account" /></Field>
       <div className="grid2">

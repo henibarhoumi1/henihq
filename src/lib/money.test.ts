@@ -62,3 +62,19 @@ describe("goals", () => {
     expect(neededMonthly(12300, "2028-01-01", "2026-12-09")).toBe(946.154);
   });
 });
+
+import { lastMonths, monthlySeries, nextDate } from "./money";
+describe("dashboard", () => {
+  it("lists months and adds them up", () => {
+    const m = lastMonths(3, new Date(2026, 0, 15));
+    expect(m).toEqual(["2025-11", "2025-12", "2026-01"]);
+    const s = monthlySeries([e({ kind: "in", amount: 100, done_on: "2025-12-03" }), e({ kind: "out", amount: 40, done_on: "2025-12-09" }), e({ kind: "in", amount: 9, done_on: "2024-01-01" })], m);
+    expect(s[1]).toEqual({ month: "2025-12", inn: 100, out: 40, net: 60 });
+  });
+  it("moves recurring bills forward", () => {
+    expect(nextDate("2026-01-31", "month")).toBe("2026-02-28");
+    expect(nextDate("2026-12-15", "month")).toBe("2027-01-15");
+    expect(nextDate("2026-12-29", "week")).toBe("2027-01-05");
+    expect(nextDate("2024-02-29", "year")).toBe("2025-02-28");
+  });
+});

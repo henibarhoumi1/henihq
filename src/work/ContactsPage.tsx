@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Field, Sheet } from "@/components/Sheet";
+import { Confirm, Field, Sheet } from "@/components/Sheet";
 import { useContacts, useRemove, useSave, type Contact } from "@/lib/api";
 import { iso } from "@/lib/money";
 import { dueContacts, waNumber } from "./model";
@@ -35,7 +35,7 @@ export function ContactsPage() {
         <div className="chips">{TAGS.map((t) => <button type="button" key={t} className={"chip" + (tag === t ? " on" : "")} onClick={() => setTag(tag === t ? "" : t)}>{t}</button>)}</div>
       </div>
       <section>
-        <div className="label" style={{ paddingBottom: 8, borderBottom: "1px solid var(--ink)" }}>{list.length} people</div>
+        <div className="label" style={{ paddingBottom: 8, borderBottom: "1px solid var(--ink)" }}>{list.length} {list.length === 1 ? "person" : "people"}</div>
         {list.length === 0 && <p className="empty">Nobody here yet.</p>}
         {list.map((c) => <ContactRow key={c.id} c={c} onOpen={() => setOpen(c)} />)}
       </section>
@@ -72,7 +72,7 @@ export function ContactSheet({ contact, onClose, onSaved }: { contact: Contact |
   const wa = waNumber(c.phone ?? "");
   return (
     <Sheet title={contact ? contact.name : "New contact"} onClose={onClose}
-      foot={<>{contact && <button type="button" className="btn" onClick={async () => { await remove.mutateAsync(contact.id); onClose(); }}>Delete</button>}<button type="button" className="btn dark" onClick={() => submit()}>Save</button></>}>
+      foot={<>{contact && <Confirm ask="Tap again: delete (their invoices and entries stay)" onConfirm={async () => { await remove.mutateAsync(contact.id); onClose(); }} />}<button type="button" className="btn dark" onClick={() => submit()}>Save</button></>}>
       {contact && (
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           {wa && <a className="btn small" href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer">WhatsApp</a>}

@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
-import { Field, Sheet } from "@/components/Sheet";
+import { Confirm, Field, Sheet } from "@/components/Sheet";
 import { must, supabase } from "@/lib/supabase";
 import { useExerciseSets } from "./api";
 import { EquipIcon } from "./EquipIcon";
@@ -33,7 +33,7 @@ export function ExerciseBrowser({ onPick, picked = [] }: { onPick?: (e: Exercise
       <div className="chips" role="group" aria-label="Muscle">
         {MUSCLES.map((m) => <button type="button" key={m} className={"chip" + (muscle === m ? " on" : "")} onClick={() => setMuscle(muscle === m ? "" : m)}>{title(m)}</button>)}
       </div>
-      <div className="label">{list.length} exercises</div>
+      <div className="label">{list.length} {list.length === 1 ? "exercise" : "exercises"}</div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(230px, 1fr))", gap: 10 }}>
         {list.slice(0, 90).map((e) => (
           <div key={e.id} className="card" style={{ display: "flex", gap: 12, alignItems: "center", padding: 10 }}>
@@ -101,6 +101,7 @@ export function ExerciseSheet({ e, onClose, onPick }: { e: Exercise; onClose: ()
         </div>
       )}
       {!e.mine && <p className="small">Exercise data and pictures: free-exercise-db, public domain.</p>}
+      {e.mine && <DeleteMine e={e} onDone={onClose} />}
     </Sheet>
   );
 }
@@ -158,4 +159,13 @@ export function LibraryPage() {
       {shown && ex?.byId[shown] && <ExerciseSheet e={ex.byId[shown]} onClose={() => setShown(null)} />}
     </>
   );
+}
+
+function DeleteMine({ e, onDone }: { e: Exercise; onDone: () => void }) {
+  const qc = useQueryClient();
+  return <Confirm onConfirm={async () => {
+    if (e.photo) await supabase.storage.from("training").remove([e.photo]);
+    must(await supabase.from("custom_exercises").delete().eq("id", e.id));
+    qc.invalidateQueries({ queryKey: ["exercises"] }); onDone();
+  }}>Delete this exercise</Confirm>;
 }

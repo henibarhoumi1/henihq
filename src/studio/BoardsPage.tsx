@@ -5,6 +5,7 @@ import type { BinaryFileData } from "@excalidraw/excalidraw/types";
 import { must, supabase } from "@/lib/supabase";
 import type { BoardData, BoardSource } from "./BoardCanvas";
 import { ShareSheet } from "./PagesPage";
+import { Confirm } from "@/components/Sheet";
 
 // The whiteboard is big; it loads only when a board opens.
 const BoardCanvas = lazy(() => import("./BoardCanvas"));
@@ -76,7 +77,7 @@ export function BoardScreen() {
         <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
           <span className="small" role="status" style={{ color: "var(--label)" }}>{status}</span>
           <button type="button" className="btn small line" onClick={() => setSharing(true)}>{board?.share_mode && board.share_mode !== "off" ? "Shared" : "Share"}</button>
-          <button type="button" className="btn small" onClick={async () => { must(await supabase.from("whiteboards").delete().eq("id", id!)); qc.invalidateQueries({ queryKey: ["boards"] }); nav("/whiteboards"); }}>Delete</button>
+          <Confirm className="btn small" onConfirm={async () => { must(await supabase.from("whiteboards").delete().eq("id", id!)); qc.invalidateQueries({ queryKey: ["boards"] }); nav("/whiteboards"); }} />
         </div>
       </div>
       <div style={{ position: "relative", height: "calc(100vh - 150px)", minHeight: 480, border: "1px solid var(--hair)", borderRadius: 12, overflow: "hidden" }}>

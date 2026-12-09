@@ -1,0 +1,69 @@
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { iso } from "@/lib/money";
+import { must, supabase } from "@/lib/supabase";
+import type { CardioKind, Intensity, Profile } from "./model";
+
+export interface Food { id: string; name: string; kcal: number; protein: number; carbs: number; fat: number; serving_g: number | null; serving_name: string; barcode: string | null; source: string }
+export interface LogRow { id: string; day: string; meal: "breakfast" | "lunch" | "dinner" | "snack"; food_id: string | null; name: string; grams: number; kcal: number; protein: number; carbs: number; fat: number }
+export interface CardioRow { id: string; day: string; kind: CardioKind; minutes: number; distance_km: number | null; intensity: Intensity; kcal: number; note: string }
+export interface DayBody { day: string; water_ml: number; creatine_g: number }
+
+const n = <T extends object>(rows: T[], keys: (keyof T)[]) => rows.map((r) => { const o = { ...r } as Record<keyof T, unknown>; for (const k of keys) if (o[k] != null) o[k] = Number(o[k]); return o as T; });
+
+export const useProfile = () =>
+  useQuery({ queryKey: ["nprofile"], queryFn: async () => {
+    const p = must(await supabase.from("nutrition_profile").select("*").single()) as Profile;
+    const w = must(await supabase.from("body_weights").select("kg").order("day", { ascending: false }).limit(1)) as { kg: number }[];
+    return { ...p, height_cm: p.height_cm == null ? null : Number(p.height_cm), activity: Number(p.activity), rate_kg_week: Number(p.rate_kg_week), protein_per_kg: Number(p.protein_per_kg),
+      creatine_goal_g: Number(p.creatine_goal_g), weight_kg: w[0] ? Number(w[0].kg) : p.weight_kg == null ? null : Number(p.weight_kg) } as Profile;
+  } });
+
+export const useFoods = () =>
+  useQuery({ queryKey: ["foods"], queryFn: async () => n(must(await supabase.from("foods").select("*").order("name")) as Food[], ["kcal", "protein", "carbs", "fat", "serving_g"]) });
+
+export const useFoodLog = (from: string, to = from) =>
+  useQuery({ queryKey: ["foodlog", from, to], queryFn: async () => n(must(await supabase.from("food_log").select("*").gte("day", from).lte("day", to).order("created_at")) as LogRow[], ["grams", "kcal", "protein", "carbs", "fat"]) });
+
+export const useCardio = (days = 60) =>
+  useQuery({ queryKey: ["cardio", days], queryFn: async () => {
+    const since = iso(new Date(Date.now() - days * 864e5));
+    return n(must(await supabase.from("cardio").select("*").gte("day", since).order("day", { ascending: false }).order("created_at", { ascending: false })) as CardioRow[], ["minutes", "distance_km"]);
+  } });
+
+export const useWeights = (days = 120) =>
+  useQuery({ queryKey: ["weights", days], queryFn: async () => {
+    const since = iso(new Date(Date.now() - days * 864e5));
+    return n(must(await supabase.from("body_weights").select("day, kg").gte("day", since).order("day")) as { day: string; kg: number }[], ["kg"]);
+  } });
+
+export const useDayBody = (day: string) =>
+  useQuery({ queryKey: ["daybody", day], queryFn: async () => {
+    const r = (must(await supabase.from("checkins").select("day, water_ml, creatine_g").eq("day", day)) as DayBody[])[0];
+    return r ? { ...r, creatine_g: Number(r.creatine_g) } : { day, water_ml: 0, creatine_g: 0 };
+  } });
+
+export function useBodyActions() {
+  const qc = useQueryClient();
+  const refresh = (...keys: string[]) => keys.forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
+  return {
+    async setDay(day: string, patch: Partial<DayBody>) { must(await supabase.from("checkins").upsert({ day, ...patch }, { onConflict: "day" })); refresh("daybody", "checkins"); },
+    async log(row: Omit<LogRow, "id">) { must(await supabase.from("food_log").insert(row)); refresh("foodlog"); },
+    async updateLog(id: string, patch: Partial<LogRow>) { must(await supabase.from("food_log").update(patch).eq("id", id)); refresh("foodlog"); },
+    async unlog(id: string) { must(await supabase.from("food_log").delete().eq("id", id)); refresh("foodlog"); },
+    async saveFood(f: Partial<Food>): Promise<Food> {
+      const row = { name: f.name, kcal: f.kcal, protein: f.protein ?? 0, carbs: f.carbs ?? 0, fat: f.fat ?? 0, serving_g: f.serving_g ?? null, serving_name: f.serving_name ?? "", barcode: f.barcode || null, source: f.source ?? "mine" };
+      const r = (f.id ? must(await supabase.from("foods").update(row).eq("id", f.id).select().single()) : must(await supabase.from("foods").upsert(row, { onConflict: "barcode", ignoreDuplicates: false }).select().single())) as Food;
+      refresh("foods"); return r;
+    },
+    async removeFood(id: string) { must(await supabase.from("foods").delete().eq("id", id)); refresh("foods"); },
+    async saveProfile(p: Partial<Profile>) {
+      const { weight_kg, ...rest } = p;
+      must(await supabase.from("nutrition_profile").update({ ...rest, weight_kg }).eq("id", true));
+      refresh("nprofile");
+    },
+    async weigh(day: string, kg: number) { must(await supabase.from("body_weights").upsert({ day, kg }, { onConflict: "day" })); refresh("weights", "nprofile"); },
+    async unweigh(day: string) { must(await supabase.from("body_weights").delete().eq("day", day)); refresh("weights", "nprofile"); },
+    async cardio(row: Omit<CardioRow, "id">, id?: string) { must(id ? await supabase.from("cardio").update(row).eq("id", id) : await supabase.from("cardio").insert(row)); refresh("cardio"); },
+    async uncardio(id: string) { must(await supabase.from("cardio").delete().eq("id", id)); refresh("cardio"); },
+  };
+}

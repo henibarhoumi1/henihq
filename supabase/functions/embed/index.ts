@@ -16,7 +16,7 @@ Deno.serve(async (req) => {
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
     global: { headers: { Authorization: auth } },
   });
-  const { data: notes, error } = await db.from("notes").select("id, title, body, tags").is("embedding", null).limit(25);
+  const { data: notes, error } = await db.from("notes").select("id, title, body, tags").is("embedding", null).eq("sealed", false).limit(25);
   if (error) return Response.json({ error: error.message }, { status: 400, headers: cors });
   let done = 0;
   for (const n of notes ?? []) {

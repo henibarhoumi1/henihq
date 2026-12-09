@@ -4,6 +4,10 @@ import { useQuery } from "@tanstack/react-query";
 import { fmt, fmtExact, iso } from "@/lib/money";
 import { useCheckins, useNotes } from "@/mind/api";
 import { useCheckinSave } from "@/mind/JournalPage";
+import { useRecurringSync } from "@/money/Dashboard";
+import { useBodyActions, useDayBody, useFoodLog, useProfile } from "@/body/api";
+import { sumLog, targets } from "@/body/model";
+import { useBurned } from "@/body/NutritionPage";
 import { Collision } from "@/mind/BrainPage";
 import { must, supabase } from "@/lib/supabase";
 import { shortDate, useMoney, weekday } from "@/money/useMoney";
@@ -23,6 +27,7 @@ function useClock() {
 
 export function Today() {
   const now = useClock();
+  useRecurringSync();
   const m = useMoney();
   const invoices = useQuery({ queryKey: ["invoices-due"], queryFn: async () =>
     must(await supabase.from("invoices").select("id, number, client, total, currency, due_on, status").eq("kind", "invoice").in("status", ["sent"]).order("due_on")) as
@@ -59,13 +64,15 @@ export function Today() {
         <CheckIn />
       </section>
 
+      <BodyToday />
+
       <BrainToday />
 
       {(follow.length > 0 || touch.length > 0) && (
         <section>
           <div className="sec-head"><h2 className="sec">Follow-ups</h2><Link to={follow.length ? "/leads/session" : "/contacts"} className="small">{follow.length ? "Start outreach" : "Contacts"}</Link></div>
           {follow.slice(0, 4).map((l) => (
-            <Link key={l.id} to="/leads" className="row"><div className="r-main"><div className="r-title">{l.company || l.name}</div><div className="r-sub">{l.next_action || "Reach out"} · {l.source}</div></div><span className="tag">{l.next_on && l.next_on < m.today ? "LATE" : l.stage === "new" ? "NEW" : "TODAY"}</span></Link>
+            <Link key={l.id} to="/leads" className="row"><div className="r-main"><div className="r-title">{l.company || l.name}</div><div className="r-sub">{l.next_action || "Reach out"} · {l.source}</div></div><span className="tag" style={l.next_on && l.next_on < m.today ? { background: "#fde8e7", color: "var(--danger)" } : undefined}>{l.next_on && l.next_on < m.today ? "LATE" : l.stage === "new" ? "NEW" : "TODAY"}</span></Link>
           ))}
           {touch.slice(0, 3).map((c) => (
             <Link key={c.id} to="/contacts" className="row"><div className="r-main"><div className="r-title">{c.name}</div><div className="r-sub">Keep in touch · every {c.keep_in_touch_days} days</div></div><span className="label">CATCH UP</span></Link>
@@ -132,7 +139,7 @@ function TrainingToday() {
     <div>
       <span className="label">Training</span>
       <span style={{ fontSize: 28, fontWeight: 700, letterSpacing: "-0.02em" }}>{open ? open.name : trainedToday ? "Done today" : next ? `${next.name} day` : "No plan yet"}</span>
-      <span className="small">{open ? "Session in progress." : trainedToday ? "Rest well." : next ? `${next.items.length} exercises${first ? `, starting with ${first}` : ""}.` : "Build your first workout."}</span>
+      <span className="small">{open ? "Session in progress." : trainedToday ? "Rest well." : next ? `${next.items.length} ${next.items.length === 1 ? "exercise" : "exercises"}${first ? `, starting with ${first}` : ""}.` : "Build your first workout."}</span>
       {open ? <Link to={`/training/s/${open.id}`} className="btn dark" style={{ alignSelf: "flex-start", marginTop: 8 }}>Back to it</Link>
         : next && !trainedToday ? <button type="button" className="btn dark" style={{ alignSelf: "flex-start", marginTop: 8 }} onClick={() => start(next)}>Start session</button>
         : <Link to="/training" className="btn" style={{ alignSelf: "flex-start", marginTop: 8 }}>Training</Link>}
@@ -146,4 +153,44 @@ function BrainToday() {
   const nav = useNavigate();
   if (notes.length < 6) return null;
   return <Collision byId={byId} onOpen={() => nav("/brain")} />;
+}
+
+/** Calories, protein, water and creatine at a glance, with the two taps you do most. */
+function BodyToday() {
+  const day = iso(new Date());
+  const profile = useProfile().data;
+  const log = useFoodLog(day).data ?? [];
+  const body = useDayBody(day).data;
+  const act = useBodyActions();
+  const t = profile ? targets(profile) : null;
+  const eaten = sumLog(log);
+  const burn = useBurned(day, profile?.weight_kg ?? null);
+  const ml = body?.water_ml ?? 0, cr = body?.creatine_g ?? 0, crGoal = profile?.creatine_goal_g ?? 5;
+  return (
+    <section>
+      <div className="sec-head"><h2 className="sec">Body today</h2><Link to="/nutrition" className="small">Nutrition</Link></div>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 0 }}>
+        <Link to="/nutrition" className="row" style={{ flexDirection: "column", alignItems: "flex-start", gap: 4, borderBottom: 0, paddingRight: 16 }}>
+          <span className="label">Calories</span>
+          <span style={{ fontSize: 24, fontWeight: 700 }} className="num">{t ? `${Math.max(0, Math.round(t.target - eaten.kcal))} left` : `${Math.round(eaten.kcal)} eaten`}</span>
+          <span className="small">{t ? `${Math.round(eaten.kcal)} of ${t.target} · ${Math.round(eaten.protein)}/${t.protein} g protein` : "Set your numbers in Nutrition"}</span>
+        </Link>
+        <div className="row" style={{ flexDirection: "column", alignItems: "flex-start", gap: 4, borderBottom: 0, paddingRight: 16 }}>
+          <span className="label">Burned training</span>
+          <span style={{ fontSize: 24, fontWeight: 700 }} className="num">{burn.total} kcal</span>
+          <span className="small">{burn.cardio.length + burn.sessions.length ? `${burn.sessions.length} session${burn.sessions.length === 1 ? "" : "s"}, ${burn.cardio.length} cardio` : "Nothing yet"}</span>
+        </div>
+        <div className="row" style={{ flexDirection: "column", alignItems: "flex-start", gap: 6, borderBottom: 0, paddingRight: 16 }}>
+          <span className="label">Water</span>
+          <span style={{ fontSize: 24, fontWeight: 700 }} className="num">{(ml / 1000).toFixed(2)} L</span>
+          <button type="button" className="btn small" onClick={() => act.setDay(day, { water_ml: ml + 250 })}>+ Glass</button>
+        </div>
+        <div className="row" style={{ flexDirection: "column", alignItems: "flex-start", gap: 6, borderBottom: 0 }}>
+          <span className="label">Creatine</span>
+          <span style={{ fontSize: 24, fontWeight: 700 }} className="num">{cr} g</span>
+          <button type="button" className={"btn small" + (cr >= crGoal ? " dark" : "")} aria-pressed={cr >= crGoal} onClick={() => act.setDay(day, { creatine_g: cr >= crGoal ? 0 : crGoal })}>{cr >= crGoal ? "Taken ✓" : `Took ${crGoal} g`}</button>
+        </div>
+      </div>
+    </section>
+  );
 }

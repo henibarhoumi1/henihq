@@ -13,11 +13,12 @@ export const KINDS: { id: Kind; name: string; one: string }[] = [
 export interface Note {
   id: string; kind: Kind; title: string; body: string; tags: string[]; people: string[]; pinned: boolean;
   status: string; review_on: string | null; outcome: string; grade: number | null; created_at: string; updated_at: string;
+  sealed: boolean;
 }
 export interface Link { a: string; b: string; state: "linked" | "dismissed" }
-export interface Checkin { day: string; mood: number | null; energy: number | null; anxiety: number | null; sleep: number | null; habits: Record<string, number>; note: string }
+export interface Checkin { day: string; mood: number | null; energy: number | null; anxiety: number | null; sleep: number | null; habits: Record<string, number>; note: string; sealed?: string }
 
-export const label = (n: Pick<Note, "title" | "body">) => n.title.trim() || n.body.trim().split("\n")[0].slice(0, 60) || "Untitled";
+export const label = (n: Pick<Note, "title" | "body"> & { sealed?: boolean }) => n.title.trim() || (n.sealed ? "Sealed note" : n.body.trim().split("\n")[0].slice(0, 60)) || "Untitled";
 
 /** #tags written in the text. */
 export function tagsIn(text: string): string[] {

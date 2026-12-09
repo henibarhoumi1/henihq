@@ -3,7 +3,7 @@ import { must, supabase } from "@/lib/supabase";
 import type { LoggedSet, PlanItem } from "./model";
 
 export interface Workout { id: string; name: string; note: string; items: PlanItem[]; position: number; archived: boolean }
-export interface Session { id: string; workout_id: string | null; name: string; plan: PlanItem[]; started_at: string; ended_at: string | null; feel: number | null; note: string }
+export interface Session { id: string; workout_id: string | null; name: string; plan: PlanItem[]; started_at: string; ended_at: string | null; feel: number | null; note: string; kcal: number | null }
 
 const numSets = (rows: LoggedSet[]) => rows.map((r) => ({ ...r, weight: Number(r.weight) }));
 

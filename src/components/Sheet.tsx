@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 /** The one side panel. Esc and the veil close it. */
 export function Sheet({ title, onClose, children, foot }: { title: string; onClose: () => void; children: ReactNode; foot?: ReactNode }) {
@@ -33,5 +33,17 @@ export function Seg<T extends string>({ value, options, onChange, label }: { val
         <button type="button" key={o.id} className={o.id === value ? "on" : ""} aria-pressed={o.id === value} onClick={() => onChange(o.id)}>{o.name}</button>
       ))}
     </div>
+  );
+}
+
+/** A delete (or any undoable-only-by-hand action) that needs a second tap within 4 seconds. */
+export function Confirm({ onConfirm, children = "Delete", className = "btn", ask = "Tap again to delete" }: { onConfirm: () => void | Promise<void>; children?: ReactNode; className?: string; ask?: string }) {
+  const [armed, setArmed] = useState(false);
+  useEffect(() => { if (!armed) return; const t = setTimeout(() => setArmed(false), 4000); return () => clearTimeout(t); }, [armed]);
+  return (
+    <button type="button" className={className} style={armed ? { borderColor: "var(--danger)", color: "var(--danger)" } : undefined}
+      onClick={async () => { if (armed) { setArmed(false); await onConfirm(); } else setArmed(true); }}>
+      {armed ? ask : children}
+    </button>
   );
 }

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
-import { Field, Seg, Sheet } from "@/components/Sheet";
+import { Confirm, Field, Seg, Sheet } from "@/components/Sheet";
 import { useAccounts, useContacts, useSave, useSettings, type Contact } from "@/lib/api";
 import { HATS, iso, rateOf, type Hat } from "@/lib/money";
 import { must, supabase } from "@/lib/supabase";
@@ -46,7 +46,7 @@ export function InvoiceEditor() {
   const set = (p: Partial<Draft>) => setD({ ...d, ...p });
   const setLine = (i: number, p: Partial<Line>) => set({ lines: d.lines.map((l, j) => (j === i ? { ...l, ...p } : l)) });
   const setTax = (i: number, p: Partial<TaxLine>) => set({ taxes: d.taxes.map((x, j) => (j === i ? { ...x, ...p } : x)) });
-  const locked = d.status === "paid";
+  const locked = d.status === "paid" || d.status === "void";
 
   function pickClient(c: Contact | undefined) {
     if (!c) return set({ contact_id: null, client: {} });
@@ -107,6 +107,8 @@ export function InvoiceEditor() {
       <div className="head no-print">
         <div className="t"><Link to="/invoices" className="label">← Invoices</Link><h1 className="big">{d.number || (d.kind === "quote" ? "New quote" : "New invoice")}</h1></div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          {d.id && <Confirm onConfirm={async () => { must(await supabase.from("invoices").delete().eq("id", d.id!)); qc.invalidateQueries(); nav("/invoices"); }} ask={d.status === "paid" ? "Tap again: delete (its income stays in Money)" : "Tap again to delete"} />}
+          {d.id && d.status !== "void" && d.status !== "draft" && d.status !== "paid" && <button type="button" className="btn" onClick={() => save({ status: "void" })}>Cancel it</button>}
           <button type="button" className="btn" onClick={() => window.print()}>PDF</button>
           {d.id && d.status !== "draft" && <button type="button" className="btn" onClick={wa}>WhatsApp</button>}
           {d.kind === "quote" && d.id && d.status !== "accepted" && <button type="button" className="btn" onClick={toInvoice}>Make the invoice</button>}

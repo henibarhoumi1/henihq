@@ -12,7 +12,6 @@ import { GoalsPage } from "./money/GoalsPage";
 import { InvoicesPage } from "./invoices/InvoicesPage";
 import { InvoiceEditor } from "./invoices/InvoiceEditor";
 import { PublicInvoice } from "./invoices/PublicInvoice";
-import { Soon } from "./soon/Soon";
 import { TrainingPage } from "./training/TrainingPage";
 import { LibraryPage } from "./training/LibraryPage";
 import { WorkoutBuilder } from "./training/WorkoutBuilder";
@@ -24,10 +23,11 @@ import { PagesPage, PageScreen, SharedPage } from "./studio/PagesPage";
 import { BoardsPage, BoardScreen, SharedBoard } from "./studio/BoardsPage";
 import { ProductionsPage, ProductionScreen } from "./studio/ProductionsPage";
 import { GalleryPage } from "./studio/GalleryPage";
+import { NutritionPage } from "./body/NutritionPage";
+import { VaultPage } from "./vault/VaultPage";
 import { LeadsPage, OutreachSession } from "./work/LeadsPage";
 
 const qc = new QueryClient({ defaultOptions: { queries: { staleTime: 30_000, retry: 1 } } });
-const soon = ["nutrition", "vault"];
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
@@ -65,7 +65,8 @@ createRoot(document.getElementById("root")!).render(
                   <Route path="money/goals" element={<GoalsPage />} />
                   <Route path="invoices" element={<InvoicesPage />} />
                   <Route path="invoices/:id" element={<InvoiceEditor />} />
-                  {soon.map((s) => <Route key={s} path={s} element={<Soon id={s} />} />)}
+                  <Route path="nutrition" element={<NutritionPage />} />
+                  <Route path="vault" element={<VaultPage />} />
                   <Route path="*" element={<p className="empty">Nothing here. <a href="/">Back to Today</a></p>} />
                 </Route>
               </Routes>

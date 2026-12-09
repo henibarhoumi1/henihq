@@ -5,6 +5,7 @@ import { useCategories, useSave, useYearEntries, type Scenario } from "@/lib/api
 import { fmt, fmtExact, goalPace, HATS, rebalance, sym, toTnd, type Account, type Bucket, type Entry } from "@/lib/money";
 import { must, supabase } from "@/lib/supabase";
 import { AccountSheet } from "./AccountSheet";
+import { BudgetVsActual, MonthChart, MoneySettings, RecurringList, Upcoming, useRecurringSync } from "./Dashboard";
 import { EntrySheet } from "./EntrySheet";
 import { shortDate, useMoney } from "./useMoney";
 
@@ -14,6 +15,8 @@ export function MoneyPage() {
   const [entry, setEntry] = useState<Entry | null | "new">(null);
   const [newKind, setNewKind] = useState<Entry["kind"]>("out");
   const [account, setAccount] = useState<Account | null | "new">(null);
+  const [settings, setSettings] = useState(false);
+  useRecurringSync();
 
   useEffect(() => {
     const add = params.get("add");
@@ -28,6 +31,8 @@ export function MoneyPage() {
       <div className="head">
         <div className="t"><div className="label">{monthName}</div><h1 className="big">Money</h1></div>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+          <button type="button" className="btn" onClick={() => setSettings(true)}>Settings</button>
+          <button type="button" className="btn" onClick={() => { setNewKind("transfer"); setEntry("new"); }}>Move</button>
           <button type="button" className="btn" onClick={() => { setNewKind("in"); setEntry("new"); }}>Money in</button>
           <button type="button" className="btn dark" onClick={() => { setNewKind("out"); setEntry("new"); }}>Money out</button>
         </div>
@@ -52,6 +57,13 @@ export function MoneyPage() {
         <button type="button" className="card" style={{ borderStyle: "dashed", display: "flex", alignItems: "center", justifyContent: "center", minHeight: 92, fontSize: 14 }} onClick={() => setAccount("new")}>Add an account</button>
       </section>
 
+      <MonthChart />
+
+      <section className="two">
+        <Upcoming list={m.list} onOpen={(e) => setEntry(e)} />
+        <BudgetVsActual list={m.list} from={m.from} />
+      </section>
+
       <section style={{ display: "flex", flexWrap: "wrap", gap: 48 }}>
         <div style={{ flex: "3 1 460px", minWidth: 0 }}><Split income={m.month.inn} scenarios={m.scenarios ?? []} /></div>
         <div style={{ flex: "2 1 300px", minWidth: 0, display: "flex", flexDirection: "column", gap: 36 }}>
@@ -60,11 +72,15 @@ export function MoneyPage() {
         </div>
       </section>
 
-      <section>
-        <div className="sec-head"><h2 className="sec">Latest</h2><Link to="/money/entries" className="small">All entries</Link></div>
-        {recent.length === 0 && <p className="empty">Nothing yet this month. Add what came in and went out, or snap a receipt.</p>}
-        {recent.map((e) => <EntryRow key={e.id} e={e} onOpen={() => setEntry(e)} />)}
+      <section className="two">
+        <div>
+          <div className="sec-head"><h2 className="sec">Latest</h2><Link to="/money/entries" className="small">All entries</Link></div>
+          {recent.length === 0 && <p className="empty">Nothing yet this month. Add what came in and went out, or snap a receipt.</p>}
+          {recent.map((e) => <EntryRow key={e.id} e={e} onOpen={() => setEntry(e)} />)}
+        </div>
+        <RecurringList />
       </section>
+      {settings && <MoneySettings onClose={() => setSettings(false)} />}
 
       {entry && <EntrySheet entry={entry === "new" ? null : entry} kind={newKind} onClose={() => setEntry(null)} />}
       {account && <AccountSheet account={account === "new" ? null : account} onClose={() => setAccount(null)} />}
@@ -124,7 +140,7 @@ function Split({ income, scenarios }: { income: number; scenarios: Scenario[] })
         TND of income <span className="label" style={{ marginLeft: "auto" }}>Drag one · the rest adjust</span>
       </label>
       {buckets.map((b, i) => (
-        <div key={b.name} style={{ display: "grid", gridTemplateColumns: "minmax(110px,150px) minmax(0,1fr) 48px 84px", alignItems: "center", gap: 14 }}>
+        <div key={b.name} className="split-row">
           <div style={{ fontSize: 14, fontWeight: 700 }}>
             {b.name}
             <button type="button" className="small" style={{ border: 0, background: "none", padding: "0 0 0 6px", color: "var(--label)" }}

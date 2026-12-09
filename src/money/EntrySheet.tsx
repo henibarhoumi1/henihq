@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Field, Seg, Sheet } from "@/components/Sheet";
+import { Confirm, Field, Seg, Sheet } from "@/components/Sheet";
 import { useAccounts, useCategories, useContacts, useRemove, useSave, useSettings } from "@/lib/api";
 import { HATS, iso, rateOf, type Entry, type Hat } from "@/lib/money";
 import { supabase } from "@/lib/supabase";
@@ -55,7 +55,7 @@ export function EntrySheet({ entry, kind: startKind = "out", onClose }: { entry?
   return (
     <Sheet title={entry ? "Entry" : e.kind === "in" ? "Money in" : e.kind === "transfer" ? "Move money" : "Money out"} onClose={onClose}
       foot={<>
-        {entry && <button type="button" className="btn" onClick={async () => { await remove.mutateAsync(entry.id); onClose(); }}>Delete</button>}
+        {entry && <Confirm onConfirm={async () => { if (entry.receipts.length) await supabase.storage.from("receipts").remove(entry.receipts); await remove.mutateAsync(entry.id); onClose(); }} />}
         <button type="button" className="btn dark" onClick={submit} disabled={save.isPending}>Save</button>
       </>}>
       <Seg label="Kind" value={e.kind as Entry["kind"]} onChange={(k) => set({ kind: k, hat: k === "in" ? "freelance" : e.hat })}

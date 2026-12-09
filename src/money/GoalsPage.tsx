@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Field, Sheet } from "@/components/Sheet";
+import { Confirm, Field, Sheet } from "@/components/Sheet";
 import { useGoals, useRemove, useSave, type Goal } from "@/lib/api";
 import { fmt, goalPace, iso, neededMonthly } from "@/lib/money";
 
@@ -60,7 +60,7 @@ function GoalSheet({ goal, onClose }: { goal: Goal | null; onClose: () => void }
     onClose();
   }
   return (
-    <Sheet title={goal ? goal.title : "New goal"} onClose={onClose} foot={<>{goal && <button type="button" className="btn" onClick={async () => { await remove.mutateAsync(goal.id); onClose(); }}>Delete</button>}<button type="button" className="btn dark" onClick={submit}>Save</button></>}>
+    <Sheet title={goal ? goal.title : "New goal"} onClose={onClose} foot={<>{goal && <Confirm onConfirm={async () => { await remove.mutateAsync(goal.id); onClose(); }} />}<button type="button" className="btn dark" onClick={submit}>Save</button></>}>
       <Field label="Name"><input className="input" autoFocus value={g.title} onChange={(e) => setG({ ...g, title: e.target.value })} placeholder="Emergency fund" /></Field>
       <div className="grid2">
         <Field label="Target (TND)"><input className="input num" inputMode="decimal" value={g.target || ""} onChange={(e) => setG({ ...g, target: Number(e.target.value) || 0 })} /></Field>
@@ -75,6 +75,8 @@ function GoalSheet({ goal, onClose }: { goal: Goal | null; onClose: () => void }
 
 function MoveSheet({ goal, onClose }: { goal: Goal; onClose: () => void }) {
   const save = useSave("goal_moves");
+  const del = useRemove("goal_moves");
+  const moves = (useGoals().data?.moves ?? []).filter((m) => m.goal_id === goal.id).reverse();
   const [amount, setAmount] = useState(0);
   const [out, setOut] = useState(false);
   const [on, setOn] = useState(iso(new Date()));
@@ -85,6 +87,13 @@ function MoveSheet({ goal, onClose }: { goal: Goal; onClose: () => void }) {
         <Field label="Amount (TND)"><input className="input num" autoFocus inputMode="decimal" value={amount || ""} onChange={(e) => setAmount(Number(e.target.value) || 0)} /></Field>
         <Field label="Date"><input className="input" type="date" value={on} onChange={(e) => setOn(e.target.value)} /></Field>
       </div>
+      {moves.length > 0 && <div className="label" style={{ paddingTop: 10 }}>History</div>}
+      {moves.map((m) => (
+        <div key={m.id} className="row" style={{ padding: "10px 0" }}>
+          <span>{new Date(m.on_date + "T00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</span>
+          <span style={{ display: "flex", gap: 10, alignItems: "center" }}><b className="num">{m.amount > 0 ? "+" : ""}{fmt(m.amount)}</b><Confirm className="btn small" onConfirm={() => del.mutateAsync(m.id)}>×</Confirm></span>
+        </div>
+      ))}
     </Sheet>
   );
 }

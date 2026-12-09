@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Field, Seg, Sheet } from "@/components/Sheet";
+import { Confirm, Field, Seg, Sheet } from "@/components/Sheet";
 import { useContacts, useCategories, useAccounts } from "@/lib/api";
 import { fmt, HATS, iso } from "@/lib/money";
 import { must, supabase } from "@/lib/supabase";
@@ -121,6 +121,7 @@ export function ProductionScreen() {
           <button type="button" className="btn small" onClick={openBoard}>{p.board_id ? "Moodboard" : "+ Moodboard"}</button>
           {p.contact_id && <Link className="btn small" to={`/invoices/new?kind=quote&contact=${p.contact_id}`}>Quote</Link>}
           <button type="button" className="btn small" onClick={() => window.print()}>Call sheet</button>
+          <Confirm className="btn small" onConfirm={async () => { must(await supabase.from("productions").delete().eq("id", p.id)); qc.invalidateQueries({ queryKey: ["productions"] }); nav("/productions"); }} />
         </div>
       </div>
 

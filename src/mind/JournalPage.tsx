@@ -8,8 +8,11 @@ import { useSessions } from "@/training/api";
 import { useCheckins, useNotes } from "./api";
 import { label, patterns, type Checkin, type Note } from "./model";
 import { NoteSheet } from "./NoteSheet";
+import { Confirm, Sheet } from "@/components/Sheet";
+import { open as openSealed, seal } from "@/vault/crypto";
+import { useVault, vaultKey } from "@/vault/session";
 
-interface Habit { key: string; name: string; unit: string }
+interface Habit { key: string; name: string; unit: string; sealed?: boolean }
 
 /** Save today's check-in; shared by Today and the Journal. */
 export function useCheckinSave() {
@@ -46,6 +49,26 @@ export function JournalPage() {
   const [note, setNote] = useState(c.note);
   useEffect(() => setNote(c.note), [c.note]);
   const [edit, setEdit] = useState<Note | null | "new">(null);
+  const [habitsOpen, setHabitsOpen] = useState(false);
+  // Sealed habits (S): counted inside an encrypted field, readable only while the Vault is open.
+  const vault = useVault();
+  const [opened, setOpened] = useState<Record<string, Record<string, number>>>({});
+  useEffect(() => {
+    const k = vaultKey(); if (!k) { setOpened({}); return; }
+    let live = true;
+    (async () => {
+      const out: Record<string, Record<string, number>> = {};
+      for (const x of checkins) if (x.sealed) { try { out[x.day] = JSON.parse(await openSealed(k, x.sealed, "checkin:" + x.day)); } catch { /* other key */ } }
+      if (live) setOpened(out);
+    })();
+    return () => { live = false; };
+  }, [checkins, vault.open]);
+  async function setSealed(key: string, value: number) {
+    const k = vaultKey(); if (!k) return;
+    const next = { ...(opened[today] ?? {}), [key]: Math.max(0, value) };
+    setOpened({ ...opened, [today]: next });
+    await save(today, { sealed: await seal(k, JSON.stringify(next), "checkin:" + today) });
+  }
   const [newKind, setNewKind] = useState<Note["kind"]>("journal");
 
   const decisions = notes.filter((n) => n.kind === "decision" && n.status !== "reviewed");
@@ -58,8 +81,10 @@ export function JournalPage() {
     const trained = new Set(sessions.map((s) => iso(new Date(s.started_at))));
     const spend: Record<string, number> = {};
     for (const e of entries) if (e.kind === "out" && e.status === "done" && e.done_on) spend[e.done_on] = (spend[e.done_on] ?? 0) + toTnd(e);
-    return patterns(checkins, trained, spend, Object.fromEntries(habits.map((h) => [h.key, h.name])));
-  }, [checkins, sessions, entries, habits]);
+    const merged = checkins.map((x) => ({ ...x, habits: { ...x.habits, ...(opened[x.day] ?? {}) } }));
+    const named = habits.filter((h) => !h.sealed || vault.open);
+    return patterns(merged, trained, spend, Object.fromEntries(named.map((h) => [h.key, h.name])));
+  }, [checkins, sessions, entries, habits, opened, vault.open]);
 
   const last14 = Array.from({ length: 14 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - 13 + i); return iso(d); });
 
@@ -69,6 +94,7 @@ export function JournalPage() {
         <div className="t"><div className="label">Mind</div><h1 className="big">Journal</h1></div>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
           <Link to="/brain" className="btn">Brain</Link>
+          <button type="button" className="btn" onClick={() => setHabitsOpen(true)}>Habits</button>
           <button type="button" className="btn" onClick={() => { setNewKind("decision"); setEdit("new"); }}>A decision</button>
           <button type="button" className="btn dark" onClick={() => { setNewKind("journal"); setEdit("new"); }}>Write</button>
         </div>
@@ -86,8 +112,14 @@ export function JournalPage() {
             <span className="small">hours</span>
           </label>
           {habits.map((h) => {
-            const v = c.habits?.[h.key] ?? 0;
-            const setV = (n: number) => save(today, { habits: { ...c.habits, [h.key]: Math.max(0, n) } });
+            if (h.sealed && !vault.open) return (
+              <div key={h.key} style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                <span style={{ width: 80, fontSize: 14, fontWeight: 700 }}>{h.name}</span>
+                <Link to="/vault" className="small" style={{ textDecoration: "underline" }}>{vault.exists ? "Locked · open the Vault" : "Set up the Vault to count this privately"}</Link>
+              </div>
+            );
+            const v = h.sealed ? opened[today]?.[h.key] ?? 0 : c.habits?.[h.key] ?? 0;
+            const setV = (n: number) => h.sealed ? setSealed(h.key, n) : save(today, { habits: { ...c.habits, [h.key]: Math.max(0, n) } });
             return (
               <div key={h.key} style={{ display: "flex", alignItems: "center", gap: 12 }}>
                 <span style={{ width: 80, fontSize: 14, fontWeight: 700 }}>{h.name}</span>
@@ -145,6 +177,34 @@ export function JournalPage() {
         ))}
       </section>
       {edit && <NoteSheet note={edit === "new" ? null : edit} kind={newKind} onClose={() => setEdit(null)} />}
+      {habitsOpen && <HabitsSheet habits={habits} onClose={() => setHabitsOpen(false)} />}
     </>
+  );
+}
+
+function HabitsSheet({ habits, onClose }: { habits: Habit[]; onClose: () => void }) {
+  const qc = useQueryClient();
+  const [list, setList] = useState<Habit[]>(habits);
+  const [name, setName] = useState("");
+  async function save() {
+    must(await supabase.from("settings").update({ habits: list }).eq("id", true));
+    qc.invalidateQueries({ queryKey: ["settings"] }); onClose();
+  }
+  return (
+    <Sheet title="Habits" onClose={onClose} foot={<button type="button" className="btn dark" onClick={save}>Save</button>}>
+      <p className="small">Counted each day in your check-in and set against your mood in Patterns. Sealed ones are encrypted with your Vault passphrase.</p>
+      {list.map((h, i) => (
+        <div key={h.key} style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) 110px auto auto", gap: 8, alignItems: "center" }}>
+          <input className="input" value={h.name} onChange={(e) => setList(list.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} aria-label="Habit name" />
+          <input className="input" value={h.unit} placeholder="unit" onChange={(e) => setList(list.map((x, j) => (j === i ? { ...x, unit: e.target.value } : x)))} aria-label="Unit" />
+          <label className="small" style={{ display: "flex", gap: 6, alignItems: "center" }}><input type="checkbox" checked={!!h.sealed} onChange={(e) => setList(list.map((x, j) => (j === i ? { ...x, sealed: e.target.checked } : x)))} />sealed</label>
+          <Confirm className="btn small" onConfirm={() => setList(list.filter((_, j) => j !== i))}>×</Confirm>
+        </div>
+      ))}
+      <form onSubmit={(e) => { e.preventDefault(); if (name.trim()) { setList([...list, { key: "h" + Date.now().toString(36), name: name.trim(), unit: "" }]); setName(""); } }} style={{ display: "flex", gap: 8 }}>
+        <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Coffee, cigarettes, reading…" aria-label="New habit" /><button className="btn">Add</button>
+      </form>
+      <p className="small">Changing a habit from open to sealed only seals the days counted from then on.</p>
+    </Sheet>
   );
 }

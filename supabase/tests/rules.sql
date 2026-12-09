@@ -178,3 +178,19 @@ do $$ declare tp text; begin
   if public.get_shared_page(tp) is not null then raise exception 'off link still opens'; end if;
 end $$;
 reset role;
+
+-- 11. Body and vault: a stranger reads no vault rows or food log; S is marked sealed.
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a', 'aal2');
+do $$ begin
+  insert into public.vault_meta (salt, kdf, check_value) values ('c2FsdHNhbHRzYWx0c2FsdA==', '{"alg":"argon2id"}', 'x');
+  insert into public.vault_items (ciphertext) values ('opaque');
+  insert into public.food_log (name, kcal) values ('Lablabi', 480);
+  if (select count(*) from public.foods where source = 'starter') < 40 then raise exception 'starter foods missing'; end if;
+  if not exists (select 1 from public.settings, jsonb_array_elements(habits) h where h ->> 'key' = 's' and (h ->> 'sealed')::boolean) then raise exception 'S not sealed'; end if;
+end $$;
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000b', 'aal2');
+do $$ begin
+  if (select count(*) from public.vault_items) + (select count(*) from public.vault_meta) + (select count(*) from public.food_log) <> 0 then raise exception 'stranger reads vault or food'; end if;
+end $$;
+reset role;

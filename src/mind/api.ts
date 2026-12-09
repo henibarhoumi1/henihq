@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { must, supabase } from "@/lib/supabase";
 import type { Checkin, Link, Note } from "./model";
 
-const COLS = "id, kind, title, body, tags, people, pinned, status, review_on, outcome, grade, created_at, updated_at";
+const COLS = "id, kind, title, body, tags, people, pinned, status, review_on, outcome, grade, created_at, updated_at, sealed";
 
 export const useNotes = () =>
   useQuery({ queryKey: ["notes"], queryFn: async () =>
@@ -39,11 +39,12 @@ export function useNoteActions() {
   const qc = useQueryClient();
   const refresh = () => { qc.invalidateQueries({ queryKey: ["notes"] }); qc.invalidateQueries({ queryKey: ["note-links"] }); qc.invalidateQueries({ queryKey: ["suggest"] }); qc.invalidateQueries({ queryKey: ["collision"] }); };
   return {
-    async save(n: Partial<Note>): Promise<Note> {
-      const row = { kind: n.kind, title: n.title ?? "", body: n.body ?? "", tags: n.tags ?? [], people: n.people ?? [], pinned: n.pinned ?? false,
+    /** `isNew` with an id: insert under that id (sealed notes are bound to their id before saving). */
+    async save(n: Partial<Note>, isNew = !n.id): Promise<Note> {
+      const row: Record<string, unknown> = { sealed: n.sealed ?? false, kind: n.kind, title: n.title ?? "", body: n.body ?? "", tags: n.tags ?? [], people: n.people ?? [], pinned: n.pinned ?? false,
         status: n.status ?? "", review_on: n.review_on || null, outcome: n.outcome ?? "", grade: n.grade ?? null };
-      const r = (n.id ? must(await supabase.from("notes").update(row).eq("id", n.id).select(COLS).single())
-                      : must(await supabase.from("notes").insert(row).select(COLS).single())) as Note;
+      const r = (!isNew ? must(await supabase.from("notes").update(row).eq("id", n.id!).select(COLS).single())
+                        : must(await supabase.from("notes").insert(n.id ? { ...row, id: n.id } : row).select(COLS).single())) as Note;
       refresh(); embedSoon();
       setTimeout(refresh, 4000);
       return r;

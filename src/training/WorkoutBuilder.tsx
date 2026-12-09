@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
-import { Sheet } from "@/components/Sheet";
+import { Confirm, Sheet } from "@/components/Sheet";
 import { must, supabase } from "@/lib/supabase";
 import { useWorkouts } from "./api";
 import { EquipIcon } from "./EquipIcon";
@@ -45,7 +45,8 @@ export function WorkoutBuilder() {
     return saved as { id: string };
   }
   async function remove() {
-    must(await supabase.from("workouts").update({ archived: true }).eq("id", id!));
+    // Past sessions keep their own copy of the plan, so deleting the day never touches history.
+    must(await supabase.from("workouts").delete().eq("id", id!));
     qc.invalidateQueries({ queryKey: ["workouts"] }); nav("/training");
   }
 
@@ -58,7 +59,7 @@ export function WorkoutBuilder() {
             style={{ border: 0, padding: 0, fontSize: "clamp(36px,5vw,52px)", fontWeight: 700, letterSpacing: "-0.035em", outline: "none", width: "100%", background: "none" }} />
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          {id !== "new" && <button type="button" className="btn" onClick={remove}>Remove</button>}
+          {id !== "new" && <Confirm onConfirm={remove} ask="Tap again to delete this day">Delete</Confirm>}
           <button type="button" className="btn" onClick={save}>Save</button>
           <button type="button" className="btn dark" disabled={!items.length} onClick={async () => { const s = await save(); if (s) start({ id: s.id, name, note, items, position: 0, archived: false }); }}>Save and start</button>
         </div>

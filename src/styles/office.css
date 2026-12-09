@@ -92,7 +92,11 @@ h2.sec { margin: 0; font-size: 20px; letter-spacing: -0.01em; }
 .row.click:hover .r-title { color: var(--violet-ink); }
 .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; }
 @media (max-width: 900px) { .two { grid-template-columns: minmax(0, 1fr); } }
-.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+/* The split sliders: one line on a desk, name and amount above a full-width slider on a phone. */
+.split-row { display: grid; grid-template-columns: minmax(110px, 150px) minmax(0, 1fr) 48px 84px; grid-template-areas: "name slide pct amt"; align-items: center; gap: 14px; }
+.split-row > :nth-child(1) { grid-area: name; } .split-row > :nth-child(2) { grid-area: slide; } .split-row > :nth-child(3) { grid-area: pct; } .split-row > :nth-child(4) { grid-area: amt; }
+@media (max-width: 600px) { .split-row { grid-template-columns: minmax(0, 1fr) 44px 70px; grid-template-areas: "name pct amt" "slide slide slide"; gap: 2px 10px; } }
 .card { padding: 16px; border: 1px solid var(--hair); border-radius: var(--r); background: #fff; text-align: left; }
 .card.soft { background: var(--lilac-soft); border-color: transparent; }
 .empty { padding: 28px 0; font-size: 15px; }

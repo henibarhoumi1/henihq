@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { must, supabase } from "@/lib/supabase";
+import { Confirm } from "@/components/Sheet";
 
 interface Photo { id: string; path: string; thumb: string; width: number | null; height: number | null; taken_at: string | null; camera: string; lens: string; settings: string; album: string; tags: string[]; fav: boolean; note: string; created_at: string }
 
@@ -120,7 +121,7 @@ function Viewer({ list, at, onAt, onClose }: { list: Photo[]; at: number; onAt: 
         <div style={{ display: "flex", gap: 8 }}>
           <button type="button" className={"btn small" + (p.fav ? " dark" : "")} onClick={() => update({ fav: !p.fav })} aria-pressed={p.fav}>{p.fav ? "Favourite" : "Mark favourite"}</button>
           {full && <a className="btn small" href={full} download>Download</a>}
-          <button type="button" className="btn small" onClick={async () => { await supabase.storage.from("gallery").remove([p.path, p.thumb].filter(Boolean)); must(await supabase.from("photos").delete().eq("id", p.id)); qc.invalidateQueries({ queryKey: ["photos"] }); onClose(); }}>Delete</button>
+          <Confirm className="btn small" onConfirm={async () => { await supabase.storage.from("gallery").remove([p.path, p.thumb].filter(Boolean)); must(await supabase.from("photos").delete().eq("id", p.id)); qc.invalidateQueries({ queryKey: ["photos"] }); onClose(); }} />
           <button type="button" className="btn small dark" onClick={onClose}>Close</button>
         </div>
       </div>

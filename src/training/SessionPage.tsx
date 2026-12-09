@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
-import { Sheet } from "@/components/Sheet";
+import { Confirm, Sheet } from "@/components/Sheet";
+import { useProfile } from "@/body/api";
+import { liftingKcal } from "@/body/model";
 import { enqueue, onPending, pending } from "@/lib/queue";
 import { must, supabase } from "@/lib/supabase";
 import { bestsBefore, useRecentSets, type Session } from "./api";
@@ -69,6 +71,7 @@ function Live({ st, setSt }: { st: Local; setSt: (l: Local) => void }) {
   const [queued, setQueued] = useState(pending());
   useEffect(() => onPending(setQueued), []);
 
+  const kg = useProfile().data?.weight_kg ?? null;
   const plan = st.session.plan;
   const item: PlanItem | undefined = plan[st.at];
   const done = st.sets.filter((s) => s.item_no === st.at);
@@ -123,8 +126,9 @@ function Live({ st, setSt }: { st: Local; setSt: (l: Local) => void }) {
 
   async function finish(feel: number | null, note: string) {
     const ended_at = new Date().toISOString();
-    enqueue({ table: "sessions", row: { id: st.session.id, ended_at, feel, note }, mode: "update" });
-    setSt({ ...st, session: { ...st.session, ended_at, feel, note } });
+    const kcal = kg ? liftingKcal(kg, minutesBetween(st.session.started_at, ended_at), feel && feel >= 4 ? "hard" : "moderate") : null;
+    enqueue({ table: "sessions", row: { id: st.session.id, ended_at, feel, note, kcal }, mode: "update" });
+    setSt({ ...st, session: { ...st.session, ended_at, feel, note, kcal } });
     qc.invalidateQueries();
   }
 
@@ -225,7 +229,7 @@ function Live({ st, setSt }: { st: Local; setSt: (l: Local) => void }) {
         </Sheet>
       )}
       {adding && <Sheet title="Add an exercise" onClose={() => setAdding(false)}><ExerciseBrowser onPick={(x) => addExercise(x.id)} /></Sheet>}
-      {finishing && <FinishSheet onClose={() => setFinishing(false)} onFinish={finish} />}
+      {finishing && <FinishSheet onClose={() => setFinishing(false)} onFinish={finish} onDiscard={async () => { await removeSession(st.session.id); qc.invalidateQueries(); nav("/training"); }} />}
     </div>
   );
 }
@@ -257,11 +261,16 @@ function EditSet({ s, onClose, onSave }: { s: LoggedSet; onClose: () => void; on
   );
 }
 
-function FinishSheet({ onClose, onFinish }: { onClose: () => void; onFinish: (feel: number | null, note: string) => void }) {
+export async function removeSession(id: string) {
+  try { localStorage.removeItem(key(id)); } catch { /* storage off */ }
+  must(await supabase.from("sessions").delete().eq("id", id));
+}
+
+function FinishSheet({ onClose, onFinish, onDiscard }: { onClose: () => void; onFinish: (feel: number | null, note: string) => void; onDiscard: () => void }) {
   const [feel, setFeel] = useState<number | null>(null);
   const [note, setNote] = useState("");
   return (
-    <Sheet title="Done for today?" onClose={onClose} foot={<button type="button" className="btn dark" onClick={() => onFinish(feel, note)}>Finish session</button>}>
+    <Sheet title="Done for today?" onClose={onClose} foot={<><Confirm onConfirm={onDiscard} ask="Tap again: delete it all">Throw away (was a test)</Confirm><button type="button" className="btn dark" onClick={() => onFinish(feel, note)}>Finish session</button></>}>
       <div className="label">How did it feel?</div>
       <div style={{ display: "flex", gap: 8 }}>{[1, 2, 3, 4, 5].map((n) => (
         <button key={n} type="button" aria-pressed={feel === n} onClick={() => setFeel(n)} style={{ width: 48, height: 48, borderRadius: "50%", fontWeight: 700, border: `1px solid ${feel === n ? "var(--lilac)" : "var(--hair)"}`, background: feel === n ? "var(--lilac)" : "#fff" }}>{n}</button>
@@ -273,6 +282,8 @@ function FinishSheet({ onClose, onFinish }: { onClose: () => void; onFinish: (fe
 
 function Summary({ st }: { st: Local }) {
   const ex = useExercises().data;
+  const nav = useNavigate();
+  const qc = useQueryClient();
   const [prs, setPrs] = useState<ReturnType<typeof records>>([]);
   useEffect(() => {
     const exs = [...new Set(st.sets.map((s) => s.ex))];
@@ -287,7 +298,7 @@ function Summary({ st }: { st: Local }) {
       <section className="stats" style={{ ["--cols" as string]: 3 }}>
         <div><span className="label">Time</span><span className="stat">{minutesBetween(st.session.started_at, st.session.ended_at)}</span><span className="small">minutes</span></div>
         <div><span className="label">Sets</span><span className="stat">{work.length}</span><span className="small">work sets</span></div>
-        <div><span className="label">Moved</span><span className="stat">{volume(st.sets).toLocaleString("en-US")}</span><span className="small">kg in total</span></div>
+        <div><span className="label">Moved</span><span className="stat">{volume(st.sets).toLocaleString("en-US")}</span><span className="small">kg in total{st.session.kcal ? ` · about ${st.session.kcal} kcal burned` : ""}</span></div>
       </section>
       {prs.length > 0 && (
         <div className="card soft" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -304,6 +315,10 @@ function Summary({ st }: { st: Local }) {
         ))}
       </section>
       {st.session.note && <p>{st.session.note}</p>}
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        <button type="button" className="btn" onClick={() => { const l = { ...st, session: { ...st.session, ended_at: null } }; try { localStorage.setItem(key(st.session.id), JSON.stringify(l)); } catch { /* */ } enqueue({ table: "sessions", row: { id: st.session.id, ended_at: null }, mode: "update" }); location.reload(); }}>Reopen to fix sets</button>
+        <Confirm onConfirm={async () => { await removeSession(st.session.id); qc.invalidateQueries(); nav("/training"); }} ask="Tap again: delete this session">Delete session</Confirm>
+      </div>
     </div>
   );
 }
