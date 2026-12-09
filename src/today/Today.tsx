@@ -3,18 +3,19 @@ import { Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { fmt, fmtExact, iso } from "@/lib/money";
 import { useCheckins, useNotes } from "@/mind/api";
-import { useCheckinSave } from "@/mind/JournalPage";
-import { useRecurringSync } from "@/money/Dashboard";
+import { useCheckinSave } from "@/mind/checkin";
+import { useRecurringSync } from "@/money/recurringSync";
 import { useBodyActions, useDayBody, useFoodLog, useProfile } from "@/body/api";
 import { sumLog, targets } from "@/body/model";
-import { useBurned } from "@/body/NutritionPage";
+import { useBurned } from "@/body/burned";
 import { Collision } from "@/mind/Collision";
 import { must, supabase } from "@/lib/supabase";
 import { shortDate, useMoney, weekday } from "@/money/useMoney";
 import { useSessions, useWorkouts } from "@/training/api";
-import { useExercises } from "@/training/library";
+import type { useExercises } from "@/training/library";
+import { useQueryClient } from "@tanstack/react-query";
 import { nextWorkout } from "@/training/model";
-import { useStart } from "@/training/TrainingPage";
+import { useStart } from "@/training/start";
 import { useContacts, useRows } from "@/lib/api";
 import { Icon } from "@/components/Icon";
 import { Thumb } from "@/components/Thumb";
@@ -153,7 +154,8 @@ function CheckIn() {
 function TrainingToday() {
   const workouts = useWorkouts().data ?? [];
   const sessions = useSessions(10).data ?? [];
-  const ex = useExercises().data;
+  // The exercise library is big; its names show here only if it is already loaded (Training opens it).
+  const ex = useQueryClient().getQueryData(["exercises"]) as ReturnType<typeof useExercises>["data"];
   const start = useStart();
   const open = sessions.find((s) => !s.ended_at && Date.now() - Date.parse(s.started_at) < 6 * 3600e3);
   const trainedToday = sessions.some((s) => s.ended_at && new Date(s.started_at).toDateString() === new Date().toDateString());

@@ -1,31 +1,20 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useCheckins } from "@/mind/api";
 import { Link, useSearchParams } from "react-router-dom";
 import { Confirm, Field, Seg, Sheet } from "@/components/Sheet";
 import { iso } from "@/lib/money";
-import { useSessions } from "@/training/api";
-import { minutesBetween } from "@/training/model";
 import { AddFood, Amount, MEALS } from "./AddFood";
-import { useBodyActions, useCardio, useDayBody, useFoodLog, useFoods, useProfile, useWeights, type Food, type LogRow } from "./api";
+import { useBodyActions, useDayBody, useFoodLog, useFoods, useProfile, useWeights, type Food, type LogRow } from "./api";
 import { FoodSheet } from "./FoodSheet";
 import { Icon } from "@/components/Icon";
 import { amountLabel } from "./foods";
 import { cardioName } from "./CardioSheet";
-import { ACTIVITY, forGrams, liftingKcal, sumLog, targets, type Profile } from "./model";
+import { ACTIVITY, forGrams, sumLog, targets, type Profile } from "./model";
 
 const shift = (d: string, n: number) => { const x = new Date(d + "T00:00:00"); x.setDate(x.getDate() + n); return iso(x); };
 
-/** Calories burned on a day: cardio logged plus weight sessions. */
-export function useBurned(day: string, kg: number | null) {
-  const cardio = useCardio(30).data ?? [];
-  const sessions = useSessions(60).data ?? [];
-  return useMemo(() => {
-    const c = cardio.filter((x) => x.day === day);
-    const s = sessions.filter((x) => iso(new Date(x.started_at)) === day && x.ended_at);
-    const lift = s.reduce((t, x) => t + (x.kcal ?? (kg ? liftingKcal(kg, minutesBetween(x.started_at, x.ended_at)) : 0)), 0);
-    return { cardio: c, sessions: s, total: c.reduce((t, x) => t + x.kcal, 0) + lift, lift };
-  }, [cardio, sessions, day, kg]);
-}
+export { useBurned } from "./burned";
+import { useBurned } from "./burned";
 
 function Bar({ label, value, goal, unit }: { label: string; value: number; goal: number; unit: string }) {
   const pct = goal ? Math.min(100, (value / goal) * 100) : 0;

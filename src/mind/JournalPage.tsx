@@ -6,7 +6,7 @@ import { iso, toTnd } from "@/lib/money";
 import { must, supabase } from "@/lib/supabase";
 import { useSessions } from "@/training/api";
 import { useCheckins, useNotes } from "./api";
-import { label, patterns, type Checkin, type Note } from "./model";
+import { label, patterns, type Note } from "./model";
 import { NoteSheet } from "./NoteSheet";
 import { Confirm, Sheet } from "@/components/Sheet";
 import { open as openSealed, seal } from "@/vault/crypto";
@@ -15,14 +15,6 @@ import { useVault, vaultKey } from "@/vault/session";
 interface Habit { key: string; name: string; unit: string; sealed?: boolean }
 
 /** Save today's check-in; shared by Today and the Journal. */
-export function useCheckinSave() {
-  const qc = useQueryClient();
-  return async (day: string, patch: Partial<Checkin>) => {
-    must(await supabase.from("checkins").upsert({ day, ...patch }, { onConflict: "day" }));
-    qc.invalidateQueries({ queryKey: ["checkins"] });
-  };
-}
-
 function Scale({ label: l, value, onPick }: { label: string; value: number | null; onPick: (n: number) => void }) {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
@@ -36,6 +28,8 @@ function Scale({ label: l, value, onPick }: { label: string; value: number | nul
     </div>
   );
 }
+export { useCheckinSave } from "./checkin";
+import { useCheckinSave } from "./checkin";
 
 export function JournalPage() {
   const today = iso(new Date());

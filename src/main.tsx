@@ -37,9 +37,15 @@ const NutritionPage = page(loaders.nutrition, "NutritionPage"), RecipesPage = pa
 const ToolsPage = page(loaders.tools, "ToolsPage"), CreativeLibrary = page(loaders.creative, "LibraryPage"), MediaPage = page(loaders.media, "MediaPage"), WishlistPage = page(loaders.wishlist, "WishlistPage");
 const VenturesPage = page(loaders.ventures, "VenturesPage"), VentureScreen = page(loaders.ventures, "VentureScreen"), SettingsPage = page(loaders.settings, "SettingsPage");
 
-// Warm the rest once the first screen is up, a few at a time while the browser is idle.
-const idle = (f: () => void) => ("requestIdleCallback" in window ? (window as unknown as { requestIdleCallback: (f: () => void) => void }).requestIdleCallback(f) : setTimeout(f, 1200));
-setTimeout(() => { const all = Object.values(loaders); let i = 0; const next = () => { if (i < all.length) { void all[i++]().catch(() => {}); idle(next); } }; idle(next); }, 2500);
+// Warm the next pages once the first screen is up, while the browser is idle. On a phone only the daily
+// ones (money, food, tools, training), so an older iPhone isn't busy parsing pages you may not open.
+const idle = (f: () => void) => ("requestIdleCallback" in window ? (window as unknown as { requestIdleCallback: (f: () => void, o?: { timeout: number }) => void }).requestIdleCallback(f, { timeout: 4000 }) : setTimeout(f, 1500));
+const phone = matchMedia("(max-width: 760px)").matches || (navigator as unknown as { deviceMemory?: number }).deviceMemory! <= 4;
+const saveData = (navigator as unknown as { connection?: { saveData?: boolean } }).connection?.saveData;
+if (!saveData) setTimeout(() => {
+  const all = phone ? [loaders.money, loaders.nutrition, loaders.tools, loaders.training] : Object.values(loaders);
+  let i = 0; const next = () => { if (i < all.length) { void all[i++]().catch(() => {}); idle(next); } }; idle(next);
+}, phone ? 4000 : 2500);
 
 const qc = new QueryClient({ defaultOptions: { queries: { staleTime: 60_000, gcTime: 24 * 3600e3, retry: 2, retryDelay: (n) => Math.min(800 * 2 ** n, 6000), refetchOnWindowFocus: true }, mutations: { retry: 0 } } });
 restore(qc);

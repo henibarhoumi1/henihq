@@ -83,7 +83,19 @@ export function build(notes: Note[], links: { a: string; b: string }[], people: 
 const seed = (id: string, salt: number) => { let h = salt; for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0; return (h % 10000) / 10000; };
 
 /** The map layout: groups pulled toward their own spot on a ring, so themes sit apart and read as islands. */
+const layoutCache = new Map<string, Map<string, { x: number; y: number }>>();
 export function layout(nodes: GNode[], edges: GEdge[]) {
+  // Same notes and links as last visit: reuse the finished layout instead of working it out again.
+  const key = nodes.map((n) => n.id + n.cluster).join(",") + "|" + edges.map((e) => e.s + e.t).join(",");
+  const hit = layoutCache.get(key);
+  if (hit) { for (const n of nodes) { const p = hit.get(n.id); if (p) { n.x = p.x; n.y = p.y; } } return new Map(hit); }
+  const out = layoutFresh(nodes, edges);
+  if (layoutCache.size > 6) layoutCache.clear();
+  layoutCache.set(key, new Map(out));
+  return out;
+}
+
+function layoutFresh(nodes: GNode[], edges: GEdge[]) {
   const groups = [...new Set(nodes.map((n) => n.cluster).filter((c) => c >= 0))];
   const R = 160 + Math.sqrt(nodes.length) * 34;
   const anchor = new Map(groups.map((g, i) => {
@@ -103,7 +115,8 @@ export function layout(nodes: GNode[], edges: GEdge[]) {
     .force("x", forceX<GNode>((d) => anchor.get(d.cluster)?.x ?? 0).strength((d) => (d.cluster >= 0 ? 0.09 : 0.02)))
     .force("y", forceY<GNode>((d) => anchor.get(d.cluster)?.y ?? 0).strength((d) => (d.cluster >= 0 ? 0.09 : 0.02)))
     .stop();
-  const ticks = Math.min(320, 120 + Math.round(40000 / Math.max(50, nodes.length)));
+  const slow = typeof matchMedia === "function" && matchMedia("(max-width: 760px)").matches;
+  const ticks = Math.round(Math.min(320, 120 + Math.round(40000 / Math.max(50, nodes.length))) * (slow ? 0.55 : 1));
   for (let i = 0; i < ticks; i++) sim.tick();
   return new Map(nodes.map((n) => [n.id, { x: n.x, y: n.y }]));
 }

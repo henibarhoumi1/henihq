@@ -551,3 +551,36 @@ a.libcard:hover, .libcard:hover { background: rgba(255, 255, 255, 0.06); color: 
 
 /* Opened from the home screen: keep clear of the notch and clock. */
 @media (max-width: 760px) { .main { padding-top: calc(24px + env(safe-area-inset-top)); } }
+
+/* ── Phone: lighter to draw, quicker to touch (tuned for older iPhones) ──────────────────────── */
+.sheet-grab { display: none; }
+@media (max-width: 760px) {
+  /* Blur behind moving content makes old phones repaint every frame: solid surfaces instead. */
+  .tabbar { backdrop-filter: none; -webkit-backdrop-filter: none; background: #17151f; }
+  .sheet, .more-sheet, .palette { backdrop-filter: none; -webkit-backdrop-filter: none; background: #15131d; }
+  .veil { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(4, 3, 8, 0.6); }
+  .main { animation: none; }
+  .sheet { animation: up 0.22s cubic-bezier(.2,.8,.2,1); }
+  .sheet-head { position: relative; padding-top: 14px; margin-top: -8px; touch-action: none; }
+  .sheet-grab { display: block; position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 40px; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, 0.28); }
+  .tabbar, .toast, .sheet, .more-sheet { box-shadow: none; }
+  h1.big { font-size: 30px; }
+  .main { gap: 20px; }
+  .stats > div, .panel, .flow { padding: 14px; }
+  .skeleton { animation-duration: 2s; }
+  /* Bigger, steadier touch targets. */
+  .btn.small { min-height: 38px; }
+  .chip { padding: 8px 13px; }
+  .row { padding: 13px 0; }
+}
+/* Hover effects only where there's a mouse, so taps don't leave things stuck "hovered". */
+@media (hover: none) {
+  .btn:hover { background: var(--surface-2); } .btn.dark:hover { background: #fff; } .btn.line:hover { background: transparent; }
+  .quick:hover, button.card:hover, .libcard:hover, a.libcard:hover { background: var(--surface); }
+  .linktile:hover, .side nav a:hover { background: transparent; }
+  .subrow:hover { background: var(--surface-2); }
+  .recipe-card:hover, .dock a:hover, .links-strip a:hover, .wcard.peek:hover { transform: none; }
+  .row.click:hover .r-title, .txn:hover .t-title { color: inherit; }
+}
+/* Instant press feedback on touch. */
+.btn:active, .chip:active, .quick:active, .tile:active, .linktile:active, .dock a:active, .subrow:active, .row.click:active, .txn:active, .icon-btn:active, .libmain:active, .recipe-card:active { opacity: 0.7; transition: opacity 0s; }

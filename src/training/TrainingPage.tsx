@@ -1,30 +1,19 @@
 import { useMemo } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
-import { enqueue } from "@/lib/queue";
 import { Confirm } from "@/components/Sheet";
 import { useCardio, useProfile, type CardioRow } from "@/body/api";
 import { CardioSheet, cardioName } from "@/body/CardioSheet";
 import { liftingKcal } from "@/body/model";
 import { removeSession } from "./SessionPage";
 import { useState } from "react";
-import { useRecentSets, useSessions, useWorkouts, type Workout } from "./api";
+import { useRecentSets, useSessions, useWorkouts } from "./api";
 import { useExercises } from "./library";
 import { bestOf, minutesBetween, nextWorkout, volume } from "./model";
 
 /** Start a session from a workout: made on the phone first, so it works without signal. */
-export function useStart() {
-  const nav = useNavigate();
-  const qc = useQueryClient();
-  return (w: Workout | null) => {
-    const id = crypto.randomUUID();
-    const row = { id, workout_id: w?.id ?? null, name: w?.name ?? "Free session", plan: w?.items ?? [], started_at: new Date().toISOString() };
-    try { localStorage.setItem(`hq.session.${id}`, JSON.stringify({ session: row, sets: [], at: 0 })); } catch { /* storage off */ }
-    enqueue({ table: "sessions", row, mode: "upsert" });
-    qc.invalidateQueries({ queryKey: ["sessions"] });
-    nav(`/training/s/${id}`);
-  };
-}
+export { useStart } from "./start";
+import { useStart } from "./start";
 
 export function TrainingPage() {
   const qc = useQueryClient();
