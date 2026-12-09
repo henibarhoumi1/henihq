@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
-import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { supabase } from "@/lib/supabase";
 import { Icon } from "@/components/Icon";
+import { Confirm } from "@/components/Sheet";
 import { Clock } from "@/tools/Clock";
 
 interface Item { to: string; name: string; icon: string; group?: string }
@@ -43,9 +45,14 @@ export function Shell() {
   const [palette, setPalette] = useState(false);
   const [more, setMore] = useState(false);
   const loc = useLocation();
+  const [rail, setRail] = useState(() => { try { return localStorage.getItem("hq.rail") === "1"; } catch { return false; } });
+  const [closed, setClosed] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem("hq.closed") ?? "[]"); } catch { return []; } });
+  const toggleRail = () => setRail((r) => { try { localStorage.setItem("hq.rail", r ? "0" : "1"); } catch { /* */ } return !r; });
+  const toggleGroup = (g: string) => setClosed((c) => { const n = c.includes(g) ? c.filter((x) => x !== g) : [...c, g]; try { localStorage.setItem("hq.closed", JSON.stringify(n)); } catch { /* */ } return n; });
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setPalette((p) => !p); }
+      if ((e.metaKey || e.ctrlKey) && e.key === "\\") { e.preventDefault(); toggleRail(); }
     };
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
@@ -66,19 +73,38 @@ export function Shell() {
 
   return (
     <div className="shell">
-      <aside className="side">
-        <div className="who"><span className="mark" aria-hidden="true">HB</span><div><b>Heni Barhoumi</b><Clock compact /></div></div>
-        <button type="button" className="search" onClick={() => setPalette(true)}><span style={{ display: "flex", gap: 8, alignItems: "center" }}><Icon name="search" size={16} />Search or do</span><span className="label">⌘K</span></button>
+      <aside className={"side" + (rail ? " rail" : "")}>
+        <div className="me">
+          <Link to="/settings" className="me-link" title="Heni Barhoumi · Settings">
+            <img src="/me.webp" alt="" width={40} height={40} className="avatar-me" />
+            {!rail && <span className="me-text"><b>Heni Barhoumi</b><Clock compact /></span>}
+          </Link>
+          {!rail && <button type="button" className="icon-btn sm ghost" onClick={toggleRail} aria-label="Collapse the menu (⌘\)" title="Collapse (⌘\)"><Icon name="back" size={15} /></button>}
+        </div>
+        <button type="button" className="search" onClick={() => setPalette(true)} title="Search or do (⌘K)">
+          <span style={{ display: "flex", gap: 8, alignItems: "center" }}><Icon name="search" size={16} />{!rail && "Search or do"}</span>{!rail && <span className="label">⌘K</span>}
+        </button>
         <nav aria-label="Main">
-          {groups.map((g) => "items" in g ? (
-            <div className="group" key={g.group}>
-              <div className="label">{g.group}</div>
-              {g.items.map((i) => <NavLink key={i.to} to={i.to} end className={({ isActive }) => (isActive ? "active" : "")}><Icon name={i.icon} size={17} />{i.name}</NavLink>)}
-            </div>
-          ) : (
-            <NavLink key={g.to} to={g.to} end className={({ isActive }) => (isActive ? "active" : "")}><Icon name={g.icon} size={17} />{g.name}</NavLink>
-          ))}
+          {groups.map((g) => {
+            if (!("items" in g)) return <NavLink key={g.to} to={g.to} end title={rail ? g.name : undefined} className={({ isActive }) => (isActive ? "active" : "")}><Icon name={g.icon} size={18} /><span>{g.name}</span></NavLink>;
+            const here = g.items.some((i) => (i.to === "/" ? loc.pathname === "/" : loc.pathname === i.to || loc.pathname.startsWith(i.to + "/")));
+            const open = rail || here || !closed.includes(g.group);
+            return (
+              <div className="group" key={g.group}>
+                {rail ? <div className="rail-sep" /> : (
+                  <button type="button" className="group-head" onClick={() => toggleGroup(g.group)} aria-expanded={open}>
+                    <span>{g.group}</span><Icon name="chevron" size={13} className={open ? "turn" : ""} />
+                  </button>
+                )}
+                {open && g.items.map((i) => <NavLink key={i.to} to={i.to} end title={rail ? i.name : undefined} className={({ isActive }) => (isActive ? "active" : "")}><Icon name={i.icon} size={18} /><span>{i.name}</span></NavLink>)}
+              </div>
+            );
+          })}
         </nav>
+        <div className="side-foot">
+          {rail ? <button type="button" className="icon-btn sm ghost" onClick={toggleRail} aria-label="Expand the menu (⌘\)" title="Expand (⌘\)"><Icon name="chevron" size={15} /></button>
+            : <Confirm className="side-out" ask="Tap again to sign out" onConfirm={async () => { await supabase.auth.signOut(); }}><Icon name="logout" size={16} />Sign out</Confirm>}
+        </div>
       </aside>
       <main className="main" key={loc.pathname}><Outlet /></main>
       <nav className="tabbar" aria-label="Main">
@@ -100,6 +126,7 @@ function MoreSheet({ onClose, onSearch }: { onClose: () => void; onSearch: () =>
       <div className="more-sheet" role="dialog" aria-label="All sections">
         <div className="grabber" />
         <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+          <Link to="/settings" aria-label="Settings"><img src="/me.webp" alt="" width={40} height={40} className="avatar-me" /></Link>
           <button type="button" className="search" onClick={onSearch} style={{ flex: 1 }}><span style={{ display: "flex", gap: 8, alignItems: "center" }}><Icon name="search" size={16} />Search or do</span></button>
           <Clock compact />
         </div>
