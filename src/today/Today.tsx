@@ -4,6 +4,10 @@ import { useQuery } from "@tanstack/react-query";
 import { fmt, fmtExact } from "@/lib/money";
 import { must, supabase } from "@/lib/supabase";
 import { shortDate, useMoney, weekday } from "@/money/useMoney";
+import { useSessions, useWorkouts } from "@/training/api";
+import { useExercises } from "@/training/library";
+import { nextWorkout } from "@/training/model";
+import { useStart } from "@/training/TrainingPage";
 
 function useClock() {
   const [now, setNow] = useState(new Date());
@@ -41,12 +45,7 @@ export function Today() {
           <span className="stat xl">{fmt(m.safe.amount)} <span style={{ fontSize: 20 }}>TND</span></span>
           <span className="small">{m.safe.until ? `Until ${m.safe.untilTitle} on ${shortDate(m.safe.until)}.` : "For the next 30 days."} Bills, savings and a cushion already set aside.</span>
         </div>
-        <div>
-          <span className="label">Training</span>
-          <span style={{ fontSize: 28, fontWeight: 700, letterSpacing: "-0.02em" }}>Your plan</span>
-          <span className="small">Workouts arrive with the Training module.</span>
-          <Link to="/training" className="btn dark" style={{ alignSelf: "flex-start", marginTop: 8 }}>Open training</Link>
-        </div>
+        <TrainingToday />
         <CheckIn />
       </section>
 
@@ -91,6 +90,27 @@ function CheckIn() {
             style={{ width: 44, height: 44, flexShrink: 0, borderRadius: "50%", fontWeight: 700, border: `1px solid ${mood === n ? "var(--lilac)" : "var(--hair)"}`, background: mood === n ? "var(--lilac)" : "#fff" }}>{n}</button>
         ))}
       </div>
+    </div>
+  );
+}
+
+function TrainingToday() {
+  const workouts = useWorkouts().data ?? [];
+  const sessions = useSessions(10).data ?? [];
+  const ex = useExercises().data;
+  const start = useStart();
+  const open = sessions.find((s) => !s.ended_at && Date.now() - Date.parse(s.started_at) < 6 * 3600e3);
+  const trainedToday = sessions.some((s) => s.ended_at && new Date(s.started_at).toDateString() === new Date().toDateString());
+  const next = nextWorkout(workouts, sessions.find((s) => s.workout_id)?.workout_id ?? null);
+  const first = next ? ex?.byId[next.items[0]?.ex]?.name : null;
+  return (
+    <div>
+      <span className="label">Training</span>
+      <span style={{ fontSize: 28, fontWeight: 700, letterSpacing: "-0.02em" }}>{open ? open.name : trainedToday ? "Done today" : next ? `${next.name} day` : "No plan yet"}</span>
+      <span className="small">{open ? "Session in progress." : trainedToday ? "Rest well." : next ? `${next.items.length} exercises${first ? `, starting with ${first}` : ""}.` : "Build your first workout."}</span>
+      {open ? <Link to={`/training/s/${open.id}`} className="btn dark" style={{ alignSelf: "flex-start", marginTop: 8 }}>Back to it</Link>
+        : next && !trainedToday ? <button type="button" className="btn dark" style={{ alignSelf: "flex-start", marginTop: 8 }} onClick={() => start(next)}>Start session</button>
+        : <Link to="/training" className="btn" style={{ alignSelf: "flex-start", marginTop: 8 }}>Training</Link>}
     </div>
   );
 }

@@ -70,3 +70,19 @@ do $$ begin
   exception when insufficient_privilege then null; end;
 end $$;
 reset role;
+
+-- 7. Training: owner logs sets; the same set sent twice is stored once; a stranger sees nothing.
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a', 'aal2');
+do $$ declare s uuid; begin
+  if (select count(*) from public.workouts) <> 3 then raise exception 'starter workouts missing'; end if;
+  insert into public.sessions (name) values ('Push') returning id into s;
+  insert into public.session_sets (id, session_id, ex, weight, reps) values ('00000000-0000-0000-0000-0000000000f1', s, 'Barbell_Squat', 80, 6)
+    on conflict (id) do nothing;
+  insert into public.session_sets (id, session_id, ex, weight, reps) values ('00000000-0000-0000-0000-0000000000f1', s, 'Barbell_Squat', 80, 6)
+    on conflict (id) do nothing;
+  if (select count(*) from public.session_sets) <> 1 then raise exception 'set stored twice'; end if;
+end $$;
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000b', 'aal2');
+do $$ begin if (select count(*) from public.sessions) <> 0 then raise exception 'stranger reads sessions'; end if; end $$;
+reset role;

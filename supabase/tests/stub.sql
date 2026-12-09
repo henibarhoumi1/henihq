@@ -1,5 +1,6 @@
 -- A tiny stand-in for Supabase's own schemas, to test the migrations on plain Postgres.
-create role anon nologin; create role authenticated nologin;
+do $$ begin create role anon nologin; exception when duplicate_object then null; end $$;
+do $$ begin create role authenticated nologin; exception when duplicate_object then null; end $$;
 create schema auth; create schema storage; create schema extensions;
 grant usage on schema auth, storage, extensions, public to anon, authenticated;
 create table auth.users (id uuid primary key);

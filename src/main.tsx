@@ -13,9 +13,13 @@ import { InvoicesPage } from "./invoices/InvoicesPage";
 import { InvoiceEditor } from "./invoices/InvoiceEditor";
 import { PublicInvoice } from "./invoices/PublicInvoice";
 import { Soon } from "./soon/Soon";
+import { TrainingPage } from "./training/TrainingPage";
+import { LibraryPage } from "./training/LibraryPage";
+import { WorkoutBuilder } from "./training/WorkoutBuilder";
+import { SessionPage } from "./training/SessionPage";
 
 const qc = new QueryClient({ defaultOptions: { queries: { staleTime: 30_000, retry: 1 } } });
-const soon = ["leads", "contacts", "productions", "brain", "journal", "training", "nutrition", "pages", "whiteboards", "gallery", "vault"];
+const soon = ["leads", "contacts", "productions", "brain", "journal", "nutrition", "pages", "whiteboards", "gallery", "vault"];
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
@@ -27,7 +31,12 @@ createRoot(document.getElementById("root")!).render(
           <Route path="*" element={
             <AuthGate>
               <Routes>
+                {/* Session mode takes the whole phone screen. */}
+                <Route path="training/s/:id" element={<SessionPage />} />
                 <Route element={<Shell />}>
+                  <Route path="training" element={<TrainingPage />} />
+                  <Route path="training/library" element={<LibraryPage />} />
+                  <Route path="training/w/:id" element={<WorkoutBuilder />} />
                   <Route index element={<Today />} />
                   <Route path="money" element={<MoneyPage />} />
                   <Route path="money/entries" element={<EntriesPage />} />

@@ -14,7 +14,11 @@ Cloudflare Worker that serves the app.
 - **Invoices and quotes**: English or French, TND with VAT, stamp duty and withholding, or EUR/USD.
   PDF, a private link for the client, WhatsApp, quote → invoice, paid → income recorded automatically.
 
-Next: Training, Work (Leads, Contacts), Mind (Brain graph), Studio, Vault. The plan and designs are on the
+- **Training**: 880 exercises with pictures (free-exercise-db, public domain) plus your own machines with a
+  photo; a workout builder; session mode for the phone (last time's numbers, suggested weight, rest timer,
+  works without signal, screen stays on); records and progress per exercise.
+
+Next: Work (Leads, Contacts), Mind (Brain graph), Studio, Vault. The plan and designs are on the
 "Heni Office — Design" board.
 
 ## Work on it
