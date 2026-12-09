@@ -84,6 +84,7 @@ function Palette({ onClose }: { onClose: () => void }) {
       { to: "/money?add=out", name: "Add an expense" },
       { to: "/money?add=in", name: "Add income" },
       { to: "/invoices/new", name: "New invoice" },
+      { to: "/pages", name: "New page" },
       { to: "/invoices/new?kind=quote", name: "New quote" },
     ];
     const all = [...actions, ...NAV.map((n) => ({ ...n, name: n.group ? `${n.group} · ${n.name}` : n.name }))];

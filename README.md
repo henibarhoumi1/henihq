@@ -31,6 +31,16 @@ Cloudflare Worker that serves the app.
 - **Journal**: daily check-in (mood, energy, anxiety, sleep, habits you name), decisions you come back to
   judge, goals and dreams, and plain-sentence patterns (sleep, training, habits, spending against mood).
 
+- **Pages**: a clean writing surface (type / for headings, lists, to-dos, quotes, callouts), templates for
+  briefs, treatments, meeting notes and call sheets, PDF, and a view-only share link.
+- **Whiteboards**: Excalidraw on white, saved as you draw; share to view or to draw together (changes merge
+  every few seconds, no account needed for guests).
+- **Productions**: reels, videos, shoots, campaigns and films from idea to delivered; brief, checklists per
+  phase, shot list, crew from Contacts with day rates (costs go to Money as planned payments), gear, day
+  schedule, a printable call sheet, linked treatment page and moodboard.
+- **Gallery**: private, full-quality photos with camera, lens and settings read from each file; albums,
+  favourites, a full-screen viewer.
+
 Next: (Brain graph), Studio, Vault. The plan and designs are on the
 "Heni Office — Design" board.
 

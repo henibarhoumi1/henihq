@@ -20,10 +20,14 @@ import { SessionPage } from "./training/SessionPage";
 import { ContactsPage } from "./work/ContactsPage";
 import { BrainPage } from "./mind/BrainPage";
 import { JournalPage } from "./mind/JournalPage";
+import { PagesPage, PageScreen, SharedPage } from "./studio/PagesPage";
+import { BoardsPage, BoardScreen, SharedBoard } from "./studio/BoardsPage";
+import { ProductionsPage, ProductionScreen } from "./studio/ProductionsPage";
+import { GalleryPage } from "./studio/GalleryPage";
 import { LeadsPage, OutreachSession } from "./work/LeadsPage";
 
 const qc = new QueryClient({ defaultOptions: { queries: { staleTime: 30_000, retry: 1 } } });
-const soon = ["productions", "nutrition", "pages", "whiteboards", "gallery", "vault"];
+const soon = ["nutrition", "vault"];
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
@@ -32,6 +36,8 @@ createRoot(document.getElementById("root")!).render(
         <Routes>
           {/* Clients open their invoice here, signed out. */}
           <Route path="/i/:token" element={<PublicInvoice />} />
+          <Route path="/p/:token" element={<SharedPage />} />
+          <Route path="/b/:token" element={<SharedBoard />} />
           <Route path="*" element={
             <AuthGate>
               <Routes>
@@ -41,6 +47,13 @@ createRoot(document.getElementById("root")!).render(
                   <Route path="training" element={<TrainingPage />} />
                   <Route path="contacts" element={<ContactsPage />} />
                   <Route path="brain" element={<BrainPage />} />
+                  <Route path="pages" element={<PagesPage />} />
+                  <Route path="pages/:id" element={<PageScreen />} />
+                  <Route path="whiteboards" element={<BoardsPage />} />
+                  <Route path="whiteboards/:id" element={<BoardScreen />} />
+                  <Route path="productions" element={<ProductionsPage />} />
+                  <Route path="productions/:id" element={<ProductionScreen />} />
+                  <Route path="gallery" element={<GalleryPage />} />
                   <Route path="journal" element={<JournalPage />} />
                   <Route path="leads" element={<LeadsPage />} />
                   <Route path="leads/session" element={<OutreachSession />} />

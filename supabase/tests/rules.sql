@@ -135,3 +135,46 @@ do $$ begin
   if (select count(*) from public.notes) + (select count(*) from public.checkins) <> 0 then raise exception 'stranger reads mind'; end if;
 end $$;
 reset role;
+
+-- 10. Studio: sharing a page shows only it; a view link can't edit a board, an edit link can; turning
+--     sharing off kills the link.
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a', 'aal2');
+create temp table t_share (kind text, id uuid, token text);
+grant all on t_share to anon, authenticated;
+do $$ declare p uuid; w uuid; begin
+  insert into public.pages (title, blocks) values ('Treatment', '[{"id":"1","type":"text","text":"Hello"}]') returning id into p;
+  insert into public.whiteboards (title) values ('Moodboard') returning id into w;
+  insert into t_share values ('page', p, public.share_link('page', p, 'view')), ('board', w, public.share_link('board', w, 'view'));
+  update public.whiteboards set elements = '[{"id":"a","version":2}]' where id = w;
+  if (select rev from public.whiteboards where id = w) <> 2 then raise exception 'owner save did not bump rev'; end if;
+end $$;
+reset role;
+set role anon;
+do $$ declare tp text; tb text; begin
+  select token into tp from t_share where kind = 'page'; select token into tb from t_share where kind = 'board';
+  if public.get_shared_page(tp) ->> 'title' <> 'Treatment' then raise exception 'shared page hidden'; end if;
+  if public.get_shared_page(repeat('0', 48)) is not null then raise exception 'wrong token opens a page'; end if;
+  begin perform public.save_shared_board(tb, '[]', '{}'); raise exception 'view link edited';
+  exception when insufficient_privilege then null; end;
+  begin perform count(*) from public.pages; raise exception 'anon reads pages';
+  exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a', 'aal2');
+do $$ declare w uuid; begin select id into w from t_share where kind = 'board'; perform public.share_link('board', w, 'edit'); end $$;
+reset role;
+set role anon;
+do $$ declare tb text; begin
+  select token into tb from t_share where kind = 'board';
+  if public.save_shared_board(tb, '[{"id":"b","version":1}]', '{}') <> 3 then raise exception 'edit link failed'; end if;
+end $$;
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a', 'aal2');
+do $$ declare p uuid; begin select id into p from t_share where kind = 'page'; perform public.share_link('page', p, 'off'); end $$;
+reset role;
+set role anon;
+do $$ declare tp text; begin
+  select token into tp from t_share where kind = 'page';
+  if public.get_shared_page(tp) is not null then raise exception 'off link still opens'; end if;
+end $$;
+reset role;
